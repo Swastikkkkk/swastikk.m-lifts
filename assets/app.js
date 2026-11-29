@@ -137,9 +137,14 @@ function buildLifter(){
 
 /* ===== INTRO ===== */
 const intro=$('#intro');
-function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.add('gone');lockScroll(false);if(lenis){lenis.start();lenis.resize()}heroIn();G&&ScrollTrigger.refresh()}
+/* heavy scenes (the drive world, the guide) are built only after the intro has played,
+   so building them can never freeze the deadlift or the hero reveal */
+let __introRes;window.__introDone=new Promise(r=>__introRes=r);
+const __idle=(fn,t)=>('requestIdleCallback' in window)?requestIdleCallback(()=>fn(),{timeout:t||2000}):setTimeout(fn,200);
+const __loadScript=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>r();document.head.appendChild(s)});
+function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.add('gone');setTimeout(()=>__introRes(),2800);lockScroll(false);if(lenis){lenis.start();lenis.resize()}heroIn();G&&ScrollTrigger.refresh()}
 (function(){
-  let seen=false;try{seen=!!sessionStorage.getItem('sl_intro');sessionStorage.setItem('sl_intro','1')}catch(e){}
+  let seen=false;try{sessionStorage.setItem('sl_intro','1')}catch(e){}
   $('#skip').onclick=()=>{G?gsap.to(intro,{yPercent:-100,duration:.7,ease:'expo.inOut',onComplete:endIntro}):endIntro()};
   if(!G||seen){setTimeout(endIntro,0);return}
   const n=$('#introNum'),l=$('#introL'),flash=$('#iflash'),o={v:0,p:0};
@@ -555,8 +560,8 @@ function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.a
   if(window.THREE){
     const cv=$('#iavatar'),W=cv.clientWidth||280,H=cv.clientHeight||340;
     const R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-    R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setSize(W,H,false);
-    R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+    R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(W,H,false);
+    R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
     if('outputEncoding' in R)R.outputEncoding=THREE.sRGBEncoding;
     R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.8;
     const S=new THREE.Scene();
@@ -591,11 +596,13 @@ function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.a
       /* camera: start almost down at bar height so the weight reads as heavy, then rise with
          him. It used to sit at 1.5 looking down, which foreshortened the plates into a barrel
          and hid the hinge. Pulled back a little as well, with a longer lens, to flatten that. */
-      const e=SMS(curP),yaw=-.52+e*.26,rad=6.48-e*.52,cy=.98+e*.84;
+      const e=SMS(curP),yaw=-.52+e*.26,rad=7.7-e*.5,cy=.98+e*.84;
       C.position.set(Math.sin(yaw)*rad,cy,Math.cos(yaw)*rad);
       C.lookAt(0,.70+e*.48,.02);
       R.render(S,C);
     }
+    /* compile every shader before the timeline runs: the first-frame compile was the hitch you saw mid-lift */
+    try{R.compile(S,C)}catch(e){}
     frame();
     three={draw,stop(){running=false;cancelAnimationFrame(raf);
       // give the GPU its context back; nothing here is drawn again
@@ -603,7 +610,10 @@ function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.a
   }
   gsap.set('#iplate',{scale:.7,opacity:0,rotate:-10,rotateY:-25});
   gsap.set('.intro-n',{opacity:0,scale:.82,y:10});
-  gsap.timeline({delay:.15,onComplete:endIntro})
+  /* hold the exit curtain until the hero photo is decoded, so it never pops in after the lift */
+  const hi=$('#heroImg');
+  const heroReady=(hi&&!(hi.complete&&hi.naturalWidth))?new Promise(r=>{hi.addEventListener('load',r,{once:true});hi.addEventListener('error',r,{once:true});setTimeout(r,5000)}).then(()=>hi.decode?hi.decode().catch(()=>{}):0):null;
+  const itl=gsap.timeline({paused:true,onComplete:endIntro})
     .to('#iplate',{scale:1,opacity:1,rotate:0,rotateY:0,duration:1,ease:'power3.out'})
     .to('.intro-n',{opacity:1,scale:1,y:0,duration:.6,ease:'back.out(1.6)'},'-=.75')
     .to(o,{v:230,p:100,duration:2.6,ease:'none',onUpdate(){
@@ -615,7 +625,9 @@ function endIntro(){if(intro.classList.contains('gone'))return;intro.classList.a
     .to('.intro-n',{scale:1,duration:.3,ease:'elastic.out(1,.5)'})
     .to(flash,{opacity:.85,duration:.07,ease:'none'},'<')
     .to(flash,{opacity:0,duration:.4,ease:'power2.out'},'>')
+    .call(()=>{if(heroReady){itl.pause();heroReady.then(()=>itl.resume())}})
     .to(intro,{yPercent:-100,duration:.85,ease:'expo.inOut',onStart(){three&&three.stop()}},'+=.35');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>itl.play(),60)));
 })();
 
 /* ===== HERO ===== */
@@ -886,7 +898,7 @@ addEventListener('scroll',mcta,{passive:true});
 
 
 /* ===== DRIVE: story world with physics (three.js + cannon.js) ===== */
-(function(){
+(function(){const __boot=function(){
   const MOB=matchMedia('(max-width:900px)').matches||matchMedia('(pointer:coarse)').matches;
   if(!MOB&&(!window.THREE||!window.CANNON))return;
   const PH={before:$('#bImg').src,flex:$('#aImg').src,dead:$('#heroImg').src,mirror:$('#fImg').src,lock:$('#gLock').src,dbb:$('#gDbb').src,tri:$('#gTri').src,curl:$('#gCurl').src,crowd:$('#gCrowd').src};
@@ -1282,6 +1294,7 @@ addEventListener('scroll',mcta,{passive:true});
   function brHAt(u){if(u<=U_YARD)return BR_H;
     return BR_H+(PEAK_H-BR_H)*brSmooth(Math.min(1,(u-U_YARD)/Math.max(.001,U_TOP-U_YARD)))}
   const bAt=u=>{const uc=Math.max(0,Math.min(1,u));const p=brCurve.getPointAt(uc),tg=brCurve.getTangentAt(Math.max(.001,Math.min(.999,uc)));p.y=brHAt(uc);return {p,tg,n:new THREE.Vector3(-tg.z,0,tg.x)}};
+  let ROADD=99;
   const SM=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   const LRP=(a,b,t)=>a+(b-a)*t;
   /* ---------- value noise + procedural textures (no external assets: single-file site) ---------- */
@@ -1382,19 +1395,22 @@ addEventListener('scroll',mcta,{passive:true});
     const de=Math.max(Math.abs(x),Math.abs(z));
     if(de>116*MK*LAND){const t=SM((de-116*MK*LAND)/(32*MK));h+=t*(18+(fbm2(x*.04+7,z*.04-3)-.5)*20)}
     // the road corridor stays true to the spline, and wins over everything
-    const rn=roadNear(x,z),fw=1-SM((rn.d-9.8)/30);
+    const rn=roadNear(x,z),fw=1-SM((rn.d-9.8)/30);ROADD=rn.d;
     if(fw>0)h=h*(1-fw)+(rn.ring?BR_H:rn.branch?brHAt(rn.u):hAt(rn.u))*fw;
     for(let i=0;i<PADS.length;i++){const p=PADS[i],dd=Math.hypot(p.x-x,p.z-z);
       if(dd<p.f){const w=1-SM((dd-p.r)/(p.f-p.r));h=h*(1-w)+p.y*w}}
+    /* pads flatten the ground round a board, and on a slope that used to lift the field over the tarmac;
+       the road gets the last word within its own width */
+    {const fw2=1-SM((rn.d-6)/6);if(fw2>0)h=h*(1-fw2)+(rn.ring?BR_H:rn.branch?brHAt(rn.u):hAt(rn.u))*fw2}
     return h}
   const rockPts=[];
   const terrainM=new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true,map:grainTex(160,.07,Math.round(120*MK*LAND),.55)});
   const HF=(function(){
     const nx=Math.round(WS*2/ES)+1,nz=nx,minX=-WS,maxZ=WS;
-    const data=[],slope=new Float32Array(nx*nz);
+    const data=[],slope=new Float32Array(nx*nz),rdep=new Float32Array(nx*nz).fill(99);
     let lo=1e9;
     for(let i=0;i<nx;i++){const row=new Array(nz),x=minX+i*ES;
-      for(let j=0;j<nz;j++){const h=terrainH(x,maxZ-j*ES);row[j]=h;if(h<lo)lo=h}
+      for(let j=0;j<nz;j++){const h=terrainH(x,maxZ-j*ES);row[j]=h;rdep[i*nz+j]=ROADD;if(h<lo)lo=h}
       data.push(row)}
     /* cannon builds each heightfield cell as a convex pillar whose base is pinned at local -1, so any
        sample at or below that collapses the pillar and the solver spits out NaN the moment a wheel
@@ -1407,7 +1423,7 @@ addEventListener('scroll',mcta,{passive:true});
     body.quaternion.setFromAxisAngle(new CANNON.Vec3(1,0,0),-Math.PI/2);body.position.set(minX,-OFF,maxZ);world.addBody(body);
     const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),idx=[];
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j;
-      pos[k*3]=minX+i*ES;pos[k*3+1]=data[i][j]-OFF-.02;pos[k*3+2]=maxZ-j*ES;
+      pos[k*3]=minX+i*ES;pos[k*3+1]=data[i][j]-OFF-.02-.34*(1-SM((rdep[k]-5.5)/4.5));pos[k*3+2]=maxZ-j*ES;
       uv[k*2]=i/(nx-1);uv[k*2+1]=1-j/(nz-1);
       const hx=(data[Math.min(nx-1,i+1)][j]-data[Math.max(0,i-1)][j])/(2*ES),hz=(data[i][Math.min(nz-1,j+1)]-data[i][Math.max(0,j-1)])/(2*ES);
       slope[k]=Math.hypot(hx,hz)}
@@ -1453,7 +1469,7 @@ addEventListener('scroll',mcta,{passive:true});
       const r=R0+noise2(Math.cos(a)*4,Math.sin(a)*4)*22;
       pos.push(Math.cos(a)*r,-4,Math.sin(a)*r,Math.cos(a)*r,hh,Math.sin(a)*r);
       col.push(.20,.21,.25,.30,.32,.38);
-      if(i<SEG){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+      if(i<SEG){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:true,transparent:true,opacity:.9,depthWrite:false}));m.renderOrder=-1;S.add(m);return m})();
   function ridgeTint(t){const c=farRidge.geometry.attributes.color,a=c.array;
@@ -1465,9 +1481,9 @@ addEventListener('scroll',mcta,{passive:true});
      distance instead of being a scatter of floating quads. */
   const ROAD_REP=Math.round(curve.getLength()/12);
   function roadTex(){const W=256,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    x.fillStyle='#303134';x.fillRect(0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data;
+    x.fillStyle='#212225';x.fillRect(0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data;
     for(let jj=0;jj<H;jj++)for(let ii=0;ii<W;ii++){const k=(jj*W+ii)*4,u=ii/W;
-      let n=(hash2(ii*1.73+.5,jj*1.31+.5)-.5)*22+(noise2(ii*.045,jj*.045)-.5)*16+(noise2(ii*.19,jj*.19)-.5)*7;
+      let n=(hash2(ii*1.73+.5,jj*1.31+.5)-.5)*9+(noise2(ii*.045,jj*.045)-.5)*6+(noise2(ii*.19,jj*.19)-.5)*3;
       n-=(Math.exp(-((u-.27)**2)/.0035)+Math.exp(-((u-.73)**2)/.0035))*6;d[k]+=n;d[k+1]+=n;d[k+2]+=n+1}
     x.putImageData(im,0,0);
     x.fillStyle='rgba(236,232,222,.93)';x.fillRect(W*.045,0,W*.03,H);x.fillRect(W*(1-.045-.03),0,W*.03,H);
@@ -1477,7 +1493,8 @@ addEventListener('scroll',mcta,{passive:true});
     x.fillStyle='#b8322f';x.fillRect(0,0,16,32);x.fillStyle='#ece7db';x.fillRect(0,32,16,32);
     const t=new THREE.CanvasTexture(c);t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.anisotropy=8;return t}
   function strip(w,yo,mat){const pos=[],idx=[],uv=[];for(let i=0;i<=N;i++){const {p,n}=at(i/N);n.multiplyScalar(w/2);
-      pos.push(p.x-n.x,p.y+yo,p.z-n.z,p.x+n.x,p.y+yo,p.z+n.z);uv.push(0,i/N*ROAD_REP,1,i/N*ROAD_REP);
+      const hy=Math.max(p.y,HF.h(p.x-n.x,p.z-n.z),HF.h(p.x+n.x,p.z+n.z),HF.h(p.x,p.z))+yo+.05;
+      pos.push(p.x-n.x,hy,p.z-n.z,p.x+n.x,hy,p.z+n.z);uv.push(0,i/N*ROAD_REP,1,i/N*ROAD_REP);
       if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m);return m}
@@ -1491,14 +1508,16 @@ addEventListener('scroll',mcta,{passive:true});
      HF.h per vertex means the road cannot disagree with the ground by construction. */
   function stripB(w,yo,mat){const pos=[],idx=[],uv=[];for(let i=0;i<=BN;i++){const {p,n}=bAt(i/BN);n.multiplyScalar(w/2);
       const lx=p.x-n.x,lz=p.z-n.z,rx=p.x+n.x,rz=p.z+n.z;
-      pos.push(lx,HF.h(lx,lz)+yo,lz,rx,HF.h(rx,rz)+yo,rz);uv.push(0,i/BN*BR_REP,1,i/BN*BR_REP);
+      const hy=Math.max(HF.h(lx,lz),HF.h(rx,rz),HF.h((lx+rx)/2,(lz+rz)/2))+yo+.05;pos.push(lx,hy,lz,rx,hy,rz);uv.push(0,i/BN*BR_REP,1,i/BN*BR_REP);
       if(i<BN){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m);return m}
-  roadM.color.setHex(0xffffff);roadM.map=roadTex();edgeM.color.setHex(0x6d685e);
+  roadM.color.setHex(0xffffff);roadM.map=roadTex();
+  /* tarmac always wins the depth test against the ground under it, on any GPU's depth precision */
+  roadM.polygonOffset=edgeM.polygonOffset=true;roadM.polygonOffsetFactor=-2;roadM.polygonOffsetUnits=-4;edgeM.polygonOffsetFactor=-1;edgeM.polygonOffsetUnits=-2;edgeM.color.setHex(0x3b3a37);
   edgeM.map=grainTex(64,.12,1,.6);edgeM.map.repeat.set(3,1);
-  strip(8.6,.04,edgeM);strip(6.8,.09,roadM);
-  stripB(7.8,.04,edgeM);stripB(6.2,.09,roadM);
+  strip(6.6,.04,edgeM);strip(5.8,.09,roadM);
+  stripB(7,.04,edgeM);stripB(5.2,.09,roadM);
   /* kerbs on the bends, so the tight corners read before you are in them */
   (function(){const R=[],mat=new THREE.MeshLambertMaterial({map:curbTex()});
     for(let i=0;i<N;i++){const a=at(i/N).tg,b=at((i+2)/N).tg;R.push(Math.acos(Math.max(-1,Math.min(1,a.x*b.x+a.z*b.z))))}
@@ -1518,9 +1537,9 @@ addEventListener('scroll',mcta,{passive:true});
     for(let i=0;i<=SEG;i++){const a=i/SEG*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
       const ix=RING.x+ca*(RING.r-w/2),iz=RING.z+sa*(RING.r-w/2);
       const ox=RING.x+ca*(RING.r+w/2),oz=RING.z+sa*(RING.r+w/2);
-      pos.push(ix,HF.h(ix,iz)+yo,iz,ox,HF.h(ox,oz)+yo,oz);
+      const hy=Math.max(HF.h(ix,iz),HF.h(ox,oz),HF.h((ix+ox)/2,(iz+oz)/2))+yo+.05;pos.push(ix,hy,iz,ox,hy,oz);
       uv.push(0,i/SEG*10,1,i/SEG*10);
-      if(i<SEG){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+      if(i<SEG){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m);return m}
@@ -1582,6 +1601,18 @@ addEventListener('scroll',mcta,{passive:true});
     reedIM.count=k;S.add(reedIM);
     const lilyIM=new THREE.InstancedMesh(new THREE.CircleGeometry(1,10),M(0x2e4a26,{roughness:.6,side:THREE.DoubleSide}),lilies.length);
     lilies.forEach(([x,z,s],i)=>{o.position.set(x,WATER_Y+.03,z);o.scale.set(s,s,s);o.rotation.set(-Math.PI/2,0,i);o.updateMatrix();lilyIM.setMatrixAt(i,o.matrix)});S.add(lilyIM)})();
+  /* ---------- grass tufts near the road and the water (one draw call) ---------- */
+  (function(){if(LOW)return;const T=[];let seed=709;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let tries=0;
+    while(T.length<1200&&tries<30000){tries++;const x=(rnd()-.5)*(372*MK*LAND),z=(rnd()-.5)*(372*MK*LAND);if(zoneHit(x,z,2))continue;const rd=roadNear(x,z).d;
+      const pd=Math.hypot(x-POND.x,z-POND.z);
+      if(!(rd<20||pd<POND.r*1.9))continue;if(rd<8)continue;if(pd<pondR(x,z)*1.05)continue;
+      const h=HF.h(x,z);if(HF.slope(x,z)>1.15)continue;if(h<-.2)continue;
+      T.push([x,h,z,.5+rnd()*.7,rnd()*6.3])}
+    const g=new THREE.PlaneGeometry(.42,.44);g.translate(0,.2,0);
+    const im=new THREE.InstancedMesh(g,addSway(new THREE.MeshLambertMaterial({color:0x51612f,side:THREE.DoubleSide}),'0.1'),T.length*2);
+    const o=new THREE.Object3D();let k=0;
+    T.forEach(([x,h,z,s,ry])=>{for(let b=0;b<2;b++){o.position.set(x,h,z);o.scale.set(s,s*(1+b*.2),s);o.rotation.set(0,ry+b*1.57,0);o.updateMatrix();im.setMatrixAt(k++,o.matrix)}});
+    im.count=k;S.add(im);SCN.grass=im})();
   /* ---------- labels ---------- */
   function label(txt,sub,w=1024,h=256,dark=false){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=dark?'#f2eee6':'#15140f';x.fillRect(0,0,w,h);x.fillStyle=dark?'#15140f':'#f2eee6';x.textAlign='center';x.textBaseline='middle';x.font=`600 ${sub?h*.4:h*.5}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif`;x.fillText(txt,w/2,sub?h*.38:h*.5,w*.94);if(sub){x.font=`600 ${h*.12}px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace`;x.fillStyle=dark?'#6b675f':'#9a958c';x.fillText(sub.toUpperCase(),w/2,h*.78,w*.94)}const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
   function signPost(x,z,y,txt,sub,dark,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);const post=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,3.2,6),steel);post.position.y=1.6;g.add(post);const b=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.8,.2),dark?paper:ink);b.position.y=3.8;g.add(b);const pl=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.6),new THREE.MeshBasicMaterial({map:label(txt,sub,1024,264,dark)}));pl.position.set(0,3.8,.12);g.add(pl);const p2=pl.clone();p2.rotation.y=Math.PI;p2.position.z=-.12;g.add(p2);staticBox(x,y+1.6,z,.15,1.6,.15);return g}
@@ -1679,8 +1710,8 @@ addEventListener('scroll',mcta,{passive:true});
      line big, and the date/place small underneath. Printed on warm paper with ink type and
      a thin keyline — the same placard the chapter markers use — so it reads as a poster bolted
      to a frame rather than a dark screen floating in a field, and stays legible at night. */
-  const CAPS='600 %dpx -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif';
-  const CAPM='600 %dpx ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace';
+  const CAPS='600 %dpx "Poppins",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif';
+  const CAPM='500 %dpx "Poppins",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif';
   /* One palette and one canvas setup for every roadside sign, so the boards read as one
      printed family instead of a handful of slightly different panels. The canvas is
      supersampled on capable devices and filtered with full anisotropy, which is what keeps
@@ -2462,7 +2493,7 @@ addEventListener('scroll',mcta,{passive:true});
     // windscreen and rear glass follow the cabin curve, lifted just off it
     const strip=(a,c,b,t0,t1,hw)=>{const pos=[],idx=[],SEG=10,q=new THREE.QuadraticBezierCurve(a,c,b);
       for(let i=0;i<=SEG;i++){const t=t0+(t1-t0)*i/SEG,p=q.getPoint(t),d=q.getTangent(t),nz=d.y,ny=-d.x,off=cb*.8+.012;
-        const y=p.y+ny*off,z=p.x+nz*off;pos.push(-hw,y,z,hw,y,z);if(i<SEG){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+        const y=p.y+ny*off,z=p.x+nz*off;pos.push(-hw,y,z,hw,y,z);if(i<SEG){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}
       const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();return tumble(gg)};
     const hw=cw/2-cb-.05;if(!o.ev)body.add(new THREE.Mesh(strip(P0,C0,P1,.15,.92,hw),carGlassM));body.add(new THREE.Mesh(strip(P2,C2,P3,.1,.9,hw),carGlassM));
     // side windows: flat panes on the cabin flank, split by the B pillar
@@ -3547,8 +3578,8 @@ addEventListener('scroll',mcta,{passive:true});
       guideArrow.position.set(car.position.x,car.position.y+3.6+Math.sin(now/260)*.15,car.position.z);guideArrow.rotation.y=yawT;guideArrow.visible=dist>22&&!cineOn;
       const q=chassisB.quaternion,yawC=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.z*q.z));let rel=yawT-yawC;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-      if(frameN%6===0)objTxt.textContent=nx?('Next · Chapter '+nx.chapter+' · '+nx.name+' · '+Math.round(dist)+' m'):('Finish line · '+Math.round(dist)+' m');
-      const tg=at(progU).tg;fwd.set(0,0,1).applyQuaternion(car.quaternion);wrongEl.classList.toggle('on',sp>4&&(fwd.x*tg.x+fwd.z*tg.z)<-.5&&dist>22&&!inPond)}
+      if(frameN%6===0)objTxt.textContent=nx?('Next · Chapter '+nx.chapter+' · '+nx.name+' · '+Math.round(dist)+' m'):('Finish · Trial gate · '+Math.round(dist)+' m');
+      const tg=at(progU).tg;fwd.set(0,0,1).applyQuaternion(car.quaternion);wrongEl.classList.remove('on')}
     stepWx(Math.min(.05,dt));
     fwd.set(0,0,1).applyQuaternion(car.quaternion);fwd.y=0;fwd.normalize();
     /* Camera. Every smoothing constant here is an exponential on dt rather than a fixed
@@ -3698,10 +3729,16 @@ addEventListener('scroll',mcta,{passive:true});
    startBtn.addEventListener('pointerenter',warm,{once:true});}
   window.__drive={enter:()=>startBtn.click(),active:()=>active,near:()=>near,next:()=>nextStation()};
   window.__dbg={R,S,quality:()=>({tier:'Ultra',dpr:R.getPixelRatio()}),chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{const {p,tg}=at(u);chassisB.position.set(p.x,p.y+1.3,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,anims,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub};
+};
+  /* sign canvases are painted once, so Poppins has to be in before they are built */
+  const __f=document.fonts&&document.fonts.load?Promise.race([Promise.all(['500 40px Poppins','600 40px Poppins','700 40px Poppins'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
+  Promise.all([__f.catch(()=>{}),window.__introDone])
+    .then(()=>window.CANNON?0:__loadScript('https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js'))
+    .then(()=>__idle(__boot,2500));
 })();
 
 /* ===== GUIDE: cartoon lifter (three.js) ===== */
-(function(){
+const __guideBoot=function(){
   if(!window.THREE||REDUCE||matchMedia('(max-height:560px)').matches)return;
   const wrap=$('#guide'),cv=$('#gc'),bub=$('#bubble');
   let W=cv.clientWidth||180,H=cv.clientHeight||220;
@@ -3993,7 +4030,8 @@ addEventListener('scroll',mcta,{passive:true});
       {threshold:.28}).observe(card)}
   if(intro.classList.contains('gone'))setTimeout(showWhenPastHero,600);
   else{const ob=new MutationObserver(()=>{if(intro.classList.contains('gone')){ob.disconnect();setTimeout(showWhenPastHero,900)}});ob.observe(intro,{attributes:true})}
-})();
+};
+window.__introDone.then(()=>__idle(__guideBoot,1500));
 
 
 /* ===== FORM ===== */
