@@ -1732,7 +1732,10 @@ window.__buildWorld=async function(onStage){
   // visuals
   const vis={car:new THREE.Group()};car.add(vis.car);vis.body=new THREE.Group();vis.body.position.y=.55;vis.car.add(vis.body);vis.bodyIn=new THREE.Group();vis.bodyIn.position.y=-.55;vis.body.add(vis.bodyIn);
   const SKN=420;let skI=0;const skLast=[null,null,null,null];
-  const skid=new THREE.InstancedMesh(new THREE.PlaneGeometry(.32,.66).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x080808,transparent:true,opacity:.38,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),SKN);
+  /* rubber on the road: soft shoulders and a feathered start and end, so the pieces run into one line */
+  const skidTex=(()=>{const c=document.createElement('canvas');c.width=32;c.height=64;const x=c.getContext('2d'),d=x.createImageData(32,64);for(let j=0;j<64;j++)for(let i=0;i<32;i++){const u=Math.abs((i+.5)/16-1),v=Math.abs((j+.5)/32-1),e=q=>q*q*(3-2*q);
+    d.data[(j*32+i)*4+3]=255*e(Math.min(1,(1-u)*3.2))*e(Math.min(1,(1-v)*2.2))*(.78+.22*Math.cos(u*14))}x.putImageData(d,0,0);return new THREE.CanvasTexture(c)})();
+  const skid=new THREE.InstancedMesh(new THREE.PlaneGeometry(.27,.74).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x080808,map:skidTex,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),SKN);
   skid.count=0;skid.frustumCulled=false;if(skid.instanceMatrix.setUsage)skid.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(skid);
   const add=(g,geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;g.add(o);return o};
   const headM=carEm(0xfdfcff,1),tailM=carEm(0xff0510,.9);headM.emissive.multiplyScalar(2.6);
@@ -1748,7 +1751,7 @@ window.__buildWorld=async function(onStage){
    x.putImageData(d,0,0);carSh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
    carSh.position.y=CWY-CWR+.02;carSh.renderOrder=1;vis.car.add(carSh)}
   /* real headlights once the light drops: one spot on the road ahead, no shadow */
-  let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,70,.52,.55,1.1);carHL.position.set(0,.1,2.3);carHL.target.position.set(0,-1.4,16);vis.car.add(carHL);vis.car.add(carHL.target)}
+  let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,70,.52,.7,1.1);carHL.color.multiplyScalar(2.6);carHL.position.set(0,.1,2.3);carHL.target.position.set(0,-1.4,16);vis.car.add(carHL);vis.car.add(carHL.target)}
   /* light you can see: two soft beams in front of the car after dark */
   let beams=null;if(!LOW){
     const bm=new THREE.ShaderMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{o:{value:0}},
@@ -1963,7 +1966,7 @@ window.__buildWorld=async function(onStage){
   function checkRot(){rot.classList.toggle('on',active&&TOUCH&&innerHeight>innerWidth&&!rotDismissed&&!cineOn)}
   $('#drotx').onclick=()=>{rotDismissed=true;checkRot()};addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(()=>{resize();checkRot()},250));
   /* C cycles the camera, like any driving game: chase, far chase, low chase, bonnet, bumper */
-  const CAMS=[{n:'Chase',d:6.9,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
+  const CAMS=[{n:'Chase',d:7.2,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
     {n:'Low chase',d:5.7,h:1.15,k:.6,lag:7,ahead:8,ly:.62,fov:58},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
   let camMode=0;try{camMode=Math.min(CAMS.length-1,+localStorage.getItem('sl_cam')||0)}catch(e){}
   const camK={on:false,yaw:0,sp:0,y:0,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2250,7 +2253,7 @@ window.__buildWorld=async function(onStage){
       let steerIn=l-rr;
       if(tiltOn&&steerIn===0)steerIn=tiltSteer;
       const st=steerIn*V.steer*Math.max(.35,1-sp/46);steerActual+=(st-steerActual)*Math.min(1,dt*8);veh.setSteeringValue(steerActual,0);veh.setSteeringValue(steerActual,1);
-      tailM.emissiveIntensity=(b||key.h)?7:.9;
+      tailM.emissiveIntensity=(b||key.h)?7:.9+Math.max(0,Math.min(1.4,(.48-hemi.intensity)*6));
       // cannon integrates damping as pow(1-damping,dt), so anything at or above 1 turns the whole
       // body into NaN on the next step. That was the real cause of the car "flying" over the pond.
       chassisB.linearDamping=.01+sub*.82;
@@ -2478,7 +2481,7 @@ window.__buildWorld=async function(onStage){
         const K=camK,yw=Math.atan2(fwd.x,fwd.z),wr=q=>Math.atan2(Math.sin(q),Math.cos(q));if(!K.on){K.on=true;K.yaw=yw;K.sp=sp;K.y=car.position.y;K.off.copy(C.position);K.fresh=true}
         K.yaw+=wr(yw-K.yaw)*(1-Math.exp(-dt*CM.lag));K.yaw=yw-Math.max(-.5,Math.min(.5,wr(yw-K.yaw)));
         K.sp+=(sp-K.sp)*(1-Math.exp(-dt*1.7));K.y+=(car.position.y-K.y)*(1-Math.exp(-dt*10));K.y=car.position.y+Math.max(-.55,Math.min(.55,K.y-car.position.y));
-        const dist=(CM.d+Math.max(-.8,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45)*pf;
+        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45)*pf;
         camT.set(car.position.x-Math.sin(K.yaw)*dist,K.y+hgt,car.position.z-Math.cos(K.yaw)*dist);camT.y=Math.max(camT.y,HF.h(camT.x,camT.z)+.7);
         if(K.fresh){K.fresh=false;K.off.sub(camT);if(K.off.length()>60)K.off.setLength(60)}K.off.multiplyScalar(Math.exp(-dt*(active?3.4:2)));C.position.copy(camT).add(K.off);
         lookT.set(car.position.x+Math.sin(K.yaw)*CM.ahead,K.y+CM.ly,car.position.z+Math.cos(K.yaw)*CM.ahead)}
