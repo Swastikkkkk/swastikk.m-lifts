@@ -2396,7 +2396,7 @@ window.__buildWorld=async function(onStage){
     waterNorm.offset.set(now/26000,now/17000);
     // wheels: the drawn ones ride on the same contact patch, inside the arches
     const wi=veh.wheelInfos,wl=wv.car;
-    wl.forEach((k,i)=>{const c=wi[i].chassisConnectionPointLocal;const tv=Math.max(-.11,Math.min(.075,V.rest-.07-wi[i].suspensionLength));k.w.position.set((i%2?-1:1)*CWX[i<2?0:1],CWY+tv,c.z);k.w.rotation.set(0,i<2?wi[i].steering:0,0);k.spin.rotation.x=wi[i].rotation});
+    wl.forEach((k,i)=>{const c=wi[i].chassisConnectionPointLocal;k.w.position.set(c.x*.9,.05-wi[i].suspensionLength,c.z);k.w.rotation.set(0,i<2?wi[i].steering:0,0);k.spin.rotation.x=wi[i].rotation});
     if(frameN%10===0){const ni=Math.max(0,Math.min(1.8,(.48-hemi.intensity)*8));if(carHL)carHL.intensity=ni;headM.emissiveIntensity=1+ni*.5;npcHeadM.emissiveIntensity=.9+ni*.6;if(beams){const o=Math.min(.5,ni*.3);beams.m.opacity=o;beams.list.forEach(b=>b.visible=o>.02)};CLOUDM.opacity=.95*Math.min(1,hemi.intensity*1.3)}
     if(active)for(let i=0;i<dyn.length;i++){const d=dyn[i];if(d.body.sleepState===2&&frameN%30)continue;d.mesh.position.copy(d.body.position);d.mesh.quaternion.copy(d.body.quaternion);if(d.body.position.y<-5){d.body.position.copy(d.home);d.body.quaternion.copy(d.q);d.body.velocity.setZero();d.body.angularVelocity.setZero()}}
     const tt=now/1000;/* the bar on the pull hill goes up with you: on the floor when it comes into view, locked out as you pass */
@@ -2447,6 +2447,8 @@ window.__buildWorld=async function(onStage){
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
       if(frameN%6===0){objTxt.textContent=nx?nx.name:'Trial gate';objM.textContent=Math.round(dist)+' m'}
 }
+    /* the wheels as drawn: tucked into the arches, travelling with the suspension between its stops */
+    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.11,Math.min(.075,V.rest-.07-wi[i].suspensionLength))});
     stepWx(Math.min(.05,dt));
     fwd.set(0,0,1).applyQuaternion(car.quaternion);fwd.y=0;fwd.normalize();
     /* Camera. Every smoothing constant here is an exponential on dt rather than a fixed
