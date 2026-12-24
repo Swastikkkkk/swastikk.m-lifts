@@ -56,7 +56,7 @@ export function GameWindow() {
           <div key={n} data-shot className="absolute inset-0 overflow-clip" style={n > 1 ? { opacity: 0 } : undefined}>
             <picture className="contents">
               <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp`} />
-              <img src={`/assets/img/drive-${n}.webp`} width={1920} height={1080} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_88%] max-md:object-[60%_100%]" />
+              <img src={`/assets/img/drive-${n}.webp`} width={1920} height={1080} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_82%] max-md:object-[60%_100%]" />
             </picture>
           </div>
         ))}
