@@ -55,10 +55,10 @@
 #dhud button{pointer-events:auto}
 #dkg,#dspeed,#dlift b,#dlapt{font-weight:700;letter-spacing:-.055em;line-height:.86;font-variant-numeric:tabular-nums lining-nums}
 
-.h-kg{left:var(--g);top:calc(var(--g) + env(safe-area-inset-top,0px));width:204px;padding:14px 16px 14px;--kgh:112px}
+.h-kg{left:var(--g);top:calc(var(--g) + env(safe-area-inset-top,0px));min-width:204px;max-width:320px;padding:14px 16px 14px}
 #dkg{font-size:50px}
 #dkg small,.h-speed small,#dlift i{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--e-mute);margin-left:6px;font-style:normal}
-#dchap{margin-top:9px;font-size:14.5px;font-weight:600;letter-spacing:-.018em;line-height:1.25}
+#dchap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:9px;font-size:14.5px;font-weight:600;letter-spacing:-.018em;line-height:1.25}
 #dseen{display:flex;gap:3px;margin-top:10px}
 #dseen i{flex:1;height:6px;border-radius:2.5px;background:var(--e-tile2);transition:background .4s}
 #dseen i.on{background:var(--e-ink)}
@@ -240,7 +240,7 @@
 #dstage.touch .h-miss,#dstage.touch #dstory{bottom:calc(var(--g)*2 + 88px)}
 #dstage.touch #dprompt{bottom:calc(var(--g) + 20px)}
 @media (max-height:620px),(max-width:1000px){
-  .h-kg,.h-lap,#dlift{width:172px;padding:11px 14px}#dkg{font-size:40px}#dchap{font-size:14px;margin-top:7px}
+  .h-kg{min-width:172px;padding:11px 14px}.h-lap,#dlift{width:172px;padding:11px 14px}#dkg{font-size:40px}#dchap{font-size:14px;margin-top:7px}
   .h-lap{top:calc(var(--g)*2.2 + 146px)}#dobj{top:calc(var(--g)*1.6 + 97px);height:40px;font-size:14.5px;max-width:240px}
   .h-map{width:124px}.mapb{width:124px;height:124px}
   .h-miss{max-width:230px;padding:10px 14px}

@@ -155,6 +155,7 @@ window.__buildWorld=async function(onStage){
   const LOW=!matchMedia('(hover:hover)').matches;let TOUCH=matchMedia('(pointer:coarse)').matches;
   /* ---------- renderer / scene ---------- */
   const R=new THREE.WebGLRenderer({canvas:cv,antialias:!LOW,powerPreference:'high-performance'});
+  R.debug.checkShaderErrors=!!window.__glcheck; // asking for logs stalls on every single shader
   R.shadowMap.enabled=!LOW;R.shadowMap.type=THREE.PCFSoftShadowMap;
   /* One quality: Ultra, and it is not a menu. Everything the old tiers used to switch off
      is simply on — shadows, grass, dust, stars, the full particle budget. The only thing
@@ -168,28 +169,32 @@ window.__buildWorld=async function(onStage){
      revisited — so a weak laptop with a mouse got full shadows and 1.3 DPR for
      the entire drive regardless of actual frame rate. This instead watches the
      real FPS while driving and steps quality down (then back up) to match. */
-  let qTier=LOW?1:0,qFps=60;             // 0 full, 1 reduced, 2 minimum
+  /* laptops with built-in graphics start one step down and stay there: the step itself recompiles
+     every shader, and that hitch is worse than the grass it would add */
+  const IGPU=(()=>{try{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER));return !/nvidia|geforce|rtx|gtx|radeon rx|radeon pro|arc|apple/i.test(n)||/swiftshader/i.test(n)}catch(e){return true}})();
+  let qTier=LOW||IGPU?1:0,qFps=60;             // 0 full, 1 reduced, 2 minimum
   /* The downgrade used to need a full 1.2s of bad frames per step, so a weak phone
      stuttered for ~2.5s before reaching the cheapest tier. The first drop is now quick
      and the second only slightly slower; the upgrade stays deliberately slow so quality
      can't oscillate. */
   const Q_UP_MS=3000;let qGoodT=0,qBadT=0;
   /* a step up that couldn't hold is not tried again, so the picture never flips back and forth */
-  let qUpAt=-1e9,qBest=0;
+  let qUpAt=-1e9,qBest=IGPU?1:0,qHold=0;
   const qDownMs=()=>qTier===0?450:900;
   function tierCfg(t){
-    return t===2?{dpr:.66,shadow:false,shEvery:6,map:1024,grass:0,lite:1,refl:0}
+    return t===2?{dpr:.8,shadow:!LOW,shEvery:4,map:1024,grass:0,lite:1,refl:0}
          : t===1?{dpr:LOW?.85:1.05,shadow:!LOW,shEvery:2,map:1024,grass:LOW?0:.38,lite:1,refl:0}
          :        {dpr:ULTRA.dpr,shadow:!LOW,shEvery:1,map:2048,grass:LOW?0:1,lite:LOW?1:0,refl:LOW?0:1};
   }
   function setTier(t){
-    if(t===qTier)return;qTier=t;const c=tierCfg(t);
+    if(t===qTier)return;qTier=t;qHold=performance.now()+1500;qFps=60;const c=tierCfg(t);
     R.setPixelRatio(Math.min(devicePixelRatio||1,c.dpr));R.setSize(W,H,false);
     R.shadowMap.enabled=c.shadow;if(sun){sun.castShadow=c.shadow;sun.shadow.needsUpdate=true}
     ULTRA.shEvery=c.shEvery;lookTier(c);
   }
   function watchFps(dt){
-    if(!active||!driving||dt<=0)return;
+    /* a stall (a tab switch, a photo decoding) says nothing about how fast the scene draws */
+    if(!active||!driving||dt<=0||dt>.12||performance.now()<qHold)return;
     /* smoothed, so one slow frame can't knock the quality down */
     qFps+=(1/dt-qFps)*(1-Math.exp(-dt*3.5));
     if(qFps<42){qGoodT=0;qBadT+=dt*1000;if(qBadT>qDownMs()&&qTier<2){if(performance.now()-qUpAt<15000)qBest=qTier+1;setTier(qTier+1);qBadT=0}}
@@ -278,7 +283,11 @@ window.__buildWorld=async function(onStage){
     if(all){const f=shadowFocus();sun.target.position.copy(f);sun.position.copy(f).add(SUN_OFF_DEFAULT);SKYU.sunDir.value.copy(SUN_DIR);sky.position.copy(C.position);sunSprite.position.copy(C.position).addScaledVector(SUN_DIR,1800);stars.position.copy(C.position);moon.position.copy(C.position).addScaledVector(MOON_DIR,1700);sun.target.updateMatrixWorld();sun.updateMatrixWorld();C.getWorldDirection(_sd);_sd.y=0;_sd.normalize()}
     lookHooks.forEach(h=>h.frame&&h.frame(all,dt||0,_sd))}
   /* the first tier is measured, not guessed: two finished frames, timed */
-  function firstTier(){if(LOW)return;const gl=R.getContext(),px=new Uint8Array(4),go=()=>{const a=performance.now();sun.shadow.needsUpdate=true;R.render(S,C);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let t=go();if(t<700){t=go();if(t>12&&t<60)t=Math.min(t,go())}if(t>30)setTier(2);else if(t>15)setTier(1)}
+  function firstTier(){if(LOW)return;const gl=R.getContext(),px=new Uint8Array(4),go=()=>{const a=performance.now();sun.shadow.needsUpdate=true;R.render(S,C);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
+    go();let t=go();if(t<400)t=Math.min(t,go(),go());if(t>34)setTier(2);else if(t>16&&!qTier)setTier(1)}
+  /* hand every shader to the driver at once and wait for them together, instead of one by one */
+  async function warmShaders(){R.compile(S,C);const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');if(!x)return;
+    for(const end=performance.now()+15000;performance.now()<end;){if(R.info.programs.every(p=>gl.getProgramParameter(p.program,x.COMPLETION_STATUS_KHR)))return;await new Promise(r=>setTimeout(r,60))}}
   await onStage(1);
   const hemi=new THREE.HemisphereLight(0xffffff,0x6f6a50,.55);S.add(hemi);
   const sun=new THREE.DirectionalLight(0xfff2dd,1.05);sun.position.set(18,34,12);sun.castShadow=!LOW;sun.shadow.mapSize.set(LOW?512:2048,LOW?512:2048);sun.shadow.autoUpdate=false;sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=1.6;Object.assign(sun.shadow.camera,{left:-SHR,right:SHR,top:SHR,bottom:-SHR,near:1,far:230});S.add(sun);S.add(sun.target);
@@ -1086,17 +1095,19 @@ window.__buildWorld=async function(onStage){
   /* street lamps: tapered pole on a bolted plate, a swept arm out over the lane, a flat LED head. They come
      on when the light goes, and put a pool on the road. Four draw calls for all of them. */
   let lampLit=()=>{};
-  (function(){const US=[];for(let i=0;i<N;i+=15)US.push(i/N);const box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+  (function(){const near=(u,sd)=>JOURNEY.some(J=>J.side===sd&&u>J.u-.06&&u<J.u+.01),LS=u=>near(u,1)?-1:1;
+    /* a lamp never stands between the driver and a chapter: it crosses the road, or it isn't there */
+    const US=[];for(let i=0;i<N;i+=15)if(!near(i/N,LS(i/N)))US.push(i/N);const box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
     const arm=[];for(let i=0;i<=8;i++){const t=i/8,a=t*1.35;arm.push(V3(-1.9*Math.sin(a)/Math.sin(1.35)*(.35+.65*t),5.55+.72*(1-Math.cos(a))/(1-Math.cos(1.35))*(1.6-.6*t),0))}
     const post=mergeG([tube([V3(0,-.4,0),V3(0,.05,0),V3(0,1.1,0),V3(0,1.14,0),V3(0,5.6,0)],[.11,.11,.105,.075,.05],10),tube(arm,arm.map((_,i)=>.045-.0015*i),8),box(.34,.05,.34,0,.03,0),box(.62,.075,.24,-2.05,6.27,0),box(.40,.05,.19,-2.0,6.325,0),box(.13,.26,.03,0,.72,.105)]);
     const lens=box(.5,.02,.18,-2.08,6.225,0),PM=new THREE.MeshStandardMaterial({color:LC(0x8b9096),metalness:.75,roughness:.42}),LM=new THREE.MeshBasicMaterial({color:0xffffff});
-    const put=(o,u)=>{const {p,n}=at(u);o.position.set(p.x+n.x*4.6,p.y,p.z+n.z*4.6);o.rotation.set(0,Math.atan2(-n.z,n.x),0);o.scale.set(1,1,1)};
+    const put=(o,u)=>{const {p,n}=at(u),k=LS(u);o.position.set(p.x+n.x*4.6*k,p.y,p.z+n.z*4.6*k);o.rotation.set(0,Math.atan2(-n.z*k,n.x*k),0);o.scale.set(1,1,1)};
     scatter(post,PM,US,put,{castShadow:!LOW});const LI=scatter(lens,LM,US,put);let lit=-2,dark=0;const ON=new THREE.Color(2.2,2,1.6),OFF=LC(0x70757c);
     /* the ones you have passed stay lit, as they always did; after dark they all are */
     lampLit=u=>{const n=dark?US.length:US.filter(q=>q<=u).length;if(n===lit)return;lit=n;US.forEach((_,i)=>LI.setColorAt(i,i<n?ON:OFF));LI.instanceColor.needsUpdate=true};lampLit(0);
     const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.25,.62],[.55,.2],[1,0]].forEach(([a,b])=>g.addColorStop(a,'rgba(255,214,150,'+b+')'));x.fillStyle=g;x.fillRect(0,0,128,128);
     const PL=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
-    const pool=scatter(new THREE.PlaneGeometry(11,14).rotateX(-Math.PI/2),PL,US,(o,u)=>{const {p,n}=at(u);put(o,u);o.position.set(p.x+n.x*2.2,p.y+.17,p.z+n.z*2.2)});pool.visible=false;
+    const pool=scatter(new THREE.PlaneGeometry(11,14).rotateX(-Math.PI/2),PL,US,(o,u)=>{const {p,n}=at(u);const k=LS(u);put(o,u);o.position.set(p.x+n.x*2.2*k,p.y+.17,p.z+n.z*2.2*k)});pool.visible=false;
     LAMPL=k=>{dark=k>.35;lampLit(progU);PL.opacity=k*.85;pool.visible=k>.03}})();
   /* ---------- water ---------- */
   const pondPts=[];{const K=34;for(let k=0;k<K;k++){const a=k/K*Math.PI*2,rr=edgeR(a);pondPts.push({a,rr,x:POND.x+Math.cos(a)*rr,z:POND.z+Math.sin(a)*rr})}}
@@ -1280,8 +1291,11 @@ window.__buildWorld=async function(onStage){
     const wrap=(t,size,max,min,wt,em)=>{for(let fs=size;;fs-=3){x.font=FONT(wt,fs);track(x,fs*em);const ln=[];let cur='';
         t.split(' ').forEach(word=>{const n=cur?cur+' '+word:word;if(cur&&x.measureText(n).width>w-P*2){ln.push(cur);cur=word}else cur=n});if(cur)ln.push(cur);
         if((ln.length<=max&&ln.every(l=>x.measureText(l).width<=w-P*2))||fs<=min)return{fs,ln:ln.slice(0,max)}}};
-    let y=sq?236:158;const n=wrap(name,sq?176:130,sq?2:1,52,700,-.05);n.ln.forEach((t,i)=>x.fillText(t,P-4,y+i*n.fs*.94));y+=(n.ln.length-1)*n.fs*.94+n.fs*.5;
-    if(hook){const k=wrap(hook,sq?86:60,sq?4:2,34,500,-.025);y+=k.fs*(sq?.95:.78);k.ln.forEach((t,i)=>x.fillText(t,P,y+i*k.fs*1.12))}
+    const lim=h-(stat?(sq?178:112):(sq?60:40));let n,k,y,y2;
+    for(let q=1;q>.5;q-=.06){n=wrap(name,(sq?176:130)*q,sq?2:1,52,700,-.05);k=hook?wrap(hook,(sq?86:60)*q,sq?4:2,34,500,-.025):null;
+      y=(sq?148:94)+n.fs*.5;y2=y+(n.ln.length-1)*n.fs*.94+n.fs*.5+(k?k.fs*(sq?.95:.78):0);if(!k||y2+(k.ln.length-1)*k.fs*1.12+k.fs*.5<=lim)break}
+    x.font=FONT(700,n.fs);track(x,-n.fs*.05);n.ln.forEach((t,i)=>x.fillText(t,P-4,y+i*n.fs*.94));
+    if(k){x.font=FONT(500,k.fs);track(x,-k.fs*.025);k.ln.forEach((t,i)=>x.fillText(t,P,y2+i*k.fs*1.12))}
     if(stat){const yb=h-(sq?92:58),bh=sq?116:78;let tx=P;if(load)tx=drawBar(x,P,yb,bh,load)+22;
       x.fillStyle='#5e6169';let ss=sq?52:42;const f2=()=>{x.font=FONT(500,ss);track(x,-.8)};f2();while(x.measureText(stat).width>w-P-tx&&ss>22){ss--;f2()}x.fillText(stat,tx,yb+1)}
     track(x,0);return signTex(c)}
@@ -2052,7 +2066,7 @@ window.__buildWorld=async function(onStage){
   /* ---------- vehicle ---------- */
   const car=new THREE.Group();S.add(car);
   const chassisB=new CANNON.Body({mass:190,material:oM});chassisB.addShape(new CANNON.Box(new CANNON.Vec3(1,.32,2)),new CANNON.Vec3(0,.2,0));chassisB.addShape(new CANNON.Box(new CANNON.Vec3(.7,.3,.9)),new CANNON.Vec3(0,.8,-.2));chassisB.angularDamping=.4;chassisB.allowSleep=false;
-  {const {p,tg}=at(.004);chassisB.position.set(p.x,1.2,p.z);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z))}
+  {const {p,tg}=at(.004);chassisB.position.set(p.x,p.y+.72,p.z);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z))}
   const veh=new CANNON.RaycastVehicle({chassisBody:chassisB,indexRightAxis:0,indexUpAxis:1,indexForwardAxis:2});
   const wo={radius:.46,directionLocal:new CANNON.Vec3(0,-1,0),suspensionStiffness:40,suspensionRestLength:.42,frictionSlip:2.4,dampingRelaxation:2.8,dampingCompression:4.8,maxSuspensionForce:1e5,rollInfluence:.02,axleLocal:new CANNON.Vec3(-1,0,0),chassisConnectionPointLocal:new CANNON.Vec3(),maxSuspensionTravel:.4,customSlidingRotationalSpeed:-30,useCustomSlidingRotationalSpeed:true};
   [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([x,z])=>{wo.chassisConnectionPointLocal.set(x,.05,z);veh.addWheel(wo)});
@@ -2084,7 +2098,7 @@ window.__buildWorld=async function(onStage){
   const add=(g,geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;g.add(o);return o};
   const headM=carEm(0xfdfcff,1),tailM=carEm(0xff0510,.9);headM.emissive.multiplyScalar(2.6);
   const PCAR=buildEV({paint:0x8a0910,head:headM,tail:tailM});
-  PCAR.g.position.y=.05-(VEHS.car.rest-.07)-VEHS.car.r;vis.bodyIn.add(PCAR.g);
+  PCAR.g.position.y=.10-(VEHS.car.rest-.07)-VEHS.car.r;vis.bodyIn.add(PCAR.g);
   const CWR=.375,CWX=[.835,.855],CWY=.05-(VEHS.car.rest-.07)-VEHS.car.r+CWR; // wheel as drawn: smaller than the physics wheel, same contact patch
   const wv={car:[0,1,2,3].map(i=>carWheel(PCAR.M,i%2?-1:1,CWR,LOW))};wv.car.forEach(k=>vis.car.add(k.w));
   /* soft contact shadow: the floor's own footprint, darkest at the four tyres; it goes when the car leaves the ground */
@@ -2112,7 +2126,9 @@ window.__buildWorld=async function(onStage){
     CARMATS.forEach(m=>{m.envMap=cubeRT.texture;m.needsUpdate=true})}catch(e){cubeCam=null}}
   const V=VEHS.car;
   if(!CARMATS.length)cubeCam=null; // the paint reflects the scene's own environment
-  function applyVehicle(){veh.wheelInfos.forEach((w,i)=>{const sx=i%2?-1:1;w.chassisConnectionPointLocal.set(sx*V.xw,.05,i<2?V.zf:V.zb);w.radius=V.r;w.suspensionRestLength=V.rest;w.frictionSlip=V.slip*wx.slip;w.rollInfluence=V.roll});chassisB.angularDamping=.4}
+  /* where the springs settle under the car's own weight, so it starts on its wheels and not in the air */
+  const SIT=.27,SITY=()=>V.r+SIT-.05;
+  function applyVehicle(){veh.wheelInfos.forEach((w,i)=>{const sx=i%2?-1:1;w.chassisConnectionPointLocal.set(sx*V.xw,.05,i<2?V.zf:V.zb);w.radius=V.r;w.suspensionRestLength=V.rest;w.frictionSlip=V.slip*wx.slip;w.rollInfluence=V.roll;if(!w.suspensionLength)w.suspensionLength=SIT});chassisB.angularDamping=.4}
   function saveAll(){try{localStorage.setItem('sl_drive2',JSON.stringify({seen:[...seen]}))}catch(e){}}
   /* ---------- audio ----------
      It is an electric car, so there is no gearbox drone any more. A motor whine that rises
@@ -2319,10 +2335,10 @@ window.__buildWorld=async function(onStage){
   /* a laptop with a touch screen starts on the keys and gets the pedals the moment it is touched */
   sec.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TOUCH){TOUCH=true;sec.classList.add('touch');if(active&&!cineOn)mob.classList.add('on')}},true);
   function resetCar(){const {p,tg}=at(progU);PREV.ok=false;physAcc=0;leanVf=0;leanA=0;if(vis.body)vis.body.rotation.set(0,0,0);
-    chassisB.position.set(p.x,p.y+1.4,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);
+    chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);
     chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0);chassisB.linearDamping=.01;chassisB.angularDamping=.4;
     chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));
-    veh.wheelInfos.forEach(w=>{w.suspensionLength=w.suspensionRestLength;w.deltaRotation=0});
+    veh.wheelInfos.forEach(w=>{w.suspensionLength=SIT;w.deltaRotation=0});
     for(let i=0;i<4;i++){veh.applyEngineForce(0,i);veh.setBrake(0,i)}
     sub=0;inPond=false;steerActual=0;if(raceMode&&!lapArmed&&!lapVoid){lapVoid=true;lapEl.classList.add('void')}blip(330,.2)}
   function toastMsg(s){toast.textContent=s;clearTimeout(toast._t);
@@ -2411,9 +2427,9 @@ window.__buildWorld=async function(onStage){
   $('#dfintrial').onclick=()=>{fin.classList.remove('on');exitDrive();const el=$('#apply');el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),120)};
   $('#dfinkeep').onclick=()=>{fin.classList.remove('on');driving=true};
   $('#dfinwa').onclick=()=>{fin.classList.remove('on');askExternal('https://wa.me/'+((window.SL_CFG&&SL_CFG.WHATSAPP)||'917384221979')+'?text='+WA_TXT)};
-  const beamM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.16,depthWrite:false,toneMapped:false});const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,46,20,1,true),beamM);S.add(beam);
+  const beamM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.16,depthWrite:false,toneMapped:false});const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,46,20,1,true),beamM);beam.visible=false;S.add(beam); // the board, the pill and the map already say where to go
   const ringB=new THREE.Mesh(new THREE.RingGeometry(2.2,2.6,36),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));ringB.rotation.x=-Math.PI/2;S.add(ringB);beam.name='beam';ringB.name='ring';
-  const guideArrow=new THREE.Group();{const ah=new THREE.Shape();ah.moveTo(0,.62);ah.lineTo(.62,-.1);ah.lineTo(.62,-.5);ah.lineTo(0,.16);ah.lineTo(-.62,-.5);ah.lineTo(-.62,-.1);ah.closePath();const am=new THREE.Mesh(new THREE.ExtrudeGeometry(ah,{depth:.18,bevelEnabled:false}),glow);am.rotation.x=Math.PI/2;guideArrow.add(am)}S.add(guideArrow);
+  const guideArrow=new THREE.Group();{const ah=new THREE.Shape();ah.moveTo(0,.62);ah.lineTo(.62,-.1);ah.lineTo(.62,-.5);ah.lineTo(0,.16);ah.lineTo(-.62,-.5);ah.lineTo(-.62,-.1);ah.closePath();const am=new THREE.Mesh(new THREE.ExtrudeGeometry(ah,{depth:.07,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true,opacity:.92}));am.rotation.x=Math.PI/2;am.scale.setScalar(.62);guideArrow.add(am)}S.add(guideArrow);
   /* ---------- minimap ---------- */
   const MAPS=SAMP.filter((_,i)=>i%2===0);let mapRot=0;
   /* The static half of the map (water, woods, road, hill) never changes, so draw it once
@@ -2794,15 +2810,15 @@ window.__buildWorld=async function(onStage){
       for(let i=0;i<CULL.length;i++){const G=CULL[i];const dx=G.position.x-cx,dz=G.position.z-cz;G.visible=dx*dx+dz*dz<26000}}
     if(active&&parts.visible&&frameN%2===0){const pa=pGeo.attributes.position.array,fall=wx.part==='rain'?38:wx.part==='snow'?4:3;const PN=pGeo.drawRange.count||PCOUNT;for(let i=0;i<PN;i++){const j=i*3;pa[j+1]-=fall*dt*2;if(wx.part!=='rain'){pa[j]+=Math.sin(tt+i)*dt*1.6;pa[j+2]+=Math.cos(tt*.7+i)*dt*1}if(pa[j+1]<0)pa[j+1]+=40}pGeo.attributes.position.needsUpdate=true;parts.position.set(Math.round(car.position.x/10)*10,car.position.y-4,Math.round(car.position.z/10)*10)}
     if(active){const nx=nextStation();const tgt=nx?nx.pos:gates[0].pos;
-      beam.position.set(tgt.x,tgt.y+38,tgt.z);ringB.position.set(tgt.x,tgt.y+.1,tgt.z);beamM.opacity=.3+Math.sin(now/400)*.08;ringB.scale.setScalar(1+Math.sin(now/300)*.12);
+      beam.position.set(tgt.x,tgt.y+38,tgt.z);ringB.position.set(tgt.x,tgt.y+.1,tgt.z);ringB.scale.setScalar(1+Math.sin(now/300)*.12);
       const dx=tgt.x-car.position.x,dz=tgt.z-car.position.z,dist=Math.hypot(dx,dz);const yawT=Math.atan2(dx,dz);
-      guideArrow.position.set(car.position.x,car.position.y+3.1+Math.sin(now/260)*.15,car.position.z);guideArrow.rotation.set(-.85,yawT,0,'YXZ');guideArrow.visible=dist>22&&!cineOn;
+      guideArrow.position.set(car.position.x,car.position.y+2.5+Math.sin(now/260)*.08,car.position.z);guideArrow.rotation.set(-.85,yawT,0,'YXZ');guideArrow.visible=dist>22&&!cineOn;
       const q=chassisB.quaternion,yawC=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.z*q.z));let rel=yawT-yawC;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
       if(frameN%6===0){objTxt.textContent=nx?nx.name:'Trial gate';objM.textContent=Math.round(dist)+' m'}
 }
     /* the wheels as drawn: tucked into the arches, travelling with the suspension between its stops */
-    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.12,V.rest-.07-wi[i].suspensionLength)});
+    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.10,Math.min(.12,V.rest-.07-wi[i].suspensionLength))}); // never through the arches
     stepWx(Math.min(.05,dt));
     fwd.set(0,0,1).applyQuaternion(car.quaternion);fwd.y=0;fwd.normalize();
     /* Camera. Every smoothing constant here is an exponential on dt rather than a fixed
@@ -2927,10 +2943,10 @@ window.__buildWorld=async function(onStage){
   /* three.js compiles a program the first time a material is drawn, which would cost one enormous
      first frame. It is paid for here, while the last plates are still going on the bar. */
   await onStage(7);await texReady;
-  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);R.compile(S,C);R.render(S,C);firstTier()}catch(e){}
+  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();R.render(S,C);firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
-  window.__dbg={R,S,at,quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{const {p,tg}=at(u);chassisB.position.set(p.x,p.y+1.3,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
+  window.__dbg={R,S,at,quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
   return window.__drive;
 };
 })();

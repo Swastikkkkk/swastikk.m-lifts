@@ -113,13 +113,13 @@ export function RoadStrip() {
       </div>
       <div ref={car} className="pointer-events-none absolute bottom-[17px] left-0 z-20 w-[176px] lg:w-[214px]" aria-hidden="true">
         <div data-body>
-          <img src="/assets/img/drive-car.webp" width={856} height={263} alt="" className="block w-full" />
+          <img src="/assets/img/drive-car.webp" width={856} height={244} alt="" className="block w-full" />
         </div>
-        {[21.6, 77.9].map((l) => (
-          <img key={l} data-wheel src="/assets/img/drive-wheel.webp" width={180} height={180} alt="" className="absolute w-[19.2%]" style={{ left: `${l - 9.6}%`, bottom: 0 }} />
+        {[21.36, 79.43].map((l) => (
+          <img key={l} data-wheel src="/assets/img/drive-wheel.webp" width={180} height={180} alt="" className="absolute w-[16.1%]" style={{ left: `${l - 8.05}%`, bottom: 0 }} />
         ))}
       </div>
-      <div className="absolute right-3 bottom-5 z-20 hidden gap-1.5 lg:flex">
+      <div className="absolute right-[186px] bottom-5 z-20 hidden gap-1.5 lg:flex">
         {([[-1, FiArrowLeft, "Back along the road", "start"], [1, FiArrowRight, "Further along the road", "end"]] as const).map(([d, Icon, label, dead]) => (
           <button key={d} type="button" aria-label={label} disabled={edge === dead} onClick={() => step(d)} className="grid size-[52px] place-items-center rounded-full bg-tile text-ink transition-[opacity,background-color,color] duration-200 hover:bg-ink hover:text-tile disabled:pointer-events-none disabled:opacity-30">
             <Icon className="size-5" aria-hidden="true" />

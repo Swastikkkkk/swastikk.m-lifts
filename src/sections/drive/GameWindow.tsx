@@ -50,21 +50,24 @@ export function GameWindow() {
 
   /* on a wide screen the module always fits under the nav, so the ways in are never cut off */
   return (
-    <div ref={root} className="relative flex h-[max(620px,min(92svh,1040px))] lg:h-[max(516px,min(100svh-100px,1040px))] flex-col justify-between overflow-clip rounded-tile bg-[#8ec5f4] text-ink max-md:h-[max(690px,min(90svh,800px))] max-md:bg-[#72b3f0]">
+    <div ref={root} className="relative flex h-[max(620px,min(92svh,1040px))] lg:h-[max(516px,min(100svh-100px,1040px))] flex-col justify-between overflow-clip rounded-tile bg-[#4d7bb0] text-ink max-md:h-[max(690px,min(90svh,800px))] max-md:bg-[#4a78b0]">
       <div data-shots className="drive-shots absolute inset-x-0 -inset-y-[4%]" aria-hidden="true">
         {SHOTS.map((n) => (
           <div key={n} data-shot className="absolute inset-0 overflow-clip" style={n > 1 ? { opacity: 0 } : undefined}>
             <picture className="contents">
               <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp`} />
-              <img src={`/assets/img/drive-${n}.webp`} width={1920} height={1080} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_82%] max-md:object-[60%_100%]" />
+              <img src={`/assets/img/drive-${n}.webp`} width={1600} height={900} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_66%] max-md:object-[60%_100%]" />
             </picture>
           </div>
         ))}
       </div>
 
-      <div className="relative p-[var(--pad)] lg:pb-0">
-        <StopTag id="drive" className="text-ink" />
-        <Heading size="xl" className="mt-4 max-w-[7.6em] lg:text-[clamp(44px,min(7.4vw,14svh),124px)] lg:[@media(max-height:760px)]:mt-3 max-md:text-[clamp(46px,14.6vw,72px)] [&_em]:text-[#47596a]">
+      {/* daylight behind white type: a neutral shade, only where the words are */}
+      <div className="absolute inset-0 bg-[linear-gradient(105deg,rgb(15_16_19/.62),rgb(15_16_19/.3)_34%,transparent_56%)] max-md:bg-[linear-gradient(rgb(15_16_19/.42),transparent_62%)]" aria-hidden="true" />
+
+      <div className="relative p-[var(--pad)] text-tile lg:pb-0">
+        <StopTag id="drive" className="text-tile" />
+        <Heading size="xl" className="mt-4 max-w-[7.6em] lg:text-[clamp(44px,min(7.4vw,14svh),124px)] lg:[@media(max-height:760px)]:mt-3 max-md:text-[clamp(46px,14.6vw,72px)] [&_em]:text-tile/75">
           <span className="only-road">Drive</span>
           <span className="only-touch">Lift</span> through <em>the story.</em>
         </Heading>
