@@ -7,20 +7,35 @@
 }
 
 /* ---------- the opening ---------- */
-#intro{position:fixed;inset:0;z-index:300;background:var(--e-chalk);color:var(--e-ink);overflow:hidden;border-radius:0 0 var(--radius-tile,30px) var(--radius-tile,30px);will-change:transform}
+#intro{position:fixed;inset:0;z-index:300;background:var(--e-chalk);color:var(--e-ink);overflow:hidden;
+  --in:clamp(24px,3.1vw,60px)}
 #intro.gone{display:none}
+/* the photo has let go of the studio: from here the page itself is the background */
+#intro.settling{background:rgb(241 242 244/0);pointer-events:none;transition:background .3s}
 /* last resort if no script ever arrives: the curtain opens on its own */
 #intro:not(.run){animation:intro-out .01s linear 12s forwards}
 @keyframes intro-out{to{visibility:hidden}}
-#iavatar{position:absolute;inset:0;width:100%;height:100%;display:block}
-.intro-n{position:absolute;left:var(--gut,40px);bottom:calc(clamp(70px,11vh,120px) + env(safe-area-inset-bottom,0px));display:flex;align-items:baseline;font-weight:700;letter-spacing:-.065em;line-height:.74;font-size:clamp(150px,21vw,420px);font-variant-numeric:tabular-nums lining-nums}
+#ishake,#ishot,#islit,#iveil{position:absolute;inset:0}
+#ishake{transform-origin:50% 68%}
+#ishot{visibility:hidden}
+#islit{background:var(--e-ink);overflow:hidden}
+#ipic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+/* the ceiling behind the number, a touch darker so white type holds over the lamps */
+#iveil{display:none;background:linear-gradient(100deg,rgb(15 16 19/.62),rgb(15 16 19/.34) 26%,rgb(15 16 19/0) 44%);-webkit-mask:linear-gradient(#000 24%,transparent 52%);mask:linear-gradient(#000 24%,transparent 52%);transition:opacity .3s}
+#intro.full #iveil{display:block}
+#intro.settling #iveil{opacity:0}
+#iscrim{position:absolute;opacity:0;background:linear-gradient(to bottom,rgb(15 16 19/0) 66%,rgb(15 16 19/.5) 85%,#0f1013 99%)}
+#iavatar{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.itext{position:absolute;left:var(--in);top:calc(clamp(26px,5.2vh,60px) + env(safe-area-inset-top,0px))}
+.intro-n{display:flex;align-items:baseline;font-weight:700;letter-spacing:-.065em;line-height:.74;font-size:clamp(104px,min(14vw,28vh),300px);font-variant-numeric:tabular-nums lining-nums}
 .intro-n b{font-weight:inherit;min-width:0}
-.intro-n i{font-style:normal;font-weight:600;font-size:.17em;letter-spacing:-.04em;margin-left:.2em;line-height:.8;align-self:flex-start;color:var(--e-mute)}
-#introL{position:absolute;left:var(--gut,40px);bottom:calc(clamp(24px,4vh,44px) + env(safe-area-inset-bottom,0px));margin:0;font-size:clamp(17px,1.35vw,21px);font-weight:500;color:var(--e-mute);letter-spacing:-.016em}
-#skip{position:absolute;right:var(--gut,40px);bottom:calc(clamp(14px,2.8vh,32px) + env(safe-area-inset-bottom,0px));height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--e-tile);color:var(--e-ink);font-weight:600;font-size:16px;letter-spacing:-.02em;cursor:pointer;transition:background .2s,color .2s}
+.intro-n i{font-style:normal;font-weight:600;font-size:.17em;letter-spacing:-.04em;margin-left:.36em;line-height:.8;align-self:flex-start;color:var(--e-mute)}
+.introL{margin:.95em 0 0 .3em;font-size:clamp(17px,1.35vw,21px);font-weight:500;color:var(--e-mute);letter-spacing:-.016em}
+#ishot .itext,#ishot .intro-n i,#ishot .introL{color:#fff}
+#intro:not(.full) #ishot .itext{display:none}
+#skip{position:absolute;right:var(--in);bottom:calc(clamp(14px,2.8vh,32px) + env(safe-area-inset-bottom,0px));height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--e-tile);color:var(--e-ink);font-weight:600;font-size:16px;letter-spacing:-.02em;cursor:pointer;box-shadow:0 0 0 1px rgb(15 16 19/.1);transition:background .2s,color .2s}
 #skip:hover{background:var(--e-ink);color:var(--e-tile)}
-@media (max-width:700px){.intro-n{font-size:45vw;left:calc(var(--gut,28px) - 4px);bottom:calc(100px + env(safe-area-inset-bottom,0px))}#introL{bottom:calc(34px + env(safe-area-inset-bottom,0px))}#skip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
-@media (max-height:520px){.intro-n{font-size:min(27vw,52vh)}}
+@media (max-aspect-ratio:5/4){.intro-n{font-size:clamp(120px,min(45vw,24vh),330px)}.itext{left:calc(var(--in) - 2px)}#skip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 
 /* ---------- the guide ---------- */
 #guide{position:fixed;left:max(6px,env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:45;width:120px;height:146px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,visibility .35s,transform .5s var(--ease-rack,ease)}

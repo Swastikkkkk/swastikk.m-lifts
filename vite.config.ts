@@ -12,7 +12,7 @@ function minifyEngines(): Plugin {
     apply: 'build',
     configResolved(c) { out = path.resolve(c.root, c.build.outDir, 'engines') },
     closeBundle() {
-      for (const f of ['legacy.js', 'drive.js']) {
+      for (const f of ['intro-stage.js', 'legacy.js', 'drive.js']) {
         const file = path.join(out, f)
         if (!fs.existsSync(file)) continue
         const { code, errors } = minifySync(f, fs.readFileSync(file, 'utf8'), { module: false })

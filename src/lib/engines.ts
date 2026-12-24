@@ -2,9 +2,9 @@ import { gsap, ScrollTrigger, reduced } from "@/lib/motion";
 import { SL_CFG } from "@/config";
 
 /* Boot order of the vanilla engines in public/engines:
-   three (only if the opening lift will play) -> legacy.js (intro, guide, __bootDrive).
+   three + intro-stage.js (only if the opening lift will play) -> legacy.js (intro, guide, __bootDrive).
    The driving world stays on the server until someone starts the engine. */
-const V = "?v=10";
+const V = "?v=11";
 
 type Stage = (n: number) => Promise<void> | void;
 export interface DriveWorld {
@@ -77,7 +77,9 @@ export function bootEngines(): Promise<boolean> {
     /* nobody is ever stuck on the loader */
     const failsafe = setTimeout(() => window.__slEngines || openCurtain(), 6000);
     try {
-      if (!window.__slHero) await script("/engines/vendor/three-r128.min.js").catch(() => {});
+      /* either may fail: without three the photo opens on its own, without the stage there is no opening */
+      if (!window.__slHero)
+        await Promise.all(["/engines/vendor/three-r128.min.js", "/engines/intro-stage.js"].map((f) => script(f).catch(() => {})));
       /* a slow phone that already gave up on the opening should not get it late */
       if (window.__slHero) window.__slSeen = true;
       await script("/engines/legacy.js");
