@@ -1068,6 +1068,15 @@ window.__buildWorld=async function(onStage){
     return {leaf:K.done(),wood:mergeG(W)}}
   function bushGeo(){const r=PRND(5),K=cards();for(let i=0;i<20;i++){const a=i*2.4,q=.15+.55*Math.sqrt(r()),p=V3(Math.cos(a)*q,.12+r()*.62*(1-q*.6),Math.sin(a)*q),n=V3(p.x,.75,p.z).normalize(),u=V3(-Math.sin(a+r()),(r()-.5)*.5,Math.cos(a+r())).normalize(),v=V3(p.x*.7,1,p.z*.7).normalize(),h=.42+.2*r();K.quad([0,1].map(t=>[p.clone().addScaledVector(v,(t*2-1)*h),u.clone().multiplyScalar(h),n,t,.38+.6*t*(.5+p.y),.5*t]),i%2?CELL.a:CELL.b)}return K.done()}
   function tuftGeo(){const K=cards();for(let i=0;i<3;i++){const a=i*1.047,c=Math.cos(a)*.42,s=Math.sin(a)*.42;K.quad([0,.5,1].map(t=>[V3(-s*.2*t,t,c*.2*t),V3(c,0,s),V3(0,1,0),t,.35+.65*t,t*1.6]),CELL.tall)}return K.done()}
+  /* smooth a shape but keep its real creases: normals are averaged only across faces within deg */
+  function crease(g,deg){g=g.index?g.toNonIndexed():g;const p=g.attributes.position.array,cnt=p.length/9,fn=[],map=new Map(),
+      K=i=>Math.round(p[i]*500)+'_'+Math.round(p[i+1]*500)+'_'+Math.round(p[i+2]*500),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+    for(let f=0;f<cnt;f++){a.fromArray(p,f*9);b.fromArray(p,f*9+3);c.fromArray(p,f*9+6);const n=c.clone().sub(b).cross(a.clone().sub(b)).normalize();fn.push(n);
+      for(let k=0;k<3;k++){const kk=K(f*9+k*3);let L=map.get(kk);if(!L)map.set(kk,L=[]);L.push(f)}}
+    const N=new Float32Array(p.length),ct=Math.cos(deg*Math.PI/180),sv=new THREE.Vector3();
+    for(let f=0;f<cnt;f++)for(let k=0;k<3;k++){sv.set(0,0,0);if(Math.abs(fn[f].x)>.975){N[f*9+k*3]=fn[f].x;N[f*9+k*3+1]=fn[f].y;N[f*9+k*3+2]=fn[f].z;continue}const L=map.get(K(f*9+k*3));for(let q=0;q<L.length;q++){const m=fn[L[q]];if(m.dot(fn[f])>=ct&&Math.abs(m.x)<=.975)sv.add(m)}
+      if(sv.lengthSq()<1e-8)sv.copy(fn[f]);sv.normalize();N[f*9+k*3]=sv.x;N[f*9+k*3+1]=sv.y;N[f*9+k*3+2]=sv.z}
+    g.setAttribute('normal',new THREE.BufferAttribute(N,3));return g}
   function stoneGeo(sd){const r=PRND(sd),g=new THREE.IcosahedronGeometry(1,LOW?2:4),a=g.attributes.position,v=new THREE.Vector3(),PL=[];for(let i=0;i<9;i++)PL.push([V3(r()*2-1,r()*1.6-.6,r()*2-1).normalize(),.66+r()*.2]);
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).normalize();const n=(noise2(v.x*1.6+sd,v.y*1.6+v.z*1.3)-.5)*.34+(noise2(v.x*5+v.z*4,v.y*5+sd)-.5)*.10;v.multiplyScalar(1.02+n);PL.forEach(([p,d])=>{const q=v.dot(p)-d;if(q>0)v.addScaledVector(p,-q*.88)});a.setXYZ(i,v.x,v.y,v.z)}
     return crease(g,38)}
