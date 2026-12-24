@@ -17,11 +17,11 @@ const PHOTO={w:1600,h:900,f:1235.664,cx:841.965,cy:441.578,
   bend:.0188,                          /* how far the ends hang below the middle, in metres */
   R:[.0246,.0073,-.0028],L:[-.0046,-.0085,-.0002], /* each loaded sleeve: tilt, turn, drop */
   bar:[[463,601],[1106,631]]};         /* the shaft in photo pixels: the seam the picture opens from */
-const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,sms=t=>{t=clamp(t);return t*t*(3-2*t)};
+const PI=Math.PI,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,sms=t=>{t=clamp(t);return t*t*(3-2*t)};
 
 /* ---------- the photograph ---------- */
 window.__introShot=function(intro){
-  const $=s=>intro.querySelector(s),shot=$('#ishot'),slit=$('#islit'),img=$('#ipic'),scrim=$('#iscrim');
+  const $=s=>intro.querySelector(s),shot=$('#ishot'),img=$('#ipic'),scrim=$('#iscrim');
   const hero=document.querySelector('#top .hero-photo'),pic=document.querySelector('#top .hero-pic'),him=document.querySelector('#top img');
   let W=0,H=0,F=null,u=0,v=0;
   function measure(){
@@ -55,14 +55,17 @@ window.__introShot=function(intro){
       /* the hero's own fade into ink, growing in from the bottom of the frame */
       const p=T.p,m=(a,b)=>mix(a,b,k)+'px';scrim.style.cssText=`left:${m(F.l,p.left)};top:${m(F.y,p.top)};width:${m(F.w,p.width)};height:${m(PHOTO.h*F.s,p.height)};opacity:${sms(v/.45)}`}
     else scrim.style.opacity=0;
-    shot.style.clipPath=`inset(${q.t}px ${W-q.l-q.w}px ${H-q.t-q.h}px ${q.l}px round ${q.r}px)`;
     img.style.transform=`translate3d(${q.x}px,${q.y}px,0) scale(${q.s/F.s})`;
     /* the seam runs along the bar; it opens up and down from there */
-    if(u>=1){slit.style.clipPath='none'}
+    if(u>=1||u<=0)shot.style.clipPath=`inset(${q.t}px ${W-q.l-q.w}px ${H-q.t-q.h}px ${q.l}px round ${q.r}px)`;
     else{
-      const [a,b]=PHOTO.bar,X=n=>F.x+n*F.s,Y=n=>F.y+n*F.s,m=(b[1]-a[1])/(b[0]-a[0]);
-      const at=x=>Y(a[1])+(x-X(a[0]))*m,y0=at(0),y1=at(W),up=u*(Math.max(y0,y1)-F.t+4),dn=u*(F.t+F.h-Math.min(y0,y1)+4);
-      slit.style.clipPath=u<=0?'inset(50%)':`polygon(0 ${y0-up}px,${W}px ${y1-up}px,${W}px ${y1+dn}px,0 ${y0+dn}px)`;
+      const [a,b]=PHOTO.bar,m=(b[1]-a[1])/(b[0]-a[0]),line=x=>F.y+a[1]*F.s+(x-F.x-a[0]*F.s)*m,y0=line(0),y1=line(W);
+      const up=u*(Math.max(y0,y1)-F.t+4),dn=u*(F.t+F.h-Math.min(y0,y1)+4);
+      /* one clip, not two nested ones (those leave a hairline): the rounded frame as a polygon, cut by both edges */
+      let P=[];for(let c=0;c<4;c++)for(let i=0;i<=(F.r?8:0);i++){const t=PI/2*(c+(F.r?i/8:0)),cx=c==0||c==3?F.l+F.w-F.r:F.l+F.r,cy=c<2?F.t+F.h-F.r:F.t+F.r;P.push([cx+Math.cos(t)*F.r,cy+Math.sin(t)*F.r])}
+      const cut=(P,f)=>P.flatMap((p,i)=>{const n=P[(i+1)%P.length],d=f(p),e=f(n),o=d>=0?[p]:[];if(d*e<0){const k=d/(d-e);o.push([mix(p[0],n[0],k),mix(p[1],n[1],k)])}return o});
+      P=cut(cut(P,p=>p[1]-line(p[0])+up),p=>line(p[0])+dn-p[1]);
+      shot.style.clipPath=`polygon(${P.map(p=>p[0].toFixed(2)+'px '+p[1].toFixed(2)+'px').join()})`;
     }
     shot.style.visibility=u>0?'visible':'hidden';
   }
@@ -80,7 +83,7 @@ window.__introShot=function(intro){
 
 /* ---------- the bar ---------- */
 window.__introStage=function(cv,{LOADING,fit}){
-  const T=window.THREE,V3=T.Vector3,PI=Math.PI,L=.655,SHOULDER=.0249,RP=.225,HL=.862;
+  const T=window.THREE,V3=T.Vector3,L=.655,SHOULDER=.0249,RP=.225,HL=.862;
   const R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
   R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.CustomToneMapping;
   /* a print-like curve: rolls the softbox off gently and keeps the rubber's colour deep (ACES bleaches yellow) */
@@ -146,10 +149,10 @@ window.__introStage=function(cv,{LOADING,fit}){
     k.seam=new T.InstancedMesh(new T.CylinderGeometry(k.r-.0048,k.r-.0048,.0095,96,1,true).rotateZ(PI/2),new T.MeshBasicMaterial({color:0x050506}),k.n);
     /* the weight, printed where the real plates carry it. Nothing else is: no maker's name. */
     const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.translate(512,512);
-    x.fillStyle=k.ink;x.textAlign='center';x.textBaseline='middle';x.font=`700 76px ${font}`;if('letterSpacing' in x)x.letterSpacing='-1px';
-    for(const a of [0,PI]){x.save();x.rotate(a);x.translate(-374,0);x.fillText(k.kg+'KG',0,3);x.restore()}
+    x.fillStyle=k.ink;x.textAlign='center';x.textBaseline='middle';x.font=`700 64px ${font}`;if('letterSpacing' in x)x.letterSpacing='-1px';
+    for(const a of [0,PI]){x.save();x.rotate(a);x.translate(-368,0);x.fillText(k.kg+'KG',0,3);x.restore()}
     const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
-    const ring=new T.RingGeometry(.128*k.r/.225,.202*k.r/.225,72,1),uv=ring.attributes.uv,p=ring.attributes.position;
+    const ring=new T.RingGeometry(.1215*k.r/.225,.202*k.r/.225,72,1),uv=ring.attributes.uv,p=ring.attributes.position;
     for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/(2*k.r),.5+p.getY(i)/(2*k.r));
     k.print=new T.InstancedMesh(ring,new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.6,envMapIntensity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}),k.n*2);
     for(const m of [k.mesh,k.hub,k.print,k.seam]){m.frustumCulled=false;S.add(m)}
@@ -212,10 +215,11 @@ window.__introStage=function(cv,{LOADING,fit}){
   /* the pull: slack comes out, the ends stay down while the middle rises, then the floor lets go */
   function lift(p){
     const u=clamp((p-.17)/.77),g=u<=0?0:u>=1?1:Math.pow(u,1.75)/(Math.pow(u,1.75)+Math.pow(1-u,1.3)*1.05);
-    const slack=sms(p/.2)*.046,hold=PHOTO.bend;
-    const b=mix(slack,hold,sms((p-.24)/.5))-Math.sin(clamp((p-.84)/.16)*PI)*.012+Math.sin(clamp((p-.92)/.08)*PI)*.0045;
-    /* middle of the bar: on the floor it sits a bend higher than the ends */
-    return {b,y:mix(RP+b,HL,g),up:g*(HL-RP-hold)};
+    /* bend: a little to take the slack, most just after it breaks the floor, then what the photo shows */
+    const hold=PHOTO.bend,b=.024*sms(p/.2)+.013*sms((p-.2)/.2)-(.037-hold)*sms((p-.45)/.4)-Math.sin(clamp((p-.84)/.16)*PI)*.010+Math.sin(clamp((p-.92)/.08)*PI)*.004;
+    /* on the floor the loaded sleeves tip, so the ends ride up on the outer plates and nothing sinks in */
+    const end=mix(RP+stackEnd*Math.sin(Math.atan(2*b/L)),HL-hold,g);
+    return {b,y:end+b,up:g*(HL-RP-hold)};
   }
   function pose(){
     const {b,y,up}=lift(pNow),m=sms((pNow-.5)/.5),ang=Math.atan(2*b/L);
@@ -231,7 +235,7 @@ window.__introStage=function(cv,{LOADING,fit}){
       for(const f of [0,1]){if(t>0)Q.makeTranslation(f?q.t-.0066:.0066,0,0),Q.premultiply(M).multiply(face[f]),Q.multiply(new T.Matrix4().makeRotationZ(f?-.3:.3));q.k.print.setMatrixAt(q.at*2+f,t>0?Q:zero)}}
     kinds.forEach(k=>{k.mesh.instanceMatrix.needsUpdate=k.hub.instanceMatrix.needsUpdate=k.print.instanceMatrix.needsUpdate=k.seam.instanceMatrix.needsUpdate=true});
     {const t=clamp((kNow-N+.45)/.45);collars.forEach((c,s)=>{c.visible=t>0;c.matrix.copy(B[s]).multiply(Q.makeTranslation(stackEnd+.001+Math.abs(1-rack(t))*.3,0,0))})}
-    fl.uniforms.st.value.set(L+SHOULDER,kNow>.55?L+far:0,0,0);fl.uniforms.h.value=up;fl.uniforms.a.value=slab.material[1].opacity=1-sms((pNow-.55)/.3);
+    fl.uniforms.st.value.set(L+SHOULDER,kNow>.55?L+far:0,0,0);fl.uniforms.h.value=up;fl.uniforms.a.value=slab.material[1].opacity=1-sms((pNow-.42)/.24);
     return {y,b};
   }
 
@@ -264,11 +268,16 @@ window.__introStage=function(cv,{LOADING,fit}){
 
   let raf=0,on=true,dirty=true;
   const render=()=>{dirty=false;const {y}=pose();camera(y);R.render(S,C)};
-  const size=()=>{W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,Math.max(1,Math.sqrt(2.6e6/(W*H))),2));R.setSize(W,H,false);dirty=true};
+  /* the pixel budget is capped by area; plain 1x screens get some supersampling out of it */
+  let q=1,last=0,slow=0,seen=0;
+  const size=()=>{W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;R.setPixelRatio(Math.min(Math.max(devicePixelRatio||1,1.5),Math.max(.8,Math.sqrt(2.6e6/(W*H))),2)*q);R.setSize(W,H,false);dirty=true};
   size();
   try{R.compile(S,C)}catch(e){}
   render();
-  (function loop(){if(!on)return;raf=requestAnimationFrame(loop);if(dirty)render()})();
+  /* a device that can't keep up gets fewer pixels, once, instead of a stuttering lift */
+  (function loop(now){if(!on)return;raf=requestAnimationFrame(loop);if(!dirty){last=0;return}
+    if(last&&q===1){seen++;if(now-last>30)slow++;if(seen>=14){if(slow>8){q=.6;size()}seen=slow=0}}
+    last=now;render()})(0);
   addEventListener('resize',size);
   return {
     load(k){if(k!==kNow){kNow=k;dirty=true}},

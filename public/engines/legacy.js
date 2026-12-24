@@ -43,15 +43,16 @@ function endIntro(){if(intro.classList.contains('gone')&&window.__slHero){__intr
   if(!three)cv.remove();
   const o={k:0,p:0,u:0,v:0},say=t=>l.forEach(e=>{if(e.textContent!==t)e.textContent=t});
   let itl=null,left=false,shown=-1;
+  const open=()=>shot.open(o.u);
   const count=()=>{const k=Math.min(N,Math.floor(o.k+.36));if(k===shown)return;shown=k;n.forEach(e=>e.textContent=KGAT[k]);
+    if(!three)gsap.to(o,{u:.02+.2*k/N,duration:.24,ease:'back.out(1.6)',onUpdate:open});
     if(k)gsap.fromTo(big,{y:7},{y:0,duration:.22,ease:'power3.out',overwrite:'auto'})};
   /* Without WebGL the photo does the loading itself: a slot along the bar opens a little with every pair. */
-  const load=()=>{count();three?three.load(o.k):shot.open(.02+.2*(shown/N))};
+  const load=()=>{count();three&&three.load(o.k)};
   const pull=()=>{three&&three.draw(o.p);say(o.p<.24?'Slack out':o.p<.6?'Off the floor':o.p<.94?'Drive the hips':'Locked out')};
-  const open=()=>shot.open(o.u);
   const finish=()=>{three&&three.stop();shot.stop();endIntro()};
   /* The photo moves into the hero tile and the page is simply there around it. */
-  const leave=d=>{if(left)return;left=true;itl&&itl.pause();
+  const leave=d=>{if(left)return;left=true;itl&&itl.pause();gsap.killTweensOf(o);
     if(!shot.canSettle()||scrollY>innerHeight*.5){heroIn();gsap.to(intro,{autoAlpha:0,duration:.35,onComplete:finish});return}
     const t=gsap.timeline({onComplete:finish}),quick=o.u<1;
     if(quick){o.u=Math.max(o.u,.001);t.to(o,{u:1,duration:.34,ease:'power3.out',onUpdate:open},0).to(cv,{autoAlpha:0,duration:.22},.05)}
@@ -79,7 +80,7 @@ function endIntro(){if(intro.classList.contains('gone')&&window.__slHero){__intr
     .call(()=>say('Slack out'),null,1.9).to(o,{u:1,duration:.7,ease:'expo.inOut',onUpdate:open},2.3).call(()=>say('Locked out'),null,2.6)
     .call(()=>leave(.95),null,3.5);
   window.__introDbg={load:k=>{o.k=k;load()},draw:p=>{o.p=p;pull()},open:u=>{o.u=u;open()},settle:v=>shot.settle(v),leave,stage:three,shot,tl:itl};
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>left||window.__introHold||itl.play(),60)));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(left||window.__introHold)return;itl.play();/* a crawling device is let out after 9 s */setTimeout(()=>leave(.62),9000)},60)));
 })();
 /* ===== GUIDE: cartoon lifter (three.js) ===== */
 const __guideBoot=function(){
