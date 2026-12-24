@@ -2928,7 +2928,7 @@ window.__buildWorld=async function(onStage){
     let i=0;const step=()=>{if(!cineOn)return;if(i<lines.length){lines.forEach(l=>l.classList.remove('on'));lines[i].classList.add('on');i++;cine._t=setTimeout(step,1700)}else endCine()};step();
     /* a slow arc round the front quarter of the car, by the clock and not by the frame, clear of the start gantry's posts */
     const p0=car.position,f0=new THREE.Vector3(),t0=performance.now(),TT=Math.max(1,lines.length)*1700,RR=innerWidth<innerHeight?11.5:7.6;
-    const rf=()=>{if(!cineOn)return;const k=Math.min(1.15,(performance.now()-t0)/TT),a=Math.atan2(f0.set(0,0,1).applyQuaternion(car.quaternion).x,f0.z)-1.28+k*.8;cineA=k;C.position.set(p0.x+Math.sin(a)*RR,p0.y+.75+k*1.1,p0.z+Math.cos(a)*RR);C.lookAt(p0.x,p0.y+.35,p0.z);requestAnimationFrame(rf)};rf()}
+    const rf=()=>{if(!cineOn)return;const k=Math.min(1.15,(performance.now()-t0)/TT),a=Math.atan2(f0.set(0,0,1).applyQuaternion(car.quaternion).x,f0.z)-1.28+k*.8;cineA=k;C.position.set(p0.x+Math.sin(a)*RR,p0.y+.75+k*1.1,p0.z+Math.cos(a)*RR);look.set(p0.x,p0.y+.35,p0.z);C.lookAt(look);requestAnimationFrame(rf)};rf()}
   function endCine(){if(!cineOn)return;cineOn=false;missEl.classList.add('on');if(!missHint){missHint=true;}clearTimeout(cine._t);cine.classList.remove('on');driving=true;missUI();hud.classList.add('on');if(TOUCH)mob.classList.add('on');checkRot();hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),7000);blip(440,.3,.08);objEl.classList.add('on');updBW()}
   cine.onclick=endCine;
   function resize(){if(!sec.clientWidth)return;W=sec.clientWidth;H=sec.clientHeight;applyQ();C.aspect=W/H;C.updateProjectionMatrix();if(sun.shadow)sun.shadow.needsUpdate=true}addEventListener('resize',resize);
