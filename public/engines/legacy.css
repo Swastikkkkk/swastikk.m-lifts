@@ -139,7 +139,7 @@
 /* the opening shot */
 #dcine{position:absolute;inset:0;display:none;cursor:pointer;z-index:5;background:linear-gradient(transparent 45%,rgb(0 0 0/.5));outline:none!important}
 #dcine.on{display:block}
-#dcine span{position:absolute;left:clamp(24px,4vw,72px);right:24px;bottom:clamp(70px,11vh,120px);color:#fff;font-weight:700;font-size:clamp(56px,9.4vw,170px);letter-spacing:-.055em;line-height:.9;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .8s var(--ease-rack,ease);text-wrap:balance}
+#dcine span{position:absolute;left:clamp(24px,4vw,72px);right:24px;bottom:clamp(70px,11vh,120px);color:#fff;font-weight:700;font-size:clamp(44px,min(6.6vw,13vh),124px);letter-spacing:-.055em;line-height:.9;opacity:0;transform:translateY(18px);transition:opacity .35s,transform .8s var(--ease-rack,ease);text-wrap:balance}
 #dcine span.on{opacity:1;transform:none}
 #dcine em{position:absolute;left:clamp(26px,4.2vw,76px);bottom:clamp(26px,4.5vh,48px);font-style:normal;font-size:16px;font-weight:500;color:rgb(255 255 255/.8)}
 
