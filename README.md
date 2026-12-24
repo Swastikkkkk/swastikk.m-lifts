@@ -29,7 +29,7 @@ src/components/aceternity, reactbits   adapted Aceternity UI and React Bits piec
 src/sections/            one file per section, in page order in src/App.tsx
 src/sections/drive/      the story: launcher, lift-through-it game, reader, story.ts (the 13 chapters)
 src/sections/apply/      the form; logic.ts holds the questions, payload and WhatsApp hand-off
-public/engines/          the 3D parts (three.js, cannon.js): opening lift, guide, driving game
+public/engines/          the 3D parts (three.js, cannon.js): opening lift, driving game
 public/assets/img/       photos; webp sizes are listed in src/lib/images.ts
 backend/code.gs          Google Apps Script: applications and lap times into a Sheet
 docs/                    DEPLOY.md, ANALYTICS.md

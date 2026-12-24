@@ -56,7 +56,7 @@ export default function FloatingActions() {
       data-past={past}
       className={`pointer-events-none fixed right-[var(--edge)] bottom-[max(var(--edge),env(safe-area-inset-bottom))] z-40 flex items-center gap-[var(--gap)] transition-[opacity,visibility] duration-300 data-[past=false]:invisible data-[past=false]:opacity-0 ${hide}`}
     >
-      {/* stays out of the 90px the guide stands in; hidden until JS says otherwise, the nav has Apply too */}
+      {/* hidden until JS says otherwise, the nav has Apply too */}
       <a
         id="mcta"
         href="#apply"

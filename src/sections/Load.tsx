@@ -99,7 +99,7 @@ export default function Load() {
           <Barbell g={g} f={f} />
         </svg>
         <div
-          className="absolute inset-x-0 bottom-0 flex flex-col justify-center gap-1.5 pr-[var(--pad)] pl-[92px] md:pl-[calc(var(--pad)+76px)] md:flex-row md:items-center md:justify-between"
+          className="absolute inset-x-0 bottom-0 flex flex-col justify-center gap-1.5 px-[var(--pad)] md:flex-row md:items-center md:justify-between"
           style={{ height: g.band }}
         >
           <div className="display grid overflow-clip pb-[.26em] -mb-[.14em] text-[clamp(34px,4.6vw,76px)] whitespace-nowrap" aria-hidden="true">

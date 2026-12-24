@@ -117,7 +117,7 @@ export function Bar({ loaded, size, thick, stub, room = 0, dock, className }: Pr
   };
 
   return (
-    <span ref={root} className={cn("relative block h-full min-w-0 overflow-x-clip", className)}>
+    <span ref={root} data-need={stack + stub + room + collar + 16} className={cn("relative block h-full min-w-0 overflow-x-clip", className)}>
       <motion.span className="absolute inset-y-0 block" style={{ x: shift, left: `calc(100% - ${stack + stub + room + collar}px)` }}>
         <svg width={SHAFT} height="40" viewBox={`0 -20 ${SHAFT} 40`} className="absolute top-1/2 right-full -translate-y-1/2 overflow-visible" fill="none" aria-hidden="true">
           <path data-shaft="" d={shaft(0)} stroke="#a9adb5" strokeWidth={steel * 0.62} />
