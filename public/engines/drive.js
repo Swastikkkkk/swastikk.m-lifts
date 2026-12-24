@@ -1035,7 +1035,7 @@ window.__buildWorld=async function(onStage){
           const e=1-(1-t)*(1-t),o=j*4;A[o]=p.x;A[o+1]=p.y;A[o+2]=p.z;A[o+3]=p.s0+(p.s1-p.s0)*e;B[o]=p.rot;B[o+1]=p.k;B[o+2]=p.a*Math.min(1,t/.08)*Math.pow(1-t,1.6);B[o+3]=p.gy;K[o]=p.r;K[o+1]=p.g;K[o+2]=p.b;j++}
         g.instanceCount=j;me.visible=j>0;if(j){g.attributes.iA.needsUpdate=g.attributes.iB.needsUpdate=g.attributes.iC.needsUpdate=true}}}}
   /* where the drawn tyre touches the road (the physics track is a hand wider on each side) */
-  const tyreV=new THREE.Vector3();function tyreAt(i,hp){tyreV.set(i%2?.195:-.195,0,0).applyQuaternion(car.quaternion);tyreV.x+=hp.x;tyreV.y+=hp.y;tyreV.z+=hp.z;return tyreV}
+  const tyreV=new THREE.Vector3();function tyreAt(i,hp){tyreV.set(i%2?.195:-.195,0,0).applyQuaternion(car.quaternion);tyreV.x+=hp.x;tyreV.y+=hp.y+vis.car.position.y;tyreV.z+=hp.z;return tyreV}
   const FX=makeFX(LOW?60:220),SMOKE=makeFX(LOW?16:34);
   const tiltBody=(x,y,z,a,b,c,ry,pitch)=>{const w=new CANNON.Body({mass:0,material:oM});w.addShape(new CANNON.Box(new CANNON.Vec3(a,b,c)));w.position.set(x,y,z);
     const q1=new CANNON.Quaternion(),q2=new CANNON.Quaternion();q1.setFromAxisAngle(new CANNON.Vec3(0,1,0),ry);q2.setFromAxisAngle(new CANNON.Vec3(1,0,0),pitch);w.quaternion=q1.mult(q2);world.addBody(w);return w};
@@ -1573,7 +1573,7 @@ window.__buildWorld=async function(onStage){
       const yaw=Math.atan2(tg.x,tg.z);
       const pitch=Math.atan2(hAt(t.u+.004)-hAt(t.u-.004),TLEN*.008);
       /* the body dives when they brake, the brake lights come on, wheels roll by distance and the fronts steer into the bend */
-      const G=t.car.g;G.position.set(x,y,z);G.rotation.set(-pitch,yaw,0);
+      const G=t.car.g;G.position.set(x,y+.088,z);G.rotation.set(-pitch,yaw,0);
       const acc=(t.spd-t.pv)/Math.max(dt,.001);t.pv=t.spd;
       t.dive+=(Math.max(-.03,Math.min(.03,acc*.012))-t.dive)*Math.min(1,dt*5);t.car.body.rotation.x=t.dive;
       t.car.tail.emissiveIntensity=(acc<-.6||t.spd<.4)?6:.8;
@@ -1736,7 +1736,7 @@ window.__buildWorld=async function(onStage){
   skid.count=0;skid.frustumCulled=false;if(skid.instanceMatrix.setUsage)skid.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(skid);
   const add=(g,geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;g.add(o);return o};
   const headM=carEm(0xfdfcff,1),tailM=carEm(0xff0510,.9);headM.emissive.multiplyScalar(2.6);
-  const PCAR=buildEV({paint:0x960a12,head:headM,tail:tailM});
+  const PCAR=buildEV({paint:0x8a0910,head:headM,tail:tailM});
   PCAR.g.position.y=.05-(VEHS.car.rest-.07)-VEHS.car.r;vis.bodyIn.add(PCAR.g);
   const CWR=.375,CWX=[.835,.855],CWY=.05-(VEHS.car.rest-.07)-VEHS.car.r+CWR; // wheel as drawn: smaller than the physics wheel, same contact patch
   const wv={car:[0,1,2,3].map(i=>carWheel(PCAR.M,i%2?-1:1,CWR,LOW))};wv.car.forEach(k=>vis.car.add(k.w));
@@ -1961,7 +1961,7 @@ window.__buildWorld=async function(onStage){
   function checkRot(){rot.classList.toggle('on',active&&TOUCH&&innerHeight>innerWidth&&!rotDismissed&&!cineOn)}
   $('#drotx').onclick=()=>{rotDismissed=true;checkRot()};addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(()=>{resize();checkRot()},250));
   /* C cycles the camera, like any driving game: chase, far chase, low chase, bonnet, bumper */
-  const CAMS=[{n:'Chase',d:7.4,h:2.45,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
+  const CAMS=[{n:'Chase',d:6.9,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
     {n:'Low chase',d:5.7,h:1.15,k:.6,lag:7,ahead:8,ly:.62,fov:58},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
   let camMode=0;try{camMode=Math.min(CAMS.length-1,+localStorage.getItem('sl_cam')||0)}catch(e){}
   const camK={on:false,yaw:0,sp:0,y:0,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2370,6 +2370,8 @@ window.__buildWorld=async function(onStage){
        const gy=(t0+t1+t2+t3)/4,gp=-Math.atan((t0+t1-t2-t3)/2/2.7),gr=Math.atan((t0+t2-t1-t3)/2/2.1),pT=pitchT+gp*.8,rT=rollT+gr*.8;
        for(let q=0;q<3;q++){sv.r+=((rT-br.z)*85-sv.r*11)*h;br.z+=sv.r*h;sv.p+=((pT-br.x)*95-sv.p*11.5)*h;br.x+=sv.p*h}
        sv.h+=(gy*.92-sv.h)*(1-Math.exp(-dt*11));sv.y+=dt*(9+sp*.9);vis.bodyIn.position.y=-.55+sv.h+(Math.sin(sv.y*1.7)+Math.sin(sv.y*2.9+1.3)*.6)*rough;
+       /* the asphalt is drawn 9 cm above the surface the physics drives on, so the car is drawn up there with it */
+       vis.car.position.y+=((offD<3.6?.088:.02)-vis.car.position.y)*(1-Math.exp(-dt*12));
        if(carSh){const o=carSh.material,t=grounded/4;o.opacity+=(t-o.opacity)*(1-Math.exp(-dt*14));carSh.position.y=CWY-CWR+gy+.025;carSh.rotation.set(gp,0,gr)}}
       /* skid marks from the rear tyres when they let go, or on the handbrake */
       if(sp>3&&sub<.05)for(let i=2;i<4;i++){const w=veh.wheelInfos[i],rr=w.raycastResult;
@@ -2486,7 +2488,7 @@ window.__buildWorld=async function(onStage){
       /* a breath of vibration that grows with speed, more of it off the road */
       if(!CALM){const a=Math.pow(Math.min(1,sp/30),2)*(offD>7?.0034:.0011),t=now/1000;C.rotateX((Math.sin(t*31)+Math.sin(t*47.3+1)*.7)*a);C.rotateY((Math.sin(t*27.1+2)+Math.sin(t*39.7)*.6)*a*.7)}
       if(Math.abs(camRoll)>.0005)C.rotateZ(camRoll);
-      const tf=CAMS[camMode].fov+Math.pow(Math.min(1.1,sp/30),1.4)*11-ce*2.6;
+      const tf=CAMS[camMode].fov+Math.pow(Math.min(1.1,sp/30),1.4)*8.5-ce*2.6;
       if(Math.abs(C.fov-tf)>.02){C.fov+=(tf-C.fov)*(1-Math.exp(-dt*3.2));C.updateProjectionMatrix()}}
     else camK.on=false;
     if(!cineOn&&recapCam){camK.on=false;
