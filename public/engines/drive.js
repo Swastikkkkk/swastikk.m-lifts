@@ -376,7 +376,7 @@ window.__buildWorld=async function(onStage){
   const LC=c=>new THREE.Color(c).convertSRGBToLinear();
   const M=(c,o={})=>{const q=Object.assign({},o,{color:LC(c)});if(o.emissive!=null)q.emissive=LC(o.emissive);PBRONLY.forEach(k=>delete q[k]);return new THREE.MeshLambertMaterial(q)};
   const paper=M(0xf4f5f7),ink=M(0x17181c),bone=M(0xd5d8de),red=M(0xd01f2d),blue=M(0x1d4fc4),green=M(0x1c8748),yellow=M(0xf4b400),steel=M(0xb7bbc3,{metalness:.45,roughness:.4}),gold=M(0xf4b400,{metalness:.75,roughness:.28}),glow=new THREE.MeshBasicMaterial({color:0xffffff}),rubber=M(0x2a2c31,{roughness:.95});
-  const roadM=M(0x57544d,{roughness:.88}),edgeM=M(0x81786a),skirtM=M(0xc9cdd4,{side:THREE.DoubleSide}),leafM=M(0x33402c),trunkM=M(0x3a2c20);
+  const skirtM=M(0xc9cdd4,{side:THREE.DoubleSide}),leafM=M(0x33402c),trunkM=M(0x3a2c20);
   /* ---------- physics ---------- */
   const world=new CANNON.World();world.gravity.set(0,-24,0);world.broadphase=new CANNON.SAPBroadphase(world);world.allowSleep=true;world.defaultContactMaterial.friction=.3;
   const gM=new CANNON.Material('g'),oM=new CANNON.Material('o');world.addContactMaterial(new CANNON.ContactMaterial(gM,oM,{friction:.5,restitution:.1}));
@@ -734,23 +734,35 @@ window.__buildWorld=async function(onStage){
     stations.forEach(q=>blob(q.pos.x,q.pos.z,4.2,'rgb(200,190,255)'));
     const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=LOW?2:4;WU.tC.value=t}
   /* ---------- road surface ----------
-     Asphalt is painted once into a texture: dark aggregate, faint wear in the wheel tracks,
-     solid edge lines and a dashed centre line baked in, so the markings are crisp at any
-     distance instead of being a scatter of floating quads. */
+     Aggregate from the baked asphalt at real scale, and one 24 m stretch of paint, cracks, tar and tyre
+     marks (road.webp) laid along it. The world-space noise underneath keeps the stretch from repeating. */
   await onStage(3);
-  const ROAD_REP=Math.round(curve.getLength()/12);
-  function roadTex(){const W=256,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    x.fillStyle='#44474e';x.fillRect(0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data;
-    for(let jj=0;jj<H;jj++)for(let ii=0;ii<W;ii++){const k=(jj*W+ii)*4,u=ii/W;
-      let n=(hash2(ii*1.73+.5,jj*1.31+.5)-.5)*9+(noise2(ii*.045,jj*.045)-.5)*6+(noise2(ii*.19,jj*.19)-.5)*3;
-      n-=(Math.exp(-((u-.27)**2)/.0035)+Math.exp(-((u-.73)**2)/.0035))*6;d[k]+=n;d[k+1]+=n;d[k+2]+=n+1}
-    x.putImageData(im,0,0);
-    x.fillStyle='rgba(255,255,255,.95)';x.fillRect(W*.045,0,W*.03,H);x.fillRect(W*(1-.045-.03),0,W*.03,H);
-    x.fillStyle='rgba(255,255,255,.95)';for(let s=0;s<2;s++)x.fillRect(W*.488,H*(s*.5+.12),W*.024,H*.25);
-    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t}
-  function curbTex(){const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d');
-    x.fillStyle='#d01f2d';x.fillRect(0,0,16,32);x.fillStyle='#ffffff';x.fillRect(0,32,16,32);
-    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t}
+  const ROAD_REP=2*Math.round(curve.getLength()/24);
+  function surfMat(kind,opt){const m=new THREE[LOW?'MeshLambertMaterial':'MeshPhongMaterial'](Object.assign({color:0xffffff},opt||{}));if(!LOW){m.specular.setHex(0x1c1d1f);m.shininess=kind==='road'?22:8}
+    if(LOW)m.defines={LITE:1};m.customProgramCacheKey=()=>'surf'+kind;
+    const BODY={road:`vec4 a=texture2D(tA,w*.60),a2=texture2D(tA,vec2(w.y,-w.x)*.131);vec3 p=texture2D(tP,vec2(vSt.x,vSt.y*.5)).rgb;float l=mix(a.b,a2.b,.28),ed=abs(vSt.x-.5)*2.;
+        float wear=(p.b-.5)*1.5+(n1.r-.5)*.5+(n2.b-.5)*.16;vec3 k=mix(vec3(.062,.064,.069),vec3(.092,.090,.086),a.a)*(.34+1.32*l)*(1.+wear);k*=1.-.74*smoothstep(.12,.7,p.g);
+        float dust=smoothstep(.90,1.04,ed+(n2.r-.5)*.30);k=mix(k,vec3(.20,.18,.15)*(.4+l),dust*.6);
+        float pt=smoothstep(.12,.50,p.r-(.5-a.b)*.18);k=mix(k,vec3(.60,.59,.555)*(.74+.42*l)*(1.+min(0.,(p.b-.5))*.9),pt*.95);
+        gB=(a.rg-.5)*(1.5-.8*pt)*(1.-smoothstep(25.,90.,dist)*.8);gG=.30+.5*pt+smoothstep(.2,.8,p.g)*.8;`,
+      edge:`vec4 d=texture2D(tD,w*.42);float e=min(vSt.x,1.-vSt.x);vec3 k=mix(vec3(.190,.172,.145),vec3(.300,.285,.262),d.a)*(.30+1.45*d.b);gB=(d.rg-.5)*2.2;gG=0.;diffuseColor.a*=smoothstep(.02,.13,e+(n2.b-.5)*.12+(d.b-.5)*.10);`,
+      earth:`vec4 d=texture2D(tD,w*.42);float e=min(vSt.x,1.-vSt.x),rut=exp(-pow((abs(vSt.x-.5)-.17)/.07,2.));vec3 k=mix(vec3(.200,.150,.095),vec3(.300,.255,.190),d.a)*(.30+1.40*d.b)*(1.-.26*rut)*(.85+.35*n1.r);k=mix(k,grassTone(w,.5)*(.4+d.b),smoothstep(.10,.0,abs(vSt.x-.5)+(n2.b-.5)*.16-.02)*.75);gB=(d.rg-.5)*(2.2-rut);gG=0.;diffuseColor.a*=smoothstep(.03,.22,e+(n2.b-.5)*.22+(d.b-.5)*.12);`,
+      kerb:`vec4 d=texture2D(tA,w*.9);float n3=texture2D(tN,w*.33).g;vec3 con=vec3(.265,.255,.235)*(.45+1.0*d.b)*(.8+.4*n2.r);float f=fract(vSt.y),bl=step(.5,f),j=min(abs(f-.5),min(f,1.-f));
+        vec3 pc=mix(vec3(.44,.022,.028),vec3(.60,.59,.56),bl)*(.72+.4*d.b);float worn=smoothstep(.50,.66,n3*.75+(d.b-.5)*.35+n2.b*.22+.12*smoothstep(.6,1.,vSt.x));vec3 k=mix(pc,con,worn*.85+smoothstep(.93,.97,vSt.x)*(1.-worn*.85));
+        k=mix(k,k*vec3(.42,.42,.43),(1.-smoothstep(.0,.55,vSt.x+(n2.b-.5)*.5))*.75);k*=1.-.65*(1.-smoothstep(.002,.008,j));gB=(d.rg-.5)*.9;gG=.35*(1.-worn);`}[kind];
+    m.onBeforeCompile=sh=>{['tN','tA','tD','tP','tC','uWet','uDay'].forEach(k=>sh.uniforms[k]=WU[k]);sh.uniforms.uSkyC=SKYU.bottomColor;
+      sh.vertexShader=('varying vec2 vSt;varying vec3 vWP,vWN;\n'+sh.vertexShader).replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=uv;vWP=(modelMatrix*vec4(position,1.)).xyz;vWN=normal;');
+      sh.fragmentShader=('varying vec2 vSt;varying vec3 vWP,vWN;uniform sampler2D tA,tD,tP,tC;uniform float uWet,uDay;uniform vec3 uSkyC;vec2 gB;float gG,gSh,gAO;\n'+GR_TONE+'\n'+sh.fragmentShader)
+        .replace('#include <map_fragment>',`{vec2 w=vWP.xz;float dist=distance(vWP,cameraPosition);vec3 n1=texture2D(tN,w*.0127).rgb,n2=texture2D(tN,w*.083+.4).rgb;${BODY}
+          vec4 c=texture2D(tC,w/${(WS*2).toFixed(1)}+.5);gSh=mix(1.,c.r,smoothstep(38.,70.,dist)*uDay);gAO=c.g;k*=1.-.42*uWet;diffuseColor.rgb*=k;}`)
+        .replace('#include <specularmap_fragment>','float specularStrength=gG*(1.+3.*uWet);')
+        .replace('#include <normal_fragment_maps>',`{vec3 n=normalize(vWN);n*=n.y<-.01?-1.:1.;n=normalize(n+vec3(gB.x,0.,gB.y)*(1.-.6*uWet));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`)
+        .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=gSh;reflectedLight.indirectDiffuse*=gAO;
+          #ifndef LITE
+          {float fr=pow(1.-clamp(dot(normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz),normalize(vViewPosition)),0.,1.),5.);reflectedLight.indirectSpecular+=uSkyC*uSkyC*gG*(fr*(.55+1.6*uWet)+.12*uWet);}
+          #endif`)};
+    return m}
+  const PO=(f,u)=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:u});
   function strip(w,yo,mat){const pos=[],idx=[],uv=[];for(let i=0;i<=N;i++){const {p,n}=at(i/N);n.multiplyScalar(w/2);
       const hy=Math.max(p.y,HF.h(p.x-n.x,p.z-n.z),HF.h(p.x+n.x,p.z+n.z),HF.h(p.x,p.z))+yo+.05;
       pos.push(p.x-n.x,hy,p.z-n.z,p.x+n.x,hy,p.z+n.z);uv.push(0,i/N*ROAD_REP,1,i/N*ROAD_REP);
@@ -771,25 +783,32 @@ window.__buildWorld=async function(onStage){
       if(i<BN){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m);return m}
-  roadM.color.setHex(0xffffff);roadM.map=roadTex();
   /* tarmac always wins the depth test against the ground under it, on any GPU's depth precision */
-  roadM.polygonOffset=edgeM.polygonOffset=true;roadM.polygonOffsetFactor=-2;roadM.polygonOffsetUnits=-4;edgeM.polygonOffsetFactor=-1;edgeM.polygonOffsetUnits=-2;edgeM.color.setHex(0x9aa0a8);
-  edgeM.map=grainTex(64,.12,1,.6);edgeM.map.repeat.set(3,1);
-  strip(6.6,.04,edgeM);strip(5.8,.09,roadM);
+  const roadM=surfMat('road',PO(-2,-4)),edgeM=surfMat('edge',Object.assign({transparent:true,depthWrite:false},PO(-1,-2)));
+  strip(5.8,.09,roadM);
+  /* the verge: the ground itself, carried up to the edge of the tarmac on both sides so the road lies in
+     the land instead of on it. Same material as the terrain; the ground map turns it to gravel here. */
+  (function(){const C0=[[2.8,1],[3.25,2],[3.9,3],[4.9,0],[6.4,0],[8.2,0],[10.4,4]],pos=[],idx=[],K=C0.length;
+    [1,-1].forEach(sd=>{const b0=pos.length/3;for(let i=0;i<=N;i++){const {p,n}=at(i/N),hy=Math.max(p.y,HF.h(p.x-n.x*2.9,p.z-n.z*2.9),HF.h(p.x+n.x*2.9,p.z+n.z*2.9),HF.h(p.x,p.z))+.14;
+        C0.forEach(([d,f],c)=>{const x=p.x+n.x*sd*d,z=p.z+n.z*sd*d,g=HF.h(x,z);pos.push(x,f===1?hy-.015:f===2?LRP(hy,g,.35):f===3?Math.max(g+.03,LRP(hy,g,.8)):f===4?g-.12:g+.012,z);
+          if(i<N&&c<K-1){const k=b0+i*K+c,m=k+K;if(sd>0)idx.push(k,k+1,m,k+1,m+1,m);else idx.push(k,m,k+1,k+1,m,m+1)}})}});
+    const g=new THREE.BufferGeometry(),n=pos.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aW',new THREE.BufferAttribute(new Float32Array(n*4),4));g.setAttribute('aX',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setIndex(idx);g.computeVertexNormals();
+    if(g.attributes.normal.array[1]<0)throw new Error('verge winding');const m=new THREE.Mesh(g,terrainM);m.receiveShadow=true;S.add(m)})();
   stripB(7,.04,edgeM);stripB(5.2,.09,roadM);
   /* kerbs on the bends, so the tight corners read before you are in them */
-  (function(){const R=[],mat=new THREE.MeshLambertMaterial({map:curbTex()});
+  (function(){const R=[],mat=surfMat('kerb');mat.side=THREE.DoubleSide;
     for(let i=0;i<N;i++){const a=at(i/N).tg,b=at((i+2)/N).tg;R.push(Math.acos(Math.max(-1,Math.min(1,a.x*b.x+a.z*b.z))))}
     const on=R.map((k,i)=>k>.052);const dil=on.map((_,i)=>{for(let q=-4;q<=4;q++)if(on[(i+q+N)%N])return true;return false});
     const runs=[];let st=-1;for(let i=0;i<=N;i++){const v=i<N&&dil[i];if(v&&st<0)st=i;if(!v&&st>=0){runs.push([st,i]);st=-1}}
     const seg=curve.getLength()/N;
     runs.forEach(([a,b])=>{if(b-a<4)return;[1,-1].forEach(sd=>{const pos=[],uv=[],idx=[];let k=0;
-      for(let i=a;i<=b;i++){const {p,n}=at(i/N),o1=3.4,o2=4.1;
-        pos.push(p.x+n.x*sd*o1,p.y+.1,p.z+n.z*sd*o1,p.x+n.x*sd*o2,p.y+.13,p.z+n.z*sd*o2);
-        const v=(i-a)*seg/2;uv.push(0,v,1,v);if(i<b){idx.push(k,k+1,k+2,k+1,k+3,k+2)}k+=2}
-      if(sd<0){for(let q=0;q<idx.length;q+=3){const t=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=t}}
+      /* a cast concrete kerb: rises off the tarmac, rounded top, drops into the gravel; tapers in at both ends */
+      const PF=[[2.86,.13,0],[2.95,.165,.08],[3.3,.205,.4],[3.62,.235,.72],[3.72,.225,.84],[3.77,.17,.92],[3.8,-.25,1]],K=PF.length;
+      for(let i=a;i<=b;i++){const {p,n}=at(i/N),hy=Math.max(p.y,HF.h(p.x-n.x*2.9,p.z-n.z*2.9),HF.h(p.x+n.x*2.9,p.z+n.z*2.9),HF.h(p.x,p.z)),tp=SM(Math.min(i-a,b-i)/1.6),v=(i-a)*seg/2;
+        PF.forEach(([o,y,u],c)=>{pos.push(p.x+n.x*sd*o,hy+(y>0?LRP(.05,y,tp):y),p.z+n.z*sd*o);uv.push(u,v);if(i<b&&c<K-1){const q=k+c;idx.push(q,q+K,q+1,q+1,q+K,q+K+1)}});k+=K}
+      if(sd>0){for(let q=0;q<idx.length;q+=3){const t=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=t}}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-      const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m)})})})();
+      const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=!LOW;S.add(m)})})})();
   /* The ring, built the same way as the branch: a band swept round the circle with its
      height read off the heightfield, so the tarmac sits on the ground rather than near it. */
   function stripRing(w,yo,mat){const SEG=72,pos=[],idx=[],uv=[];
@@ -1236,7 +1255,7 @@ window.__buildWorld=async function(onStage){
     staticBox(x+Math.sin(ry)*(L/2-.2),y+rise/2,z+Math.cos(ry)*(L/2-.2),w/2,rise/2,.2,ry);return m}
   const concM=M(0xdfe2e7,{map:grainTex(64,.12,3,.62)}),stuntRed=M(0xd01f2d,{map:grainTex(64,.12,3,.7)});
   // dirt tracks from the loop out to each zone
-  {const dirtM=M(0xd9c7a4,{map:grainTex(64,.16,1,.55),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  {const dirtM=surfMat('earth',Object.assign({transparent:true,depthWrite:false,side:THREE.DoubleSide},PO(-1,-1)));
    SPURS.forEach(pts=>{const pos=[],uv=[],idx=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;
      const nx=-tz/l*3,nz=tx/l*3,[x,z]=pts[i];pos.push(x+nx,HF.h(x+nx,z+nz)+.09,z+nz,x-nx,HF.h(x-nx,z-nz)+.09,z-nz);uv.push(0,i*.6,1,i*.6);if(i)idx.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
