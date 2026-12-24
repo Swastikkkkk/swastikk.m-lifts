@@ -99,8 +99,8 @@ window.__buildWorld=async function(onStage){
   const JOURNEY=[
     {id:'cp01',chapter:'01',name:'The joke',u:.008,side:1,kind:'photo',bw:68,
      hook:'Nobody asked how I was. They just told me how I looked.',
-     stat:'About 68 kg. 11th standard, post mid-terms.',
-     title:'About 68 kg',sub:'11th standard, post mid-terms',
+     stat:'11th standard, post mid-terms',
+     title:'The joke',sub:'11th standard, post mid-terms',
      line:'\u201cNobody asked how I was. They just told me how I looked.\u201d',
      line2:'Badminton till 6:30. Then a relative, in front of everyone: look at your face and arms.',
      photos:[{src:GP(1),ar:.549,cap:'11th standard'}]},
@@ -123,8 +123,8 @@ window.__buildWorld=async function(onStage){
 
     {id:'cp04',chapter:'04',name:'The ego',u:.215,side:-1,kind:'photo',bw:81,big:true,
      hook:'High ego. Higher expectations. About to meet both.',
-     stat:'81 kg. Abhivrata, powerlifting.',
-     title:'81 kg',sub:'Abhivrata, the college meet',
+     stat:'Abhivrata, powerlifting',
+     title:'The ego',sub:'Abhivrata, the college meet',
      line:'\u201cHigh ego. Higher expectations. About to meet both.\u201d',
      line2:'A senior asked him to fill a slot. He said yes, certain he was the best in the room.',
      photos:[{src:GP(5),ar:1.772,cap:'Competition day'}]},
@@ -147,16 +147,16 @@ window.__buildWorld=async function(onStage){
 
     {id:'cp07',chapter:'07',name:'The arms they laughed at',u:.500,side:1,kind:'photo',bw:94,
      hook:'Same arms. Different sentence.',
-     stat:'81 kg to 94 kg',
-     title:'81 to 94 kg',sub:'First real bulk, 4th year',
+     stat:'First real bulk, fourth year',
+     title:'First real bulk',sub:'Fourth year',
      line:'\u201cSame arms. Different sentence.\u201d',
      line2:'The direct answer to chapter 01. Full circle, without a word said back.',
      photos:[{src:GP(4),ar:.562,cap:'Same doorway'},{src:GP(20),ar:.561,cap:'Front double biceps'},{src:GP(2),ar:.461,cap:'Before'}]},
 
-    {id:'cp08',chapter:'08',name:'102 kg',u:.575,side:-1,kind:'photo',bw:102,
+    {id:'cp08',chapter:'08',name:'The turning point',u:.575,side:-1,kind:'photo',bw:102,
      hook:'The scale went up. So did my mistakes. Then I actually learned something.',
-     load:225,stat:'94 to 100 unfocused. 100 to 102 informed.',
-     title:'102 kg',sub:'Squat 150, deadlift 225, bench 100',pr:'225 kg',prName:'Deadlift at 102 kg',
+     load:225,stat:'Squat 150, deadlift 225, bench 100 kg',
+     title:'The turning point',sub:'Squat 150, deadlift 225, bench 100',pr:'225 kg',prName:'Deadlift PR',
      line:'\u201cThe scale went up. So did my mistakes. Then I actually learned something.\u201d',
      line2:'The number on the scale means nothing without the work behind it.',
      photos:[{src:GP(10),ar:.562,cap:'94 to 100, unfocused'},{src:GP(9),ar:.562,cap:'100 to 102, informed'}]},
@@ -237,7 +237,7 @@ window.__buildWorld=async function(onStage){
      revisited — so a weak laptop with a mouse got full shadows and 1.3 DPR for
      the entire drive regardless of actual frame rate. This instead watches the
      real FPS while driving and steps quality down (then back up) to match. */
-  let qTier=LOW?1:0;             // 0 full, 1 reduced, 2 minimum
+  let qTier=LOW?1:0,qFps=60;             // 0 full, 1 reduced, 2 minimum
   /* The downgrade used to need a full 1.2s of bad frames per step, so a weak phone
      stuttered for ~2.5s before reaching the cheapest tier. The first drop is now quick
      and the second only slightly slower; the upgrade stays deliberately slow so quality
@@ -257,9 +257,10 @@ window.__buildWorld=async function(onStage){
   }
   function watchFps(dt){
     if(!active||!driving||dt<=0)return;
-    const fps=1/dt;
-    if(fps<42){qGoodT=0;qBadT+=dt*1000;if(qBadT>qDownMs()&&qTier<2){setTier(qTier+1);qBadT=0}}
-    else if(fps>56){qBadT=0;qGoodT+=dt*1000;if(qGoodT>Q_UP_MS&&qTier>0){setTier(qTier-1);qGoodT=0}}
+    /* smoothed, so one slow frame can't knock the quality down */
+    qFps+=(1/dt-qFps)*(1-Math.exp(-dt*3.5));
+    if(qFps<42){qGoodT=0;qBadT+=dt*1000;if(qBadT>qDownMs()&&qTier<2){setTier(qTier+1);qBadT=0}}
+    else if(qFps>56){qBadT=0;qGoodT+=dt*1000;if(qGoodT>Q_UP_MS&&qTier>0){setTier(qTier-1);qGoodT=0}}
     else{qGoodT=0;qBadT=0}
   }
   const SCN={grass:null,dust:null,stars:null};
@@ -686,7 +687,7 @@ window.__buildWorld=async function(onStage){
     const runs=[];let st=-1;for(let i=0;i<=N;i++){const v=i<N&&dil[i];if(v&&st<0)st=i;if(!v&&st>=0){runs.push([st,i]);st=-1}}
     const seg=curve.getLength()/N;
     runs.forEach(([a,b])=>{if(b-a<4)return;[1,-1].forEach(sd=>{const pos=[],uv=[],idx=[];let k=0;
-      for(let i=a;i<=b;i++){const {p,n}=at(i/N),o1=2.9,o2=3.5;
+      for(let i=a;i<=b;i++){const {p,n}=at(i/N),o1=3.4,o2=4.1;
         pos.push(p.x+n.x*sd*o1,p.y+.1,p.z+n.z*sd*o1,p.x+n.x*sd*o2,p.y+.13,p.z+n.z*sd*o2);
         const v=(i-a)*seg/2;uv.push(0,v,1,v);if(i<b){idx.push(k,k+1,k+2,k+1,k+3,k+2)}k+=2}
       if(sd<0){for(let q=0;q<idx.length;q+=3){const t=idx[q+1];idx[q+1]=idx[q+2];idx[q+2]=t}}
@@ -704,7 +705,7 @@ window.__buildWorld=async function(onStage){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;S.add(m);return m}
-  stripRing(7,.04,edgeM);stripRing(5.2,.09,roadM);
+  stripRing(7.8,.04,edgeM);stripRing(6.2,.09,roadM);
   const prog=strip(.28,.11,glow);prog.geometry.setDrawRange(0,0);
   // lamp posts (instanced posts + instanced bulbs so it is 2 draw calls, not 60)
   const lamps=[];

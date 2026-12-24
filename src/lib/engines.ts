@@ -4,7 +4,7 @@ import { SL_CFG } from "@/config";
 /* Boot order of the vanilla engines in public/engines:
    three (only if the opening lift will play) -> legacy.js (intro, guide, __bootDrive).
    The driving world stays on the server until someone starts the engine. */
-const V = "?v=8";
+const V = "?v=9";
 
 type Stage = (n: number) => Promise<void> | void;
 export interface DriveWorld {

@@ -38,7 +38,7 @@ const DATA: Omit<Chapter, "photo">[] = [
     n: 1, name: "The joke", kg: 68,
     hook: "Nobody asked how I was. They just told me how I looked.",
     line2: "Badminton till 6:30. Then a relative, in front of everyone: look at your face and arms.",
-    stat: "~68 kg, 11th standard, post mid-terms",
+    stat: "11th standard, post mid-terms",
     story: "Eleventh standard, just after mid-terms, around 68 kg. He'd been playing badminton till 6:30 every evening. Then a relative, in front of everyone, told him to look at his face and his arms. Nobody asked how he was. That line stayed.",
     photos: [gp(1, 0.549, "11th standard", "Swastik at 68 kg, sitting on a plastic chair in a blue sleeveless shirt", "50% 9%")],
   },
@@ -57,7 +57,7 @@ const DATA: Omit<Chapter, "photo">[] = [
     n: 3, name: "The squat", kg: 81, pr: "140 kg", prName: "Second deadlift PR",
     hook: "Less taunts. More 'you look in shape, man.'",
     line2: "First competition, 140 kg. Then a senior repped 180 for three like it was nothing.",
-    stat: "140 kg PR, 180 kg x 3 witnessed, 81 kg at college",
+    stat: "140 kg PR, 180 kg x 3 witnessed",
     story: "The taunts got quieter. People started saying he looked in shape. At his first competition he pulled 140 kg, then watched a senior rep 180 for three like it was nothing. He was 81 kg by college.",
     photos: [
       gp(16, 0.549, "Club gym", "Swastik holding a loaded deadlift in the mirror of a small club gym", "50% 30%"),
@@ -69,7 +69,7 @@ const DATA: Omit<Chapter, "photo">[] = [
     n: 4, name: "The ego", kg: 81,
     hook: "High ego. Higher expectations. About to meet both.",
     line2: "A senior asked him to fill a slot. He said yes, certain he was the best in the room.",
-    stat: "81 kg, Abhivrata, powerlifting",
+    stat: "Abhivrata, powerlifting",
     story: "At 81 kg, a senior asked him to fill a slot at Abhivrata, the college powerlifting meet. He said yes without thinking, sure he was the best in the room. High ego, higher expectations. He was about to meet both.",
     photos: [gp(5, 1.772, "Competition day", "Swastik locking out a deadlift at the college meet with a crowd behind him", "50% 40%")],
   },
@@ -99,7 +99,7 @@ const DATA: Omit<Chapter, "photo">[] = [
     n: 7, name: "The arms they laughed at", kg: 94,
     hook: "Same arms. Different sentence.",
     line2: "The direct answer to chapter 01. Full circle, without a word said back.",
-    stat: "81 kg to 94 kg",
+    stat: "First real bulk, fourth year",
     story: "His first real bulk, in fourth year: 81 kg to 94. The same arms people once laughed at, in the same doorway, now said something else. The answer to chapter 01, without a word said back.",
     photos: [
       gp(4, 0.562, "Same doorway", "Swastik flexing one arm in a grey sleeveless top", "50% 35%"),
@@ -108,10 +108,10 @@ const DATA: Omit<Chapter, "photo">[] = [
     ],
   },
   {
-    n: 8, name: "102 kg", kg: 102, pr: "225 kg", prName: "Deadlift at 102 kg",
+    n: 8, name: "The turning point", kg: 102, pr: "225 kg", prName: "Deadlift PR",
     hook: "The scale went up. So did my mistakes. Then I actually learned something.",
     line2: "The number on the scale means nothing without the work behind it.",
-    stat: "94 to 100 unfocused, 100 to 102 informed. Squat 150, deadlift 225, bench 100",
+    stat: "Squat 150, deadlift 225, bench 100 kg",
     story: "94 to 100 kg came fast and unfocused, with plenty of mistakes. 100 to 102 was informed, and the lifts showed it: squat 150, deadlift 225, bench 100. The number on the scale means nothing without the work behind it.",
     photos: [
       gp(10, 0.562, "94 to 100, unfocused", "Swastik taking a mirror photo with one arm raised", "50% 5%"),
