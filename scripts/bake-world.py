@@ -102,7 +102,7 @@ def leaves(n=1024, k=2):
             leaf(x, y, a + R.normal() * .9, size * (.7 + .5 * R.random()), size * (.24 + .08 * R.random()), (.34 + .42 * t) * (.8 + .4 * R.random()), .2 + .65 * R.random())
     clump(C * .5, C * .5, 190, C * .37, C * .085); clump(C * 1.5, C * .5, 300, C * .37, C * .066)
     # spruce spray: a stem from the bottom, drooping side twigs, needles all round
-    def needles(x0, y0, x1, y1, ln, l0, step=5):
+    def needles(x0, y0, x1, y1, ln, l0, step=8):
         d = math.hypot(x1 - x0, y1 - y0); a = math.atan2(y1 - y0, x1 - x0); m = int(d / step)
         D[0].line([(x0, y0), (x1, y1)], fill=80, width=6); D[1].line([(x0, y0), (x1, y1)], fill=255, width=6); D[2].line([(x0, y0), (x1, y1)], fill=250, width=6)
         for i in range(m):
@@ -112,8 +112,8 @@ def leaves(n=1024, k=2):
                 D[0].line([(x, y), (ex, ey)], fill=int(np.clip(l, 0, 1) * 255), width=4); D[1].line([(x, y), (ex, ey)], fill=255, width=4); D[2].line([(x, y), (ex, ey)], fill=int((.35 + .5 * R.random()) * 255), width=4)
     bx, by = C * .5, C * 1.98; tx, ty = C * .5, C * 1.05
     for lay in range(2):
-        for i in range(17):
-            t = .03 + .9 * i / 17; x = bx + (tx - bx) * t; y = by + (ty - by) * t; ln = C * .44 * (1 - t) ** .75 * (.8 + .3 * R.random()) + C * .03
+        for i in range(14):
+            t = .03 + .9 * i / 14; x = bx + (tx - bx) * t; y = by + (ty - by) * t; ln = C * .44 * (1 - t) ** .75 * (.8 + .3 * R.random()) + C * .03
             for s in (-1, 1):
                 a = -math.pi / 2 + s * (1.02 - .25 * t + .12 * R.normal()); needles(x, y, x + math.cos(a) * ln, y + math.sin(a) * ln + ln * .12, C * .055, .36 + .2 * lay)
     needles(bx, by, tx, ty, C * .06, .6)
@@ -124,8 +124,6 @@ def leaves(n=1024, k=2):
         for s in range(8):
             u = s / 7; p.append((px - w * (1 - u) ** .6, py)); q.append((px + w * (1 - u) ** .6, py)); px += math.cos(a + b * u) * ln / 7; py += math.sin(a + b * u) * ln / 7
         l = (.32 + .4 * t) * (.8 + .4 * R.random()); h = .1 if R.random() < .3 else .3 + .5 * R.random(); poly(p + q[::-1], l, h)
-        if R.random() < .16:
-            for s in range(9): D[0].ellipse([px - 7, py - 7 + s * 9, px + 7, py + 9 + s * 9], fill=190); D[1].ellipse([px - 7, py - 7 + s * 9, px + 7, py + 9 + s * 9], fill=255); D[2].ellipse([px - 7, py - 7 + s * 9, px + 7, py + 9 + s * 9], fill=15)
     l, m, h = (down(np.asarray(z, float) / 255, k) for z in ims)
     on = m > .5; ix = nd.distance_transform_edt(~on, return_distances=False, return_indices=True); l = np.where(on, l, l[tuple(ix)]); h = np.where(on, h, h[tuple(ix)])
     save('leaves', l, m, h, 82)
