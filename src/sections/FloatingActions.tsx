@@ -23,7 +23,10 @@ export default function FloatingActions() {
       const loading = !!bar && bar.top < vh * 0.5 && bar.bottom > vh * 0.5;
       far = window.scrollY > vh * 0.6 && !loading;
       const hero = document.querySelector(".hero")?.getBoundingClientRect();
-      setPast(!hero || hero.bottom < vh * 0.35);
+      /* the game's map sits in the same corner */
+      const map = document.querySelector("[data-trackmap]")?.getBoundingClientRect();
+      const onMap = !!map && map.width > 0 && map.top < vh && map.bottom > vh - 110;
+      setPast((!hero || hero.bottom < vh * 0.35) && !onMap);
       sync();
     };
     const form = document.getElementById("card") ?? document.getElementById("apply");

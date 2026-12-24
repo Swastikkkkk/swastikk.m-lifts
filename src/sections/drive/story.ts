@@ -29,7 +29,7 @@ export interface Chapter {
   photo?: string;
   photos: StoryPhoto[];
 }
-const gp = (i: number, ar: number, cap: string, alt: string, pos = "50% 30%"): StoryPhoto => ({
+const gp = (i: number | string, ar: number, cap: string, alt: string, pos = "50% 30%"): StoryPhoto => ({
   src: `/assets/img/gp${i}.jpg`, ar, cap, alt, pos,
 });
 
@@ -49,7 +49,7 @@ const DATA: Omit<Chapter, "photo">[] = [
     stat: "First deadlift PR, 120 kg",
     story: "He walked into a gym and was absolutely rubbish at first. Bad form, borrowed courage. Then another beginner showed him the compound lifts, and one rep turned into a habit. His first deadlift PR: 120 kg.",
     photos: [
-      gp(11, 0.562, "First sessions", "Swastik in a mask on a leg press loaded with coloured plates", "50% 0%"),
+      gp("11w", 1.779, "First sessions", "Swastik in a mask on a leg press loaded with coloured plates", "18% 30%"),
       gp(17, 0.565, "The gym buddy", "Two lifters flexing next to a rack in the mirror", "50% 8%"),
     ],
   },

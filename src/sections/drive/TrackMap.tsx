@@ -35,7 +35,7 @@ export function TrackMap({ className }: { className?: string }) {
   );
 
   return (
-    <div ref={root} className={className} aria-hidden="true">
+    <div ref={root} data-trackmap className={className} aria-hidden="true">
       <svg viewBox={TRACK_BOX} className="block w-full">
         <path ref={path} d={TRACK} fill="none" stroke="#d5d8de" strokeWidth="8" strokeLinejoin="round" />
         <path ref={done} d={TRACK} fill="none" stroke="#0f1013" strokeWidth="8" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" style={{ strokeDashoffset: 1 - TRACK_U[0] }} />

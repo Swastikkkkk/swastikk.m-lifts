@@ -39,7 +39,7 @@ window.__buildWorld=async function(onStage){
      title:'120 kg',sub:'First deadlift PR',pr:'120 kg',prName:'First deadlift PR',
      line:'\u201cBad form. Borrowed courage. One rep that started everything.\u201d',
      line2:'Absolute rubbish at first. Then another beginner taught him the compound lifts.',
-     photos:[{src:GP(11),ar:.562,cap:'First sessions'},{src:GP(17),ar:.565,cap:'The gym buddy'}]},
+     photos:[{src:GP('11w'),ar:1.779,cap:'First sessions'},{src:GP(17),ar:.565,cap:'The gym buddy'}]},
 
     {id:'cp03',chapter:'03',name:'The squat',u:.145,side:1,kind:'rack',bw:81,
      hook:"Less taunts. More 'you look in shape, man.'",
@@ -923,26 +923,25 @@ window.__buildWorld=async function(onStage){
     return cx+h*.26}
   /* Every chapter gets the same board, white with ink type: the chapter, its name, the hook line
      and the key fact. The story itself is told in the overlay as you pass. */
-  function chapTex(ch,name,hook,stat,load){const w=1024,h=368,P=48;const [c,x]=signCtx(w,h);
+  function chapTex(ch,name,hook,stat,load,sq){const w=1024,h=sq?1024:512,P=sq?70:52,K=sq?1.5:1;const [c,x]=signCtx(w,h);
     x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.textAlign='left';
-    x.fillStyle='#5e6169';x.font=FONT(500,30);track(x,-.5);x.fillText('Chapter '+(+ch),P,56);
-    x.fillStyle='#0f1013';let fs=92;const fit=()=>{x.font=FONT(700,fs);track(x,-fs*.05)};fit();
-    while(x.measureText(name).width>w-P*2&&fs>40){fs-=3;fit()}
-    x.fillText(name,P-3,130);
-    /* the hook wraps onto a second line rather than shrinking away to nothing */
-    if(hook){let hs=41,ln=[];track(x,-1);
-      for(;;){x.font=FONT(500,hs);ln=[];let cur='';hook.split(' ').forEach(word=>{const t=cur?cur+' '+word:word;if(x.measureText(t).width>w-P*2&&cur){ln.push(cur);cur=word}else cur=t});if(cur)ln.push(cur);
-        if(ln.length<=2||hs<=28)break;hs-=2}
-      x.fillStyle='#0f1013';ln.slice(0,2).forEach((t,i)=>x.fillText(t,P,204+i*(hs+8)))}
-    if(stat){let tx=P;if(load)tx=drawBar(x,P,318,62,load)+20;
-      x.fillStyle='#5e6169';let ss=30;const f2=()=>{x.font=FONT(500,ss);track(x,-.5)};f2();while(x.measureText(stat).width>w-P-tx&&ss>17){ss--;f2()}x.fillText(stat,tx,319)}
+    x.fillStyle='#5e6169';x.font=FONT(500,40*K);track(x,-.8);x.fillText('Chapter '+(+ch),P,sq?112:62);
+    /* the name is what you read from the driver's seat, so it gets two lines before it gets small */
+    x.fillStyle='#0f1013';
+    const wrap=(t,size,max,min,wt,em)=>{for(let fs=size;;fs-=3){x.font=FONT(wt,fs);track(x,fs*em);const ln=[];let cur='';
+        t.split(' ').forEach(word=>{const n=cur?cur+' '+word:word;if(cur&&x.measureText(n).width>w-P*2){ln.push(cur);cur=word}else cur=n});if(cur)ln.push(cur);
+        if((ln.length<=max&&ln.every(l=>x.measureText(l).width<=w-P*2))||fs<=min)return{fs,ln:ln.slice(0,max)}}};
+    let y=sq?236:158;const n=wrap(name,sq?176:130,sq?2:1,52,700,-.05);n.ln.forEach((t,i)=>x.fillText(t,P-4,y+i*n.fs*.94));y+=(n.ln.length-1)*n.fs*.94+n.fs*.5;
+    if(hook){const k=wrap(hook,sq?86:60,sq?4:2,34,500,-.025);y+=k.fs*(sq?.95:.78);k.ln.forEach((t,i)=>x.fillText(t,P,y+i*k.fs*1.12))}
+    if(stat){const yb=h-(sq?92:58),bh=sq?116:78;let tx=P;if(load)tx=drawBar(x,P,yb,bh,load)+22;
+      x.fillStyle='#5e6169';let ss=sq?52:42;const f2=()=>{x.font=FONT(500,ss);track(x,-.8)};f2();while(x.measureText(stat).width>w-P-tx&&ss>22){ss--;f2()}x.fillText(stat,tx,yb+1)}
     track(x,0);return signTex(c)}
   /* These two used to be positioned by their CENTRE at a hardcoded height, which ignored
      how tall the caption itself is — so on every photo board the caption's bottom edge sank
      0.226 into the top of the picture frame, and the strip prints overlapped by 0.091.
      Take the top of the thing underneath instead and stack the caption above it, so the
      clearance is correct whatever the board's width works out to. */
-  function chapBoard(g,J,w,topY,gap,z0){const bh=w*.359,z=z0||0,y=topY+bh/2+(gap===undefined?.45:gap);
+  function chapBoard(g,J,w,topY,gap,z0){const bh=w*.5,z=z0||0,y=topY+bh/2+(gap===undefined?.45:gap);
     const lab=new THREE.Mesh(new THREE.PlaneGeometry(w,bh),printM(chapTex(J.chapter,J.name,J.hook,J.stat,J.load)));
     lab.position.set(0,y,z+.31);g.add(lab);
     const bk=new THREE.Mesh(new THREE.BoxGeometry(w,bh,.42),boardM);bk.position.set(0,y,z+.09);bk.castShadow=!LOW;g.add(bk);return y+bh/2}
@@ -958,7 +957,13 @@ window.__buildWorld=async function(onStage){
        group turned back by the difference. */
     const gq=new THREE.Group();gq.rotation.y=rroad-ry;g.add(gq);
     {const gy=HF.h(x,z);if(y-gy>.3){const hh=y-gy;const pil=new THREE.Mesh(new THREE.BoxGeometry(J.big?11:8,hh,1.2),skirtM);pil.position.y=-hh/2;g.add(pil)}}
-    if(J.kind==='photo'){const h=J.big?10.5:9,w=h*(J.ar||.56);const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.6,h+.6,.36),frameM);frame.position.y=h/2+1.7;g.add(frame);const mat=printM(gameTex(J.photo,J.ar||.56),{side:THREE.DoubleSide});const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);pic.position.set(0,h/2+1.7,.2);g.add(pic);const back=pic.clone();back.rotation.y=Math.PI;back.position.z=-.2;g.add(back);[-1,1].forEach(s=>{const post=new THREE.Mesh(new THREE.BoxGeometry(.3,1.8,.3),ink);post.position.set(s*(w/2-.7),.9,0);g.add(post)});chapBoard(g,J,Math.max(8.5,w+.6),h+2.0,.06);staticBox(x,y+1.4,z,w/2+.3,1.4,.4,ry);
+    if(J.kind==='photo'){const ar=J.ar||.56,wide=ar>1.2,h=wide?6.6:J.big?8.6:7.8,w=h*ar,tw=wide?6.6:h*.92,W=w+tw,y0=1.9,yc=h/2+y0,rd=J.side>0?-1:1;   // the words sit on the road's side
+      const frame=new THREE.Mesh(new THREE.BoxGeometry(W+.5,h+.5,.42),frameM);frame.position.y=yc;frame.castShadow=!LOW;g.add(frame);
+      const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),printM(gameTex(J.photo,ar),{side:THREE.DoubleSide}));pic.position.set(-rd*(W/2-w/2),yc,.24);g.add(pic);
+      const back=pic.clone();back.rotation.y=Math.PI;back.position.set(0,yc,-.24);g.add(back);
+      const txt=new THREE.Mesh(new THREE.PlaneGeometry(tw,tw),printM(chapTex(J.chapter,J.name,J.hook,J.stat,J.load,true)));txt.position.set(rd*(W/2-tw/2),yc,.24);g.add(txt);
+      [-1,1].forEach(s=>{const post=new THREE.Mesh(new THREE.BoxGeometry(.3,y0,.3),ink);post.position.set(s*(W/2-1.3),y0/2,0);post.castShadow=!LOW;g.add(post)});
+      staticBox(x,y+1.4,z,W/2+.25,1.4,.4,ry);
       if(J.anim==='deadlift'){const G=2.35,st=new THREE.Group();st.position.set(0,0,4.9);st.scale.setScalar(G);g.add(st);
         st.add(platform(2.84,1.86,[[-.8,.02,.34,.42,.6],[.8,.02,.34,.42,.6],[0,-.08,.5,.25,.35]],1.02));const P=pullGear([25,25,25,25,10,1.25]);P.root.position.z=.02;st.add(P.root);pulls.push({set:P.set,J,p:0})}}
     if(J.kind==='sign'){posts(g,8,3.2,-.02);chapBoard(g,J,8,3.2,0,-.1);staticBox(x,y+1.8,z,3.4,1.8,.2,ry)}
@@ -1347,6 +1352,7 @@ window.__buildWorld=async function(onStage){
     missC.textContent=n+' of '+MISSIONS.length;
     if(!m){missH.textContent='All missions cleared';missS.textContent='You ate. No crumbs left.';missP.textContent=''}
     else{missH.textContent=m.name;missS.textContent=m.hint;missP.textContent=m.goal>1?Math.min(m.prog,m.goal)+' of '+m.goal:''}
+    missEl.classList.add('fresh');clearTimeout(missEl._t);missEl._t=setTimeout(()=>missEl.classList.remove('fresh'),6500);
     rings.forEach((r,i)=>{r.g.visible=!!m&&m.id==='rings'&&i===ringIdx&&!r.done})}
   function missSet(id,v){const m=MISSIONS.find(x=>x.id===id);if(!m||m.done)return;
     if(v<=m.prog)return;m.prog=v;
@@ -2206,7 +2212,7 @@ window.__buildWorld=async function(onStage){
   const nextStation=()=>stations.find(s=>!seen.has(s.id)&&s.u>=progU-.03)||stations.find(s=>!seen.has(s.id))||null;
   function bodyweight(){let bw=68;stations.forEach(s=>{if(seen.has(s.id))bw=Math.max(bw,s.bw)});return bw}
   function updBW(){kgEl.innerHTML=bodyweight()+'<small>kg</small>';seenEl.innerHTML=JOURNEY.map(j=>'<i'+(seen.has(j.id)?' class="on"':'')+'></i>').join('')}
-  function tell(s){if(raceMode)return;const im=storyEl.querySelector('img');if(s.photo){im.src=s.photo;im.hidden=false}else im.hidden=true;
+  function tell(s){if(raceMode)return;const im=storyEl.querySelector('img');if(s.photo){im.src=s.photo;im.style.objectPosition=/gp11w/.test(s.photo)?'20% 30%':'';im.hidden=false}else im.hidden=true;
     storyEl.querySelector('.se').textContent='Chapter '+(+s.chapter)+', '+s.name;storyEl.querySelector('.s1').textContent=s.line;storyEl.querySelector('.s2').textContent=s.line2;
     storyEl.classList.remove('on');void storyEl.offsetWidth;storyEl.classList.add('on');clearTimeout(storyEl._t);storyEl._t=setTimeout(()=>storyEl.classList.remove('on'),7500);
     if(s.final)setTimeout(()=>{if(active&&!raceMode)finale()},3000)}
@@ -2701,7 +2707,7 @@ window.__buildWorld=async function(onStage){
   function cinematic(){cineOn=true;driving=false;cine.classList.add('on');const lines=$$('#dcine span');lines.forEach(l=>l.classList.remove('on'));cineA=0;
     let i=0;const step=()=>{if(!cineOn)return;if(i<lines.length){lines.forEach(l=>l.classList.remove('on'));lines[i].classList.add('on');i++;cine._t=setTimeout(step,1700)}else endCine()};step();
     const p0=car.position;const rf=()=>{if(!cineOn)return;cineA+=.005;C.position.set(p0.x+Math.sin(cineA+.6)*10,3+cineA*4,p0.z+Math.cos(cineA+.6)*10);C.lookAt(p0.x,1,p0.z);requestAnimationFrame(rf)};rf()}
-  function endCine(){if(!cineOn)return;cineOn=false;missEl.classList.add('on');if(!missHint){missHint=true;}clearTimeout(cine._t);cine.classList.remove('on');driving=true;hud.classList.add('on');if(TOUCH)mob.classList.add('on');checkRot();hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),14000);blip(440,.3,.08);objEl.classList.add('on');updBW()}
+  function endCine(){if(!cineOn)return;cineOn=false;missEl.classList.add('on');if(!missHint){missHint=true;}clearTimeout(cine._t);cine.classList.remove('on');driving=true;missUI();hud.classList.add('on');if(TOUCH)mob.classList.add('on');checkRot();hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),7000);blip(440,.3,.08);objEl.classList.add('on');updBW()}
   cine.onclick=endCine;
   function resize(){if(!sec.clientWidth)return;W=sec.clientWidth;H=sec.clientHeight;applyQ();C.aspect=W/H;C.updateProjectionMatrix();if(sun.shadow)sun.shadow.needsUpdate=true}addEventListener('resize',resize);
   function enterDrive(){if(active)return;active=true;sec.classList.add('active');wrapSec.classList.add('active');document.documentElement.classList.add('driving');document.body.classList.add('locked');

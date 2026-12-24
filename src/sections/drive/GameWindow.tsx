@@ -103,7 +103,7 @@ export function GameWindow() {
             <TouchWays />
           </div>
         </div>
-        <TrackMap className="hidden w-[clamp(176px,min(17vw,30svh),270px)] shrink-0 rounded-[24px] bg-tile p-4 pb-3.5 lg:mb-[66px] lg:block" />
+        <TrackMap className="hidden w-[clamp(176px,min(17vw,30svh),270px)] shrink-0 rounded-[24px] bg-tile p-4 pb-3.5 lg:block" />
       </div>
     </div>
   );
