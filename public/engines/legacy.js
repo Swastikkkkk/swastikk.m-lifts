@@ -1,5 +1,5 @@
 /* The two small engines of swastikk.m: the opening deadlift (its picture is drawn by
-   intro-stage.js) and the lego guide.
+   intro-stage.js) and the bridge to the driving world.
    three.js r128, no build step. The driving world is its own file (drive.js) and is only
    fetched when somebody starts the engine. src/lib/engines.ts loads this. */
 (function(){
@@ -10,7 +10,7 @@ function lockScroll(on){document.documentElement.classList.toggle('locked',!!on)
 function heroIn(){if(window.__slHero)return;window.__slHero=true;window.dispatchEvent(new CustomEvent('sl:intro-done'))}
 /* ===== INTRO ===== */
 const intro=$('#intro');
-/* heavy scenes (the drive world, the guide) are built only after the intro has played,
+/* heavy scenes (the drive world) are built only after the intro has played,
    so building them can never freeze the deadlift or the hero reveal */
 let __introRes;window.__introDone=new Promise(r=>__introRes=r);
 const __idle=(fn,t)=>('requestIdleCallback' in window)?requestIdleCallback(()=>fn(),{timeout:t||2000}):setTimeout(fn,200);
@@ -82,7 +82,6 @@ function endIntro(){if(intro.classList.contains('gone')&&window.__slHero){__intr
   window.__introDbg={load:k=>{o.k=k;load()},draw:p=>{o.p=p;pull()},open:u=>{o.u=u;open()},settle:v=>shot.settle(v),leave,stage:three,shot,tl:itl};
   requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(left||window.__introHold)return;itl.play();/* a crawling device is let out after 9 s */setTimeout(()=>leave(.62),9000)},60)));
 })();
-/* The guide used to be a second three.js scene here. It is a plate in the nav now: src/sections/Guide.tsx. */
 (function(){try{const f=document.querySelector('footer');if(!f||!('IntersectionObserver' in window))return;
   new IntersectionObserver(es=>es.forEach(e=>document.documentElement.classList.toggle('at-foot',e.isIntersecting)),{rootMargin:'0px 0px -40px 0px'}).observe(f)}catch(e){}})();
 window.__slEngines=true;
