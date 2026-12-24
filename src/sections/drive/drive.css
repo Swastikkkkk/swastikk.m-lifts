@@ -1,0 +1,18 @@
+/* Who gets the 3D road: a real pointer and a real screen. Everyone else gets the lift and the reader.
+   Decided in CSS so the first paint is already right. */
+.only-touch { display: none !important; }
+@media (max-width: 900px), (pointer: coarse) {
+  .only-road { display: none !important; }
+  .only-touch { display: revert !important; }
+}
+.road-scroll { scrollbar-width: none; }
+.road-scroll::-webkit-scrollbar { display: none; }
+/* Plates travel on a CSS transition, not GSAP: building the world blocks the main thread for up to
+   a second at a time, and only the compositor keeps moving through that. */
+.rack-in { transition: transform 460ms cubic-bezier(0.16, 1.02, 0.3, 1); will-change: transform; }
+/* legacy.css brings the game's looks; until it is in, the stage must not take up the page. */
+#dstage:not(.load):not(.active) { display: none; }
+/* Phones: the scene fills the lower half, under the buttons, and its sky melts into the module's. */
+@media (max-width: 767px) {
+  .drive-shots { top: auto; bottom: -3%; height: min(132vw, 600px); -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+}

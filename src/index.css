@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+
+/* ============================================================
+   swastikk.m design system: "the page is the bar".
+
+   Neutral chalk and ink carry every surface. The only colours are
+   the ones stamped on competition plates, and they always mean
+   weight: red 25, blue 20, yellow 15, green 10, white 5, black 2.5.
+   Never use them as backgrounds for a section, as glows or in gradients.
+   ============================================================ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Poppins, system-ui, sans-serif;
+
+  --color-chalk: #f1f2f4;      /* the page */
+  --color-tile: #ffffff;       /* a module on the page */
+  --color-tile-2: #e7e9ec;     /* recessed module, wells, tracks */
+  --color-ink: #0f1013;        /* text on light, dark modules */
+  --color-ink-2: #191a1e;      /* raised on ink */
+  --color-ink-3: #25272c;      /* hover on ink */
+  --color-mute: #5e6169;       /* secondary text on light */
+  --color-fog: #a3a7b0;        /* secondary text on ink */
+  --color-line: rgb(15 16 19 / 0.1);
+  --color-line-ink: rgb(255 255 255 / 0.12);
+
+  --color-p25: #d01f2d;
+  --color-p20: #1d4fc4;
+  --color-p15: #f4b400;
+  --color-p10: #1c8748;
+  --color-p5: #f7f7f5;
+  --color-p2: #2a2c31;
+  --color-steel: #b7bbc3;
+
+  --radius-tile: clamp(22px, 2.4vw, 34px);
+  --radius-in: clamp(14px, 1.4vw, 20px);
+
+  --ease-rack: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+:root {
+  color-scheme: light;
+  --gap: clamp(8px, 0.9vw, 14px);          /* gutter between modules */
+  --edge: clamp(8px, 1.1vw, 18px);         /* page edge to first module */
+  --pad: clamp(20px, 3.2vw, 52px);         /* inside a module */
+  --gut: calc(var(--edge) + var(--pad));   /* text aligned with module content */
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; border-color: var(--color-line); }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; background: var(--color-chalk); scroll-padding-top: 84px; }
+  body {
+    margin: 0; background: var(--color-chalk); color: var(--color-ink);
+    font-family: var(--font-sans); font-size: 17px; line-height: 1.5; letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+  }
+  html.locked, body.locked { overflow: hidden; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+  p { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: var(--color-ink); color: var(--color-tile); }
+  :focus-visible { outline: 2.5px solid var(--color-p20); outline-offset: 3px; border-radius: 8px; }
+  [tabindex="-1"]:focus-visible { outline: none; }
+}
+
+@layer components {
+  /* The display voice: big, tight, heavy. Numbers use it too. */
+  .display { font-weight: 700; letter-spacing: -0.05em; line-height: 0.92; }
+  .h-xl { font-size: clamp(44px, 7.4vw, 124px); }
+  .h-lg { font-size: clamp(38px, 5.6vw, 92px); }
+  .h-md { font-size: clamp(24px, 2.5vw, 38px); letter-spacing: -0.035em; line-height: 1.05; font-weight: 600; }
+  .lead { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; letter-spacing: -0.016em; }
+  .small { font-size: 14px; line-height: 1.4; letter-spacing: -0.006em; }
+  .tnum { font-variant-numeric: tabular-nums lining-nums; }
+  /* A run of modules: page edge, gutter. */
+  .rack { padding-inline: var(--edge); display: grid; gap: var(--gap); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

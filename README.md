@@ -1,50 +1,53 @@
-# Swastik Lifts
+# swastikk.m
 
-Powerbuilding coaching site. Static — no build step, no npm, no server.
-
-```
-index.html        the site (CSS + JS + the 3D drive, all inline)
-assets/img/       photos, extracted so the browser can cache them
-assets/og.jpg     1200x630 social preview
-backend/code.gs   Google Apps Script — applications + lap times into a Sheet
-docs/             DEPLOY.md, ANALYTICS.md
-```
-
-## Run it
-
-Open `index.html` in a browser. Because photos are separate files now, open it
-through a local server rather than double-clicking, so `fetch()` can read them:
-
-```bash
-python3 -m http.server 8000
-# then http://localhost:8000
-```
-
-## Deploy it
-
-Deployed on Vercel from this repo (`vercel.json`), live at
-[swastikk-m.vercel.app](https://swastikk-m.vercel.app). Applications go
-straight to WhatsApp, so the live site needs no server. `backend/code.gs` is an
-optional Google Sheet logger, not wired into the live page; `docs/DEPLOY.md`
-explains how to turn it on.
-
-## On secrets
-
-`index.html` is downloaded in full by every visitor. Nothing in it is private,
-whether or not this repo is. Values that must stay secret live in
-`backend/code.gs`, which runs on Google's servers. See the comments in
-`.env.example`.
-
-## Notes
-
-Only outside requests are Google Fonts and three cdnjs script tags (three.js
-r128, cannon.js 0.6.2, GSAP 3.12.5 with ScrollTrigger and Lenis).
+Powerbuilding coaching site. The page is the bar: scrolling loads a competition
+deadlift, one pair of plates per section, from an empty 20 kg bar to 230 kg.
 
 **Live:** [swastikk-m.vercel.app](https://swastikk-m.vercel.app)
 
-![Swastik Lifts social preview](assets/og.jpg)
+![swastikk.m social preview](public/assets/og.jpg)
 
-The driving section degrades on its own: it checks for WebGL and
-`prefers-reduced-motion`, watches real framerate and steps shadows and
-resolution down to match, and is skipped entirely rather than shown broken if
-three.js fails to load.
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # dist/, pre-rendered to plain HTML
+npm run typecheck
+```
+
+`/workbench.html?s=Hero,Pricing` in dev renders only the sections you name.
+
+## Where things are
+
+```
+src/config.ts            form endpoint, WhatsApp number, Instagram, email
+src/lib/plates.ts        the plate system: colours, weights, the 8 stops (= 230 kg)
+src/index.css            design tokens
+src/components/system/   Tile, Heading, StopTag, Button, Photo, plates
+src/components/aceternity, reactbits   adapted Aceternity UI and React Bits pieces
+src/sections/            one file per section, in page order in src/App.tsx
+src/sections/drive/      the story: launcher, lift-through-it game, reader, story.ts (the 13 chapters)
+src/sections/apply/      the form; logic.ts holds the questions, payload and WhatsApp hand-off
+public/engines/          the 3D parts (three.js, cannon.js): opening lift, guide, driving game
+public/assets/img/       photos; webp sizes are listed in src/lib/images.ts
+backend/code.gs          Google Apps Script: applications and lap times into a Sheet
+docs/                    DEPLOY.md, ANALYTICS.md
+```
+
+## The story, three ways
+
+- **Start engine:** a 3D road with his 13 chapters on roadside boards. Desktop only,
+  and only built when someone presses the button.
+- **Lift through it:** press and hold to pull each chapter off the floor. Works
+  everywhere, made for phones.
+- **Read it:** one chapter per screen.
+
+All of them respect `prefers-reduced-motion`.
+
+## Deploy
+
+Vercel builds and deploys every push to `main` (`vercel.json`).
+
+Nothing in the page is private: every visitor downloads it. The real secrets stay
+in Google's Apps Script and in the Sheet.

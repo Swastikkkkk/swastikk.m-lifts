@@ -1,0 +1,109 @@
+import { useRef } from "react";
+import { Button } from "@/components/system/Button";
+import { Heading, StopTag } from "@/components/system/Tile";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { useStore } from "@/lib/store";
+import { launch, startEngine } from "./launch";
+import { preloadStory } from "./StoryOverlays";
+import { storyUI } from "./storyUI";
+import { TrackMap } from "./TrackMap";
+
+const lift = () => storyUI.set("lift");
+const read = () => storyUI.set("read");
+const SHOTS = [1, 2, 3];
+
+const TouchWays = () => (
+  <>
+    <Button size="lg" icon="none" className="h-[60px] flex-1 px-3 md:flex-none md:px-8 md:text-[18px]" onClick={lift} onPointerDown={preloadStory}>
+      Lift through the story
+    </Button>
+    <Button size="lg" tone="tile" icon="none" className="h-[60px] px-5 md:px-8 md:text-[18px]" onClick={read} onPointerDown={preloadStory}>
+      Read it
+    </Button>
+  </>
+);
+
+/** The front of the game: stills shot inside the world, cut like an arcade's attract mode. */
+export function GameWindow() {
+  const root = useRef<HTMLDivElement>(null);
+  const { phase } = useStore(launch);
+  const failed = phase === "failed";
+
+  useGSAP(
+    () => {
+      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        const shots = gsap.utils.toArray<HTMLElement>("[data-shot]");
+        const HOLD = 6, FADE = 0.9, tl = gsap.timeline({ repeat: -1, paused: true, defaults: { ease: "none" } });
+        shots.forEach((s, i) => {
+          const t = i * HOLD;
+          if (i) tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: FADE, ease: "power2.inOut" }, t - FADE);
+          tl.fromTo(s.firstElementChild, { scale: 1.015, xPercent: i % 2 ? 0.7 : -0.7 }, { scale: 1.075, xPercent: i % 2 ? -0.7 : 0.7, duration: HOLD + FADE, immediateRender: i === 0 }, i ? t - FADE : 0);
+        });
+        /* back to the first shot by uncovering it */
+        tl.to(shots.slice(1), { opacity: 0, duration: FADE, ease: "power2.inOut" }, shots.length * HOLD - FADE);
+        ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", onToggle: (s) => (s.isActive ? tl.play() : tl.pause()) });
+        gsap.fromTo("[data-shots]", { yPercent: -3 }, { yPercent: 3, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+    },
+    { scope: root }
+  );
+
+  return (
+    <div ref={root} className="relative flex h-[max(620px,min(92svh,1040px))] flex-col justify-between overflow-clip rounded-tile bg-[#8ec5f4] text-ink max-md:h-[max(690px,min(90svh,800px))] max-md:bg-[#72b3f0]">
+      <div data-shots className="drive-shots absolute inset-x-0 -inset-y-[4%]" aria-hidden="true">
+        {SHOTS.map((n) => (
+          <div key={n} data-shot className="absolute inset-0 overflow-clip" style={n > 1 ? { opacity: 0 } : undefined}>
+            <picture className="contents">
+              <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp`} />
+              <img src={`/assets/img/drive-${n}.webp`} width={1920} height={1080} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_88%] max-md:object-[60%_100%]" />
+            </picture>
+          </div>
+        ))}
+      </div>
+
+      <div className="relative p-[var(--pad)]">
+        <StopTag id="drive" className="text-ink" />
+        <Heading size="xl" className="mt-4 max-w-[7.6em] max-md:text-[clamp(46px,14.6vw,72px)] [&_em]:text-[#47596a]">
+          <span className="only-road">Drive</span>
+          <span className="only-touch">Lift</span> through <em>the story.</em>
+        </Heading>
+        <p className="lead only-touch mt-3 max-w-[30ch] font-medium max-md:text-[16px] max-md:leading-[1.4]">The skinny kid, and what happened next. Thirteen short chapters, about two minutes to read.</p>
+        <div data-guide-clear className="only-touch">
+          <div className="-mx-1 mt-[18px] flex gap-2 md:hidden">
+            <TouchWays />
+          </div>
+        </div>
+      </div>
+
+      <div data-guide-clear className="relative flex items-end justify-between gap-6 p-[clamp(14px,1.6vw,26px)]">
+        {/* desktop: the copy and the three ways in share one module, so any shot can run behind it */}
+        <div className="only-road">
+          <div className="max-w-[620px] rounded-[26px] bg-tile p-[clamp(18px,1.7vw,28px)]">
+            <p className="max-w-[46ch] text-[clamp(17px,1.25vw,20px)] leading-[1.42] font-medium tracking-[-0.018em]" role={failed ? "alert" : undefined}>
+              {failed
+                ? "The 3D road can't run on this device. Lift through the story or read it instead."
+                : "The skinny kid, and what happened next. Thirteen chapters told in roadside boards, a hill that loads the bar, a pond you can dive into. One road, start to finish."}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button id="dstart" size="lg" className="h-[60px] px-8 text-[18px]" onClick={() => void startEngine()} onPointerEnter={() => window.__warmDrive?.()} disabled={failed}>
+                Start engine
+              </Button>
+              <Button size="lg" tone="line" icon="none" className="h-[60px] px-5 text-[16px]" onClick={lift} onPointerEnter={preloadStory}>
+                Lift through it
+              </Button>
+              <Button id="dreadb" size="lg" tone="line" icon="none" className="h-[60px] px-5 text-[16px]" onClick={read} onPointerEnter={preloadStory}>
+                Read it instead
+              </Button>
+            </div>
+          </div>
+        </div>
+        <div className="only-touch">
+          <div className="hidden gap-2 md:flex">
+            <TouchWays />
+          </div>
+        </div>
+        <TrackMap className="hidden w-[clamp(190px,17vw,270px)] shrink-0 rounded-[24px] bg-tile p-4 pb-3.5 lg:mb-[66px] lg:block" />
+      </div>
+    </div>
+  );
+}

@@ -14,14 +14,14 @@
  *        Execute as:      Me
  *        Who has access:  Anyone
  *      Deploy, approve the permission prompt, then copy the /exec web app URL.
- *   6. In index.html find the CONFIG block near the top of the script and set
+ *   6. In src/config.ts, in SL_CFG, set
  *      SCRIPT_URL to that URL and SECRET_KEY to the same string as here.
  *
  * After any edit to this file you must Deploy > Manage deployments > edit >
  * Version: New version, or the live URL keeps running the old code.
  */
 
-var SECRET_KEY   = 'swastik-lifts-form-v1-2026';  // public form token; must match SL_CFG.SECRET_KEY in index.html
+var SECRET_KEY   = 'swastik-lifts-form-v1-2026';  // public form token; must match SL_CFG.SECRET_KEY in src/config.ts
 var NOTIFY_EMAIL = 'swastikmohanty2635@gmail.com'; // e.g. 'you@gmail.com', or leave blank
 var APPS_SHEET   = 'Applications';
 var LAPS_SHEET   = 'Lap times';

@@ -12,8 +12,8 @@ need to move your site to Cloudflare to use it. It works on GitHub Pages.
    For GitHub Pages that's `swastikkkkk.github.io`.
 5. Cloudflare shows you a snippet. You only need the **token** inside it —
    a long string that looks like `a1b2c3d4e5f6...`.
-6. Open `index.html`, find `CF_ANALYTICS_TOKEN`, and replace it with that token.
-   Keep the quotes around it.
+6. Open `index.html`, find `CF_ANALYTICS_TOKEN`, replace it with that token (keep
+   the quotes) and remove the comment marks around that script line.
 7. Push. Open your site once yourself, wait a minute or two, and the dashboard
    starts filling in.
 
