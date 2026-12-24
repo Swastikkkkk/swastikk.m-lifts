@@ -182,7 +182,7 @@ window.__buildWorld=async function(onStage){
   let qUpAt=-1e9,qBest=IGPU?1:0,qHold=0;
   const qDownMs=()=>qTier===0?450:900;
   function tierCfg(t){
-    return t===2?{dpr:.8,shadow:!LOW,shEvery:4,map:1024,grass:0,lite:1,refl:0}
+    return t===2?{dpr:.8,shadow:!LOW,shEvery:4,map:1024,grass:LOW?0:.16,lite:1,refl:0}
          : t===1?{dpr:LOW?.85:1.05,shadow:!LOW,shEvery:2,map:1024,grass:LOW?0:.38,lite:1,refl:0}
          :        {dpr:ULTRA.dpr,shadow:!LOW,shEvery:1,map:2048,grass:LOW?0:1,lite:LOW?1:0,refl:LOW?0:1};
   }
@@ -1102,7 +1102,7 @@ window.__buildWorld=async function(onStage){
     const post=mergeG([tube([V3(0,-.4,0),V3(0,.05,0),V3(0,1.1,0),V3(0,1.14,0),V3(0,5.6,0)],[.11,.11,.105,.075,.05],10),tube(arm,arm.map((_,i)=>.045-.0015*i),8),box(.34,.05,.34,0,.03,0),box(.62,.075,.24,-2.05,6.27,0),box(.40,.05,.19,-2.0,6.325,0),box(.13,.26,.03,0,.72,.105)]);
     const lens=box(.5,.02,.18,-2.08,6.225,0),PM=new THREE.MeshStandardMaterial({color:LC(0x8b9096),metalness:.75,roughness:.42}),LM=new THREE.MeshBasicMaterial({color:0xffffff});
     const put=(o,u)=>{const {p,n}=at(u),k=LS(u);o.position.set(p.x+n.x*4.6*k,p.y,p.z+n.z*4.6*k);o.rotation.set(0,Math.atan2(-n.z*k,n.x*k),0);o.scale.set(1,1,1)};
-    scatter(post,PM,US,put,{castShadow:!LOW});const LI=scatter(lens,LM,US,put);let lit=-2,dark=0;const ON=new THREE.Color(2.2,2,1.6),OFF=LC(0x70757c);
+    const LP=scatter(post,PM,US,put,{castShadow:!LOW});if(LP)LP.name='lamp';const LI=scatter(lens,LM,US,put);let lit=-2,dark=0;const ON=new THREE.Color(2.2,2,1.6),OFF=LC(0x70757c);
     /* the ones you have passed stay lit, as they always did; after dark they all are */
     lampLit=u=>{const n=dark?US.length:US.filter(q=>q<=u).length;if(n===lit)return;lit=n;US.forEach((_,i)=>LI.setColorAt(i,i<n?ON:OFF));LI.instanceColor.needsUpdate=true};lampLit(0);
     const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.25,.62],[.55,.2],[1,0]].forEach(([a,b])=>g.addColorStop(a,'rgba(255,214,150,'+b+')'));x.fillStyle=g;x.fillRect(0,0,128,128);
@@ -2098,13 +2098,13 @@ window.__buildWorld=async function(onStage){
   const add=(g,geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;g.add(o);return o};
   const headM=carEm(0xfdfcff,1),tailM=carEm(0xff0510,.9);headM.emissive.multiplyScalar(2.6);
   const PCAR=buildEV({paint:0x8a0910,head:headM,tail:tailM});
-  PCAR.g.position.y=.10-(VEHS.car.rest-.07)-VEHS.car.r;vis.bodyIn.add(PCAR.g);
+  PCAR.g.position.y=.11-(VEHS.car.rest-.07)-VEHS.car.r;vis.bodyIn.add(PCAR.g);
   const CWR=.375,CWX=[.835,.855],CWY=.05-(VEHS.car.rest-.07)-VEHS.car.r+CWR; // wheel as drawn: smaller than the physics wheel, same contact patch
   const wv={car:[0,1,2,3].map(i=>carWheel(PCAR.M,i%2?-1:1,CWR,LOW))};wv.car.forEach(k=>vis.car.add(k.w));
   /* soft contact shadow: the floor's own footprint, darkest at the four tyres; it goes when the car leaves the ground */
   let carSh=null;
   {const w=96,h=192,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.abs((i+.5)/w-.5)*3.2,Z=((j+.5)/h-.5)*6.4,ax=Math.max(0,X-.55),az=Math.max(0,Math.abs(Z)-1.85),e=Math.max(0,1-Math.hypot(ax,az)/.78);let a=.74*e*e*(3-2*e);
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.abs((i+.5)/w-.5)*3.2,Z=((j+.5)/h-.5)*6.4,ax=Math.max(0,X-.55),az=Math.max(0,Math.abs(Z)-2.0),e=Math.max(0,1-Math.hypot(ax,az)/.78);let a=.9*e*e*(3-2*e);
      for(const zz of [1.35,-1.35]){const q=((X-.84)/.24)**2+((Z-zz)/.30)**2;a=1-(1-a)*(1-.72*Math.exp(-q))}d.data[(j*w+i)*4+3]=a*255}
    x.putImageData(d,0,0);carSh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
    carSh.position.y=CWY-CWR+.02;carSh.renderOrder=1;vis.car.add(carSh)}
@@ -2329,7 +2329,7 @@ window.__buildWorld=async function(onStage){
   const CAMS=[{n:'Chase',d:7.2,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
     {n:'Low chase',d:5.7,h:1.15,k:.6,lag:7,ahead:8,ly:.62,fov:58},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
   let camMode=0;try{camMode=Math.min(CAMS.length-1,+localStorage.getItem('sl_cam')||0)}catch(e){}
-  const camQ=new THREE.Vector3(),camK={on:false,yaw:0,sp:0,y:0,card:0,top:.7,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const camQ=new THREE.Vector3(),camK={on:false,yaw:0,sp:0,y:0,card:0,top:.7,park:0,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   function cycleCam(){camMode=(camMode+1)%CAMS.length;try{localStorage.setItem('sl_cam',camMode)}catch(e){}toastMsg('Camera: '+CAMS[camMode].n)}
   $('#dcam').onclick=()=>cycleCam();
   /* a laptop with a touch screen starts on the keys and gets the pedals the moment it is touched */
@@ -2812,13 +2812,14 @@ window.__buildWorld=async function(onStage){
     if(active){const nx=nextStation();const tgt=nx?nx.pos:gates[0].pos;
       beam.position.set(tgt.x,tgt.y+38,tgt.z);ringB.position.set(tgt.x,tgt.y+.1,tgt.z);ringB.scale.setScalar(1+Math.sin(now/300)*.12);
       const dx=tgt.x-car.position.x,dz=tgt.z-car.position.z,dist=Math.hypot(dx,dz);const yawT=Math.atan2(dx,dz);
-      guideArrow.position.set(car.position.x,car.position.y+2.5+Math.sin(now/260)*.08,car.position.z);guideArrow.rotation.set(-.85,yawT,0,'YXZ');guideArrow.visible=dist>22&&!cineOn;
+      guideArrow.position.set(car.position.x,car.position.y+2.5+Math.sin(now/260)*.08,car.position.z);guideArrow.rotation.set(-.85,yawT,0,'YXZ');guideArrow.visible=dist>22&&!cineOn&&camK.park<.15;
       const q=chassisB.quaternion,yawC=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.z*q.z));let rel=yawT-yawC;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
       if(frameN%6===0){objTxt.textContent=nx?nx.name:'Trial gate';objM.textContent=Math.round(dist)+' m'}
 }
     /* the wheels as drawn: tucked into the arches, travelling with the suspension between its stops */
-    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.10,Math.min(.12,V.rest-.07-wi[i].suspensionLength))}); // never through the arches
+    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.10,Math.min(.14,V.rest-.07-wi[i].suspensionLength))}); // never through the arches
+    if(carSh)carSh.position.y=(wl[0].w.position.y+wl[1].w.position.y+wl[2].w.position.y+wl[3].w.position.y)/4-CWR+.03;
     stepWx(Math.min(.05,dt));
     fwd.set(0,0,1).applyQuaternion(car.quaternion);fwd.y=0;fwd.normalize();
     /* Camera. Every smoothing constant here is an exponential on dt rather than a fixed
@@ -2830,6 +2831,7 @@ window.__buildWorld=async function(onStage){
        the car away from you. */
     if(!cineOn&&!recapCam){
       if(chapEase>0)chapEase=Math.max(0,chapEase-dt*.7);
+      {const pk=near&&near.kind!=='sign'&&sp<2&&!CAMS[camMode].fp?1:0;camK.park+=(pk-camK.park)*(1-Math.exp(-dt*(pk?1.6:3)))}
       const ce=chapEase*chapEase*(3-2*chapEase);
       const CM=CAMS[camMode],pf=W<H?1.5:1;
       if(CM.fp){camK.on=false;/* bonnet and bumper cams ride on the car itself */
@@ -2840,13 +2842,13 @@ window.__buildWorld=async function(onStage){
         const K=camK,yw=Math.atan2(fwd.x,fwd.z),wr=q=>Math.atan2(Math.sin(q),Math.cos(q));if(!K.on){K.on=true;K.yaw=yw;K.sp=sp;K.y=car.position.y;K.off.copy(C.position);K.fresh=true}
         K.yaw+=wr(yw-K.yaw)*(1-Math.exp(-dt*CM.lag));K.yaw=yw-Math.max(-.5,Math.min(.5,wr(yw-K.yaw)));
         K.sp+=(sp-K.sp)*(1-Math.exp(-dt*1.7));K.y+=(car.position.y-K.y)*(1-Math.exp(-dt*10));K.y=car.position.y+Math.max(-.55,Math.min(.55,K.y-car.position.y));
-        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45-K.card*.8)*pf;
+        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2+K.park*6.5)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45-K.card*.8+K.park*.5)*pf;
         camT.set(car.position.x-Math.sin(K.yaw)*dist,K.y+hgt,car.position.z-Math.cos(K.yaw)*dist);camT.y=Math.max(camT.y,HF.h(camT.x,camT.z)+.7);
         /* a chapter card is up in the middle of the screen: sit lower and tip the view so the car stays above it */
         const cardOn=false; // the chapter card lives in the corner now, so the camera has nothing to dodge
         K.card+=((cardOn?1:0)-K.card)*(1-Math.exp(-dt*2.6));if(cardOn&&frameN%12===0)K.top=storyEl.offsetTop/Math.max(1,H);
         if(K.fresh){K.fresh=false;K.off.sub(camT);if(K.off.length()>60)K.off.setLength(60)}K.off.multiplyScalar(Math.exp(-dt*(active?3.4:2)));C.position.copy(camT).add(K.off);
-        lookT.set(car.position.x+Math.sin(K.yaw)*CM.ahead,K.y+CM.ly,car.position.z+Math.cos(K.yaw)*CM.ahead)}
+        lookT.set(car.position.x+Math.sin(K.yaw)*CM.ahead,K.y+CM.ly+K.park*1.5,car.position.z+Math.cos(K.yaw)*CM.ahead)}
       if(shake>.01){lookT.x+=(Math.random()-.5)*shake*.3;lookT.y+=(Math.random()-.5)*shake*.3;shake*=Math.pow(.08,dt)}
       if(CM.fp||camK.off.lengthSq()<.04)look.copy(lookT);else look.lerp(lookT,1-Math.exp(-dt*9));
       C.lookAt(look);
@@ -2924,7 +2926,9 @@ window.__buildWorld=async function(onStage){
   let cineA=0;
   function cinematic(){cineOn=true;driving=false;cine.classList.add('on');const lines=$$('#dcine span');lines.forEach(l=>l.classList.remove('on'));cineA=0;
     let i=0;const step=()=>{if(!cineOn)return;if(i<lines.length){lines.forEach(l=>l.classList.remove('on'));lines[i].classList.add('on');i++;cine._t=setTimeout(step,1700)}else endCine()};step();
-    const p0=car.position;const rf=()=>{if(!cineOn)return;cineA+=.005;C.position.set(p0.x+Math.sin(cineA+.6)*10,3+cineA*4,p0.z+Math.cos(cineA+.6)*10);C.lookAt(p0.x,1,p0.z);requestAnimationFrame(rf)};rf()}
+    /* a slow arc round the front quarter of the car, by the clock and not by the frame, clear of the start gantry's posts */
+    const p0=car.position,f0=new THREE.Vector3(),t0=performance.now(),TT=Math.max(1,lines.length)*1700,RR=innerWidth<innerHeight?11.5:7.6;
+    const rf=()=>{if(!cineOn)return;const k=Math.min(1.15,(performance.now()-t0)/TT),a=Math.atan2(f0.set(0,0,1).applyQuaternion(car.quaternion).x,f0.z)-1.28+k*.8;cineA=k;C.position.set(p0.x+Math.sin(a)*RR,p0.y+.75+k*1.1,p0.z+Math.cos(a)*RR);C.lookAt(p0.x,p0.y+.35,p0.z);requestAnimationFrame(rf)};rf()}
   function endCine(){if(!cineOn)return;cineOn=false;missEl.classList.add('on');if(!missHint){missHint=true;}clearTimeout(cine._t);cine.classList.remove('on');driving=true;missUI();hud.classList.add('on');if(TOUCH)mob.classList.add('on');checkRot();hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),7000);blip(440,.3,.08);objEl.classList.add('on');updBW()}
   cine.onclick=endCine;
   function resize(){if(!sec.clientWidth)return;W=sec.clientWidth;H=sec.clientHeight;applyQ();C.aspect=W/H;C.updateProjectionMatrix();if(sun.shadow)sun.shadow.needsUpdate=true}addEventListener('resize',resize);

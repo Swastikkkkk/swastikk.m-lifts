@@ -55,8 +55,8 @@ export function GameWindow() {
         {SHOTS.map((n) => (
           <div key={n} data-shot className="absolute inset-0 overflow-clip" style={n > 1 ? { opacity: 0 } : undefined}>
             <picture className="contents">
-              <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp`} />
-              <img src={`/assets/img/drive-${n}.webp`} width={1600} height={900} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_66%] max-md:object-[60%_100%]" />
+              <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp?v=2`} />
+              <img src={`/assets/img/drive-${n}.webp?v=2`} width={1600} height={900} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_66%] max-md:object-[60%_100%]" />
             </picture>
           </div>
         ))}

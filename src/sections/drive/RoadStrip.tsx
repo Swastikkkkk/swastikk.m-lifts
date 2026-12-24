@@ -83,7 +83,7 @@ export function RoadStrip() {
               >
                 <span className="block aspect-[21/20] overflow-clip rounded-[15px] bg-chalk">
                   {c.photo ? (
-                    <img src={`/assets/img/drive-ch${c.n}.webp`} width={420} height={400} loading="lazy" decoding="async" alt="" className="size-full object-cover" />
+                    <img src={`/assets/img/drive-ch${c.n}.webp?v=2`} width={420} height={400} loading="lazy" decoding="async" alt="" className="size-full object-cover" />
                   ) : (
                     <span className={cn("grid size-full content-end p-3 text-[22px] leading-[1.02] font-bold tracking-[-0.045em] lg:text-[26px]", i === on ? "bg-ink-3" : "")}>{c.hook}</span>
                   )}
@@ -113,10 +113,10 @@ export function RoadStrip() {
       </div>
       <div ref={car} className="pointer-events-none absolute bottom-[17px] left-0 z-20 w-[176px] lg:w-[214px]" aria-hidden="true">
         <div data-body>
-          <img src="/assets/img/drive-car.webp" width={856} height={244} alt="" className="block w-full" />
+          <img src="/assets/img/drive-car.webp?v=2" width={856} height={244} alt="" className="block w-full" />
         </div>
         {[21.36, 79.43].map((l) => (
-          <img key={l} data-wheel src="/assets/img/drive-wheel.webp" width={180} height={180} alt="" className="absolute w-[16.1%]" style={{ left: `${l - 8.05}%`, bottom: 0 }} />
+          <img key={l} data-wheel src="/assets/img/drive-wheel.webp?v=2" width={180} height={180} alt="" className="absolute w-[16.1%]" style={{ left: `${l - 8.05}%`, bottom: 0 }} />
         ))}
       </div>
       <div className="absolute right-[186px] bottom-5 z-20 hidden gap-1.5 lg:flex">
