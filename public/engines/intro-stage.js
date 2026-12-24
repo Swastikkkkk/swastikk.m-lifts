@@ -53,7 +53,7 @@ window.__introShot=function(intro){
     let q=F;
     if(v>0&&hero&&pic&&him){const T=target(),k=v;q={};for(const n of ['s','x','y','l','t','w','h','r'])q[n]=mix(F[n],T[n],k);
       /* the hero's own fade into ink, growing in from the bottom of the frame */
-      const p=T.p,m=(a,b)=>mix(a,b,k)+'px';scrim.style.cssText=`left:${m(F.l,p.left)};top:${m(F.y,p.top)};width:${m(F.w,p.width)};height:${m(PHOTO.h*F.s,p.height)};opacity:${sms(v/.45)}`}
+      const p=T.p,m=(a,b)=>mix(a,b,k)+'px';scrim.style.cssText=`left:${m(F.l,p.left)};top:${m(F.y,p.top)};width:${m(F.w,p.width)};height:${m(PHOTO.h*F.s+3,p.height+2)};opacity:${sms(v/.45)}`}
     else scrim.style.opacity=0;
     img.style.transform=`translate3d(${q.x}px,${q.y}px,0) scale(${q.s/F.s})`;
     /* the seam runs along the bar; it opens up and down from there */
