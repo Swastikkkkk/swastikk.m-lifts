@@ -13,3 +13,5 @@ export const IMG = {
 export type ImgName = keyof typeof IMG;
 export const jpg = (name: string) => `/assets/img/${name}.jpg`;
 export const srcSet = (name: ImgName) => IMG[name].widths.map((w) => `/assets/img/${name}-${w}.webp ${w}w`).join(", ");
+/** Shared by the hero and the opening shot, which must resolve to the same file. */
+export const HERO_SIZES = "(min-width: 960px) 100vw, (min-width: 700px) 150vw, 180vw";

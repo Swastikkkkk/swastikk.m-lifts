@@ -4,6 +4,7 @@ import Magnet from "@/components/reactbits/Magnet";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import { LinkButton } from "@/components/system/Button";
 import { Photo } from "@/components/system/Photo";
+import { HERO_SIZES } from "@/lib/images";
 import { Tile } from "@/components/system/Tile";
 import { WA_DEFAULT } from "@/config";
 import { gsap, goTo, reduced, useGSAP } from "@/lib/motion";
@@ -55,16 +56,27 @@ export default function Hero() {
       gsap.set(inner, { yPercent: 112 });
       gsap.set(side, { y: 22, autoAlpha: 0 });
 
+      /* The opening shot settles onto this tile: it has to be standing at its final place before
+         the shot arrives, and nothing may move on it until the shot is gone. */
+      let shot = false;
+      const seat = contextSafe(() => {
+        shot = true;
+        gsap.set(photo, { x: 0 });
+        gsap.set(img, { scale: 1 });
+      });
+      window.addEventListener("sl:intro-shot", seat, { once: true });
+
       let played = false;
       const play = contextSafe(() => {
         if (played) return;
         played = true;
         const tl = gsap.timeline({
+          delay: shot ? 0.12 : 0,
           onComplete: () => {
             gsap.set([ask, price, words, inner, side], { clearProps: "transform,clipPath,opacity,visibility" });
           },
         });
-        tl.to(photo, { x: 0, duration: 0.85, ease: "expo.out" }, 0).to(img, { scale: 1, duration: 1.7, ease: "expo.out" }, 0);
+        if (!shot) tl.to(photo, { x: 0, duration: 0.85, ease: "expo.out" }, 0).to(img, { scale: 1, duration: 1.7, ease: "expo.out" }, 0);
         if (wide) {
           /* Each module lands on the one before it, and the stack takes the knock. */
           tl.to(ask, { x: 0, duration: 0.42, ease: "power2.in" }, 0.2)
@@ -84,12 +96,19 @@ export default function Hero() {
       if (skipped) play();
       else if (document.getElementById("intro")) {
         window.addEventListener("sl:intro-done", play, { once: true });
-        timer = window.setTimeout(play, 9000); /* never leave the hero parked offscreen */
+        /* never leave the hero parked offscreen, but don't start it under an opening that is still running */
+        let tries = 0;
+        const late = () => {
+          if (!window.__slHero && tries++ < 4 && document.querySelector("#intro.run")) timer = window.setTimeout(late, 1500);
+          else play();
+        };
+        timer = window.setTimeout(late, 9000);
       } else timer = window.setTimeout(play, 400);
 
       return () => {
         clearTimeout(timer);
         window.removeEventListener("sl:intro-done", play);
+        window.removeEventListener("sl:intro-shot", seat);
       };
     },
     { scope: root }
@@ -101,7 +120,7 @@ export default function Hero() {
         <div className="hero-pic">
           <div className="absolute inset-0 overflow-clip">
             <div className="hero-lens size-full origin-[50%_30%]">
-              <Photo name="heroImg" id="heroImg" priority sizes="(min-width: 960px) 75vw, (min-width: 700px) 150vw, 180vw" />
+              <Photo name="heroImg" id="heroImg" priority sizes={HERO_SIZES} />
             </div>
           </div>
           <div className="hero-scrim" />
