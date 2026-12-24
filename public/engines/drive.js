@@ -1024,7 +1024,7 @@ window.__buildWorld=async function(onStage){
   function makeFX(n){const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
     const at=(k,z)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a.array},A=at('iA',4),B=at('iB',4),K=at('iC',4),P=[];g.instanceCount=0;
     const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uL:{value:1}}]),
-      vertexShader:'attribute vec4 iA,iB,iC;varying vec2 vU;varying vec4 vC;varying float vY,vT;\n#include <fog_pars_vertex>\nvoid main(){float c=cos(iB.x),s=sin(iB.x);vec2 p=mat2(c,s,-s,c)*position.xy*iA.w;vec4 mvPosition=viewMatrix*vec4(iA.xyz,1.);mvPosition.xy+=p;vU=vec2((uv.x+iB.y)*.25,uv.y);vC=vec4(iC.rgb,iB.z);vT=p.y/iA.w;vY=(iA.y+p.y-iB.w)/max(.12,iA.w*.28);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
+      vertexShader:'attribute vec4 iA,iB,iC;varying vec2 vU;varying vec4 vC;varying float vY,vT;\n#include <fog_pars_vertex>\nvoid main(){float c=cos(iB.x),s=sin(iB.x);vec2 p=mat2(c,s,-s,c)*position.xy*iA.w;vec4 mvPosition=viewMatrix*vec4(iA.xyz,1.);mvPosition.xy+=p;vU=vec2((uv.x+iB.y)*.25,uv.y);vC=vec4(iC.rgb,iB.z*smoothstep(1.5,6.5,-mvPosition.z));vT=p.y/iA.w;vY=(iA.y+p.y-iB.w)/max(.12,iA.w*.28);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
       fragmentShader:'uniform sampler2D map;uniform float uL;varying vec2 vU;varying vec4 vC;varying float vY,vT;\n#include <common>\n#include <fog_pars_fragment>\nvoid main(){vec4 t=texture2D(map,vU);float a=t.a*vC.a*smoothstep(0.,1.,vY);if(a<.004)discard;gl_FragColor=vec4(vC.rgb*t.r*uL*(.88+.34*vT),a);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n#include <fog_fragment>\n}'});
     m.uniforms.map.value=puffs();const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=5;S.add(me);const col=new THREE.Color();
     for(let i=0;i<n;i++)P.push({on:false,x:0,y:0,z:0,life:0,max:1,vx:0,vy:0,vz:0,s0:1,s1:2,a:.5,grav:0,rot:0,vr:0,k:0,gy:0,r:1,g:1,b:1});
@@ -1262,7 +1262,7 @@ window.__buildWorld=async function(onStage){
         if(sub>.05){if(sp2>2&&Math.random()<.5)FX.emit(hp.x,hp.y+.3,hp.z,0xdcecf2,{life:.8,vy:3+Math.random()*2,vx:(Math.random()-.5)*2,vz:(Math.random()-.5)*2,grav:9,s0:.5,s1:1.7,a:.55});continue}
         const slide=sp2>4&&(w.skidInfo<.75||(key.h&&sp2>5)),tp=tyreAt(i,hp),tx=tp.x,ty=tp.y,tz=tp.z,J=q=>(Math.random()-.5)*q;
         if(slide&&offD<7.5){let nq=dt*(LOW?22:62);while(nq>Math.random()){nq--;FX.emit(tx+J(.3),ty+.16,tz+J(.3),0xd9d7d3,{life:1.5+Math.random()*1.1,vy:.55+Math.random()*.5,vx:v.x*.22+J(1.1),vz:v.z*.22+J(1.1),s0:.5,s1:2.8+Math.random()*1.8,a:.36,gy:ty-.03})}}
-        else if(offD>6.5&&sp2>3){let nq=dt*Math.min(LOW?14:40,sp2*2.4);while(nq>Math.random()){nq--;FX.emit(tx+J(.35),ty+.12,tz+J(.35),Math.random()<.5?0xcdbb98:0xb8a481,{life:1.1+Math.random()*.9,vy:.5+Math.random()*.7,vx:v.x*.3+J(1.3),vz:v.z*.3+J(1.3),grav:.25,s0:.45,s1:2.2+Math.random()*1.5,a:.34,gy:ty-.03})}}}}
+        else if(offD>6.5&&sp2>5){let nq=dt*Math.min(LOW?14:40,sp2*1.9);while(nq>Math.random()){nq--;FX.emit(tx+J(.35),ty+.12,tz+J(.35),Math.random()<.5?0xcdbb98:0xb8a481,{life:1.1+Math.random()*.9,vy:.5+Math.random()*.7,vx:v.x*.3+J(1.3),vz:v.z*.3+J(1.3),grav:.25,s0:.45,s1:2.2+Math.random()*1.5,a:.34*Math.min(1,sp2/15),gy:ty-.03})}}}}
     FX.upd(dt);SMOKE.upd(dt)}
   /* ---------- ramp yard: three jumps down the side spur, for the ramp-rally mission.
      The yard sits on top of the Platform hill, not at ground level, so every prop here
@@ -1969,7 +1969,7 @@ window.__buildWorld=async function(onStage){
   const CAMS=[{n:'Chase',d:7.2,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
     {n:'Low chase',d:5.7,h:1.15,k:.6,lag:7,ahead:8,ly:.62,fov:58},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
   let camMode=0;try{camMode=Math.min(CAMS.length-1,+localStorage.getItem('sl_cam')||0)}catch(e){}
-  const camK={on:false,yaw:0,sp:0,y:0,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const camQ=new THREE.Vector3(),camK={on:false,yaw:0,sp:0,y:0,card:0,top:.7,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   function cycleCam(){camMode=(camMode+1)%CAMS.length;try{localStorage.setItem('sl_cam',camMode)}catch(e){}toastMsg('Camera: '+CAMS[camMode].n)}
   $('#dcam').onclick=()=>cycleCam();
   /* a laptop with a touch screen starts on the keys and gets the pedals the moment it is touched */
@@ -2481,14 +2481,18 @@ window.__buildWorld=async function(onStage){
         const K=camK,yw=Math.atan2(fwd.x,fwd.z),wr=q=>Math.atan2(Math.sin(q),Math.cos(q));if(!K.on){K.on=true;K.yaw=yw;K.sp=sp;K.y=car.position.y;K.off.copy(C.position);K.fresh=true}
         K.yaw+=wr(yw-K.yaw)*(1-Math.exp(-dt*CM.lag));K.yaw=yw-Math.max(-.5,Math.min(.5,wr(yw-K.yaw)));
         K.sp+=(sp-K.sp)*(1-Math.exp(-dt*1.7));K.y+=(car.position.y-K.y)*(1-Math.exp(-dt*10));K.y=car.position.y+Math.max(-.55,Math.min(.55,K.y-car.position.y));
-        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45)*pf;
+        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45-K.card*.8)*pf;
         camT.set(car.position.x-Math.sin(K.yaw)*dist,K.y+hgt,car.position.z-Math.cos(K.yaw)*dist);camT.y=Math.max(camT.y,HF.h(camT.x,camT.z)+.7);
+        /* a chapter card is up in the middle of the screen: sit lower and tip the view so the car stays above it */
+        const cardOn=active&&storyEl.classList.contains('on');K.card+=((cardOn?1:0)-K.card)*(1-Math.exp(-dt*2.6));if(cardOn&&frameN%12===0)K.top=storyEl.offsetTop/Math.max(1,H);
         if(K.fresh){K.fresh=false;K.off.sub(camT);if(K.off.length()>60)K.off.setLength(60)}K.off.multiplyScalar(Math.exp(-dt*(active?3.4:2)));C.position.copy(camT).add(K.off);
         lookT.set(car.position.x+Math.sin(K.yaw)*CM.ahead,K.y+CM.ly,car.position.z+Math.cos(K.yaw)*CM.ahead)}
       if(shake>.01){lookT.x+=(Math.random()-.5)*shake*.3;lookT.y+=(Math.random()-.5)*shake*.3;shake*=Math.pow(.08,dt)}
       if(CM.fp||camK.off.lengthSq()<.04)look.copy(lookT);else look.lerp(lookT,1-Math.exp(-dt*9));
       C.lookAt(look);
       const st0=veh.wheelInfos[0]?veh.wheelInfos[0].steering:0;
+      if(!CM.fp&&camK.card>.01&&camK.top>.42&&camK.top<.95){const th=Math.tan(C.fov*Math.PI/360),q=camQ.set(0,-.22,-2.3).applyQuaternion(car.quaternion).add(car.position);C.updateMatrixWorld();q.applyMatrix4(C.matrixWorldInverse);
+        C.rotateX(-Math.max(0,Math.min(.23,Math.atan((1.03-2*camK.top)*th)-Math.atan2(q.y,Math.max(1,-q.z))))*camK.card)}
       camRoll+=(-st0*Math.min(1,sp/16)*.06-camRoll)*(1-Math.exp(-dt*4));
       /* a breath of vibration that grows with speed, more of it off the road */
       if(!CALM){const a=Math.pow(Math.min(1,sp/30),2)*(offD>7?.0034:.0011),t=now/1000;C.rotateX((Math.sin(t*31)+Math.sin(t*47.3+1)*.7)*a);C.rotateY((Math.sin(t*27.1+2)+Math.sin(t*39.7)*.6)*a*.7)}
