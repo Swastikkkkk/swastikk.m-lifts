@@ -15,10 +15,9 @@ import Filter from "@/sections/Filter";
 import Apply from "@/sections/Apply";
 import Footer from "@/sections/Footer";
 import FloatingActions from "@/sections/FloatingActions";
-import Guide from "@/sections/Guide";
 
 /* Section order and ids are a contract: the bar in the nav (lib/plates STOPS) and the
-   guide engine watch top, load, drive, trans, work, offer, price, results, nope, apply. */
+   guide (sections/Guide) watch top, load, drive, trans, work, offer, price, results, nope, apply. */
 export default function App() {
   /* A shared link like /#apply: the browser jumps before the pinned scenes add their height. */
   useEffect(() => {
@@ -49,7 +48,6 @@ export default function App() {
       </main>
       <Footer />
       <FloatingActions />
-      <Guide />
     </>
   );
 }

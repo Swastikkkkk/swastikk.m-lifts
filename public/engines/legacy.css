@@ -1,5 +1,5 @@
-/* Everything the vanilla engines put on screen: the opening lift, the driving game and the
-   lego guide. Tokens come from src/index.css; the fallbacks keep this file usable alone. */
+/* Everything the vanilla engines put on screen: the opening lift, and the driving
+   game. Tokens come from src/index.css; the fallbacks keep this file usable alone. */
 :root{
   --e-ink:var(--color-ink,#0f1013);--e-ink2:var(--color-ink-2,#191a1e);--e-tile:var(--color-tile,#fff);--e-tile2:var(--color-tile-2,#e7e9ec);
   --e-chalk:var(--color-chalk,#f1f2f4);--e-mute:var(--color-mute,#5e6169);--e-fog:var(--color-fog,#a3a7b0);--e-line:var(--color-line,rgb(15 16 19/.1));
@@ -21,21 +21,6 @@
 #skip:hover{background:var(--e-ink);color:var(--e-tile)}
 @media (max-width:700px){.intro-n{font-size:45vw;left:calc(var(--gut,28px) - 4px);bottom:calc(100px + env(safe-area-inset-bottom,0px))}#introL{bottom:calc(34px + env(safe-area-inset-bottom,0px))}#skip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 @media (max-height:520px){.intro-n{font-size:min(27vw,52vh)}}
-
-/* ---------- the guide ---------- */
-#guide{position:fixed;left:max(6px,env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:45;width:120px;height:146px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,visibility .35s,transform .5s var(--ease-rack,ease)}
-#guide.on{opacity:1;visibility:visible;transform:none}
-#guide.hush,html.driving #guide,html.rd-lock #guide,html.at-foot #guide{opacity:0!important;visibility:hidden!important;transform:translateY(24px)}
-#gbtn{position:absolute;inset:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;border-radius:24px}
-#gc{width:100%;height:100%;display:block}
-#bubble{position:absolute;left:92px;bottom:96px;width:max-content;max-width:min(268px,calc(100vw - 116px));background:var(--e-tile);color:var(--e-ink);padding:12px 16px;border-radius:18px 18px 18px 6px;font-size:15px;line-height:1.38;letter-spacing:-.012em;font-weight:500;box-shadow:0 0 0 1px rgb(15 16 19/.07),0 14px 34px -10px rgb(15 16 19/.28);transform-origin:0 100%;transform:scale(.6);opacity:0;visibility:hidden;transition:transform .35s var(--ease-rack,ease),opacity .2s,visibility .2s}
-#bubble.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
-#bubble p{margin:0;text-wrap:pretty}
-.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px -4px 0}
-.bchips button{min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--e-tile2);color:var(--e-ink);font:600 14px/1 inherit;font-family:inherit;letter-spacing:-.015em;cursor:pointer;transition:background .2s,color .2s}
-.bchips button:hover{background:var(--e-ink);color:var(--e-tile)}
-@media (max-width:900px){#guide{width:84px;height:102px;left:4px}#bubble{left:66px;bottom:66px;max-width:min(240px,calc(100vw - 86px));font-size:14px;padding:10px 14px}.bchips button{min-height:44px}}
-@media (max-height:560px),(prefers-reduced-motion:reduce){#guide{display:none}}
 
 /* ---------- the game: stage and modules ---------- */
 #dstage{position:fixed;inset:0;z-index:150;height:100vh;height:100dvh;display:none;background:#d3e9f8;color:var(--e-ink);overflow:hidden;-webkit-user-select:none;user-select:none;--g:clamp(10px,1.1vw,16px);--mr:clamp(18px,1.7vw,24px)}

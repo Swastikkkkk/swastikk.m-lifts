@@ -6,6 +6,8 @@ import { goTo, gsap, reduced, useGSAP } from "@/lib/motion";
 import { FULL_KG, totalFor } from "@/lib/plates";
 import { loadedStore, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import Guide from "./Guide";
+import { WordRow, WordSlot } from "./guide/Words";
 import { Bar } from "./nav/Bar";
 import { StopList } from "./nav/StopList";
 
@@ -26,25 +28,30 @@ export default function Nav() {
         <Popover.Anchor asChild>
           <nav
             aria-label="Main"
-            className="pointer-events-auto flex h-14 items-center rounded-full bg-tile/95 pr-1.5 pl-[18px] shadow-[0_0_0_1px_rgb(15_16_19/.07),0_10px_30px_-12px_rgb(15_16_19/.22)] backdrop-blur-md lg:h-16 lg:pr-2 lg:pl-7"
+            className="pointer-events-auto relative flex h-14 items-center rounded-full bg-tile/95 pr-1.5 shadow-[0_0_0_1px_rgb(15_16_19/.07),0_10px_30px_-12px_rgb(15_16_19/.22)] backdrop-blur-md lg:h-16 lg:pr-2"
           >
-            <a href="#top" onClick={jump("top")} className="flex h-full shrink-0 items-center text-[17px] font-semibold tracking-[-0.035em] lg:text-[20px]" aria-label="swastikk.m, back to top">
-              swastikk<span className="text-mute">.m</span>
-            </a>
-            <span className="small ml-4 hidden shrink-0 text-mute xl:block">Powerbuilding coaching</span>
+            <Guide />
+            <WordRow>
+              <a href="#top" onClick={jump("top")} className="flex h-full shrink-0 items-center text-[17px] font-semibold tracking-[-0.035em] lg:text-[20px]" aria-label="swastikk.m, back to top">
+                swastikk<span className="text-mute">.m</span>
+              </a>
+              <WordSlot className="ml-4 hidden md:block">
+                <span className="small hidden text-mute xl:block">Powerbuilding coaching</span>
+              </WordSlot>
 
-            {/* wide screens: the nav is the bar, every plate is a way down the page */}
-            <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 hidden flex-1 lg:block" />
-            <Total value={total} className="mr-6 -ml-7 hidden w-[92px] lg:flex" size={27} />
+              {/* wide screens: the nav is the bar, every plate is a way down the page */}
+              <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 hidden flex-1 lg:block" />
+              <Total value={total} className="mr-6 -ml-7 hidden w-[92px] lg:flex" size={27} />
 
-            {/* phones and tablets: the same bar opens the list */}
-            <Popover.Trigger
-              aria-label={`${total} of ${FULL_KG} kg loaded. Jump to a section`}
-              className="ml-2.5 flex h-full min-w-0 flex-1 items-center border-0 bg-transparent p-0 min-[380px]:ml-3 sm:ml-6 lg:hidden"
-            >
-              <Bar loaded={loaded} size={30} thick={0.26} stub={7} className="flex-1" />
-              <Total value={total} className="mr-2 ml-2 w-[54px] sm:mr-5 sm:ml-4" size={18} hidden />
-            </Popover.Trigger>
+              {/* phones and tablets: the same bar opens the list */}
+              <Popover.Trigger
+                aria-label={`${total} of ${FULL_KG} kg loaded. Jump to a section`}
+                className="ml-2 flex h-full min-w-0 flex-1 items-center border-0 bg-transparent p-0 min-[400px]:ml-3 sm:ml-4 lg:hidden"
+              >
+                <Bar loaded={loaded} size={27} thick={0.26} stub={5} className="flex-1" />
+                <Total value={total} className="mx-2 max-[349px]:hidden max-[385px]:[&>:last-child]:hidden sm:mr-5 sm:ml-4 sm:w-[54px]" size={18} hidden />
+              </Popover.Trigger>
+            </WordRow>
 
             <a
               href="#apply"

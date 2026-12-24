@@ -68,14 +68,14 @@ export function GameWindow() {
           <span className="only-touch">Lift</span> through <em>the story.</em>
         </Heading>
         <p className="lead only-touch mt-3 max-w-[30ch] font-medium max-md:text-[16px] max-md:leading-[1.4]">The skinny kid, and what happened next. Thirteen short chapters, about two minutes to read.</p>
-        <div data-guide-clear className="only-touch">
+        <div className="only-touch">
           <div className="-mx-1 mt-[18px] flex gap-2 md:hidden">
             <TouchWays />
           </div>
         </div>
       </div>
 
-      <div data-guide-clear className="relative flex items-end justify-between gap-6 p-[clamp(14px,1.6vw,26px)]">
+      <div className="relative flex items-end justify-between gap-6 p-[clamp(14px,1.6vw,26px)]">
         {/* desktop: the copy and the three ways in share one module, so any shot can run behind it */}
         <div className="only-road">
           <div className="max-w-[620px] rounded-[26px] bg-tile p-[clamp(18px,1.7vw,28px)]">
