@@ -56,12 +56,12 @@ function End({ dir, phase, geo, dark }: { dir: 1 | -1; phase: Phase; geo: Geo; d
   const last = [...discs, ...ghosts].at(-1);
   const end = last ? last.x + last.w : geo.th * 3.1;
   const X = (x: number, w: number) => (dir === 1 ? x : -x - w);
-  const sleeve = geo.R * 0.075;
+  const sleeve = geo.R * 0.1;
   const edge = dark ? "rgb(255 255 255 / .22)" : "rgb(15 16 19 / .28)";
   return (
     <>
-      <rect x={X(0, end + geo.R * 0.14)} width={end + geo.R * 0.14} y={-sleeve / 2} height={sleeve} rx={2} fill="#b7bbc3" stroke="rgb(15 16 19 / .35)" />
-      <rect x={X(0, 8)} width={8} y={-geo.R * 0.075} height={geo.R * 0.15} rx={2.5} fill="#8f949d" stroke="rgb(15 16 19 / .35)" />
+      <rect x={X(0, end + geo.R * 0.14)} width={end + geo.R * 0.14} y={-sleeve / 2} height={sleeve} rx={2} fill="url(#lift-steel)" stroke="rgb(15 16 19 / .35)" />
+      <rect x={X(0, 8)} width={8} y={-geo.R * 0.075} height={geo.R * 0.15} rx={2.5} fill="url(#lift-steel)" stroke="rgb(15 16 19 / .45)" />
       {discs.map(({ d, x, w }, i) => {
         const s = DISC[d], H = geo.R * s.h, px = X(x, w);
         const r = Math.min(5, w * 0.24);
@@ -167,7 +167,7 @@ export default function LiftStage({ i, live, onLift }: StageProps) {
     S.rest = ph.kind.startsWith("bench") ? pad - 9 : k.floor - (big ? (k.R * big) / 2 : k.R * 0.075);
     S.rise = Math.max(60, S.rest - k.lock);
     S.heavy = (kgOf(ph.side) - 20) / 222.5;
-    S.b = (k.R * (0.012 + 0.165 * Math.pow(S.heavy, 1.25))) / S.rise;
+    S.b = (k.R * (0.008 + 0.058 * Math.pow(S.heavy, 1.25))) / S.rise;
     const speed = (p: number) => (ph.stick ?? []).reduce((v, [at, w, d]) => v * (1 - d * Math.exp(-(((p - at) / w) ** 2))), 1);
     let sum = 0;
     for (let n = 0; n < 100; n++) sum += 0.01 / speed((n + 0.5) / 100);
@@ -187,15 +187,18 @@ export default function LiftStage({ i, live, onLift }: StageProps) {
     const hx = k.g * 0.44;
     const lean = Math.atan2(yr - yl, k.g * 2);
     const hl = yh - Math.sin(lean) * hx, hr = yh + Math.sin(lean) * hx;
-    const droopL = Math.atan2(yl - hl, k.g - hx) * 0.42, droopR = Math.atan2(yr - hr, k.g - hx) * 0.42;
+    /* flat between the hands, one curve out to the collar, and the sleeve carries on along its end */
+    const bow = (k.g - hx) * 0.25, run = k.g - hx - bow;
+    const cl = hl - Math.sin(lean) * bow, cr = hr + Math.sin(lean) * bow;
+    const tl = -Math.atan2(yl - cl, run), tr = Math.atan2(yr - cr, run);
     const deg = 180 / Math.PI;
-    L.current.setAttribute("transform", `translate(${xl} ${yl}) rotate(${(lean - droopL) * deg})`);
-    Rt.current.setAttribute("transform", `translate(${xr} ${yr}) rotate(${(lean + droopR) * deg})`);
-    const d = `M${xl} ${yl} Q${k.cx - hx - (k.g - hx) * 0.42 + jx} ${hl} ${k.cx - hx + jx} ${hl} L${k.cx + hx + jx} ${hr} Q${k.cx + hx + (k.g - hx) * 0.42 + jx} ${hr} ${xr} ${yr}`;
+    L.current.setAttribute("transform", `translate(${xl} ${yl}) rotate(${tl * deg})`);
+    Rt.current.setAttribute("transform", `translate(${xr} ${yr}) rotate(${tr * deg})`);
+    const d = `M${xl} ${yl} Q${k.cx - hx - bow + jx} ${cl} ${k.cx - hx + jx} ${hl} L${k.cx + hx + jx} ${hr} Q${k.cx + hx + bow + jx} ${cr} ${xr} ${yr}`;
     const paths = shaft.current.children;
-    for (let n = 0; n < 2; n++) paths[n].setAttribute("d", d);
-    paths[2].setAttribute("d", `M${k.cx - hx - k.R * 0.12 + jx} ${hl + 0.5} L${k.cx - hx + k.R * 0.22 + jx} ${hl + 0.5}`);
-    paths[3].setAttribute("d", `M${k.cx + hx - k.R * 0.22 + jx} ${hr + 0.5} L${k.cx + hx + k.R * 0.12 + jx} ${hr + 0.5}`);
+    for (const n of [0, 1, 4]) paths[n].setAttribute("d", d);
+    paths[2].setAttribute("d", `M${k.cx - hx + jx} ${hl + 0.5} L${k.cx - hx * 0.3 + jx} ${hl + (hr - hl) * 0.35 + 0.5}`);
+    paths[3].setAttribute("d", `M${k.cx + hx * 0.3 + jx} ${hr - (hr - hl) * 0.35 + 0.5} L${k.cx + hx + jx} ${hr + 0.5}`);
     if (print.current && straps.current) {
       const top = yh + k.strap, sx = Math.min(k.pw * 0.34, hx);
       print.current.style.transform = `translate3d(${k.cx - k.pw / 2 + jx}px, ${top}px, 0) rotate(${lean * deg * 0.6}deg)`;
@@ -452,6 +455,11 @@ export default function LiftStage({ i, live, onLift }: StageProps) {
           </div>
 
           <svg className="pointer-events-none absolute inset-0" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
+            <defs>
+              <linearGradient id="lift-steel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#9ca1a9" /><stop offset=".24" stopColor="#f1f2f4" /><stop offset=".5" stopColor="#c3c7ce" /><stop offset=".78" stopColor="#8b9099" /><stop offset="1" stopColor="#6f747d" />
+              </linearGradient>
+            </defs>
             {bench && (
               <g fill={dark ? "#25272c" : "#0f1013"}>
                 <rect x={geo.cx - geo.g * 0.55} width={geo.g * 1.1} y={geo.floor - geo.R * 0.6} height={geo.R * 0.13} rx={geo.R * 0.05} />
@@ -466,6 +474,7 @@ export default function LiftStage({ i, live, onLift }: StageProps) {
                 <path stroke="#c6cad1" strokeWidth={geo.R * 0.036} />
                 <path stroke="#7c818a" strokeWidth={geo.R * 0.036} strokeDasharray="1 2.6" opacity=".6" />
                 <path stroke="#7c818a" strokeWidth={geo.R * 0.036} strokeDasharray="1 2.6" opacity=".6" />
+                <path stroke="#f4f5f7" strokeWidth={Math.max(1, geo.R * 0.009)} transform={`translate(0 ${-geo.R * 0.009})`} />
               </g>
               <g key={`p${pi}`}>
                 <g ref={L}><End dir={-1} phase={phase} geo={geo} dark={dark} /></g>
