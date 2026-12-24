@@ -16,6 +16,7 @@ const ROLL = { duration: 0.5, ease: "rack" } as const;
 export function WordSlot({ children, className }: { children?: ReactNode; className?: string }) {
   const root = useRef<HTMLSpanElement>(null);
   const line = useStore(lineStore);
+  const move = useRef<gsap.core.Timeline>(undefined);
 
   useGSAP(
     () => {
@@ -25,9 +26,12 @@ export function WordSlot({ children, className }: { children?: ReactNode; classN
       const text = say.firstElementChild as HTMLElement;
       if (!el.offsetParent) return;
       const quick = reduced();
+      /* a new line can arrive while the last one is still leaving: drop that move and start from what is on screen */
+      move.current?.kill();
+      gsap.killTweensOf([el, say, rest]);
       if (!line) {
-        if (!text.textContent) return;
-        gsap.timeline({ onComplete: () => { text.textContent = ""; gsap.set(el, { clearProps: "width" }); } })
+        if (!move.current) return;
+        move.current = gsap.timeline({ onComplete: () => { text.textContent = ""; gsap.set(el, { clearProps: "width" }); } })
           .to(say, { yPercent: -100, ...ROLL, overwrite: true }, 0)
           .set(say, { autoAlpha: 0 })
           .fromTo(rest, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, ...ROLL, overwrite: true }, 0)
@@ -37,7 +41,6 @@ export function WordSlot({ children, className }: { children?: ReactNode; classN
       /* how much steel can the bar spare? */
       const bar = [...el.parentElement!.querySelectorAll<HTMLElement>("[data-need]")].find((b) => b.offsetParent);
       const free = bar ? bar.clientWidth + el.offsetWidth - Number(bar.dataset.need) : 0;
-      const talking = !!text.textContent;
       const put = () => {
         text.textContent = line;
         text.style.width = "max-content";
@@ -46,14 +49,14 @@ export function WordSlot({ children, className }: { children?: ReactNode; classN
         r.selectNodeContents(text);
         return Math.ceil(r.getBoundingClientRect().width) + 2;
       };
-      const tl = gsap.timeline();
-      if (talking && !quick) tl.to(say, { yPercent: -100, duration: 0.2, ease: "power2.in", overwrite: true });
-      else tl.fromTo(rest, { yPercent: 0 }, { yPercent: -100, duration: quick ? 0 : 0.3, ease: "power2.in", overwrite: true }, 0).set(rest, { autoAlpha: 0 });
-      tl.add(() => {
-        const w = put();
-        gsap.to(el, { width: w, duration: quick ? 0 : 0.6, ease: "rack", overwrite: true });
-        gsap.fromTo(say, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, ...ROLL, duration: quick ? 0 : 0.5, overwrite: true });
-      }, talking ? 0.2 : 0.16);
+      const out = { yPercent: -100, duration: quick ? 0 : 0.2, ease: "power2.in" } as const;
+      move.current = gsap.timeline()
+        .to([rest, say], out, 0)
+        .set([rest, say], { autoAlpha: 0 })
+        .add(() => {
+          gsap.to(el, { width: put(), duration: quick ? 0 : 0.6, ease: "rack", overwrite: true });
+          gsap.fromTo(say, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, ...ROLL, duration: quick ? 0 : ROLL.duration, overwrite: true });
+        });
     },
     { dependencies: [line], scope: root }
   );
@@ -79,15 +82,14 @@ export function WordRow({ children, className }: { children: ReactNode; classNam
       const say = el.querySelector<HTMLElement>("[data-say-row]")!;
       const text = say.firstElementChild!;
       if (line && say.offsetParent) {
-        const talking = !!text.textContent;
         text.textContent = line;
         gsap.set(el, { overflow: "clip" });
-        if (talking) gsap.fromTo(say, { yPercent: 100 }, { yPercent: 0, ...ROLL, overwrite: true });
-        else {
-          gsap.to(row, { yPercent: -100, ...ROLL, overwrite: true });
-          gsap.to(row, { autoAlpha: 0, duration: 0.22, ease: "none" });
-          gsap.fromTo(say, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, ...ROLL, overwrite: true });
-        }
+        gsap.killTweensOf([say, row]);
+        /* row above, line below, one move for both; from wherever the row is now */
+        const up = Number(gsap.getProperty(row, "yPercent"));
+        gsap.set(row, { autoAlpha: 1 });
+        gsap.fromTo(say, { yPercent: 100 + up, autoAlpha: 1 }, { yPercent: 0, ...ROLL });
+        gsap.to(row, { yPercent: -100, ...ROLL, onComplete: () => void gsap.set(row, { autoAlpha: 0 }) });
       } else if (text.textContent) {
         /* one move for both, so they stay edge to edge and never cross */
         gsap.killTweensOf([say, row]);
