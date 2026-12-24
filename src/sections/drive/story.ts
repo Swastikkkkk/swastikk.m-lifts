@@ -147,10 +147,10 @@ const DATA: Omit<Chapter, "photo">[] = [
   },
   {
     n: 12, name: "Now", kg: 102,
-    hook: "Fifteen kilos away. This time, for good.",
+    hook: "Twelve and a half kilos away. This time, for good.",
     line2: "More caution, more recovery, more respect. Make it exist first, make it better later.",
     stat: "230 kg held, 242.5 kg target",
-    story: "Today he holds 230 and is chasing 242.5, fifteen kilos away. This time it's with more caution, more recovery and more respect. Make it exist first, make it better later.",
+    story: "Today he holds 230 and is chasing 242.5, twelve and a half kilos away. This time it's with more caution, more recovery and more respect. Make it exist first, make it better later.",
     photos: [
       gp(6, 0.561, "Now", "Swastik in a front double biceps pose in a grey tank", "50% 15%"),
       gp(3, 0.555, "Still under the bar", "Swastik curling a heavy dumbbell in a dark gym", "50% 10%"),

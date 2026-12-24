@@ -186,10 +186,10 @@ window.__buildWorld=async function(onStage){
      photos:[{src:GP(21),ar:.748,cap:'Doing the rehab properly'}]},
 
     {id:'cp12',chapter:'12',name:'Now',u:.905,side:-1,kind:'photo',bw:102,
-     hook:'Fifteen kilos away. This time, for good.',
+     hook:'Twelve and a half kilos away. This time, for good.',
      load:230,stat:'230 kg held. 242.5 kg target.',
      title:'230 to 242.5 kg',sub:'Present day',
-     line:'\u201cFifteen kilos away. This time, for good.\u201d',
+     line:'\u201cTwelve and a half kilos away. This time, for good.\u201d',
      line2:'More caution, more recovery, more respect. Make it exist first, make it better later.',
      photos:[{src:GP(6),ar:.561,cap:'Now'},{src:GP(3),ar:.555,cap:'Still under the bar'}]},
 
