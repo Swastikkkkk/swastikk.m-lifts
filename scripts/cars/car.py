@@ -147,7 +147,7 @@ def build(c,h,full=True):
     for za in(c.zf,c.zb):
         sf=lambda p,za=za:np.hypot(p[:,2]-za,p[:,1]-c.rc)-A;mk=lambda q,sf=sf:(np.abs(q[:,0])>.5)&(np.abs(sf(q))<.04);arch.append(sf);cut(sf,mk);cut(lambda p,sf=sf:sf(p)-.008,mk)
     cut(lambda p:p[:,1]-c.skirt,outer)
-    w=.0026;G=[]
+    w=.0033 if full else .004;G=[]
     def gap(name,uv,mask,pre=lambda q:np.abs(q[:,0])>-1):
         P=c.P[name];sf=lambda p:sd2(*uv(p),P);nb1=on(lambda q:pre(q)&(np.abs(sf(q))<.04),-.006)
         def nb_(q):
@@ -202,7 +202,7 @@ def build(c,h,full=True):
         inn=(sf(q)<0)&(x>.55)&~drop;drop|=inn;roll(sf,(np.abs(sf(v))<4e-4)&(v[:,0]>.6),.8)
         a0_=np.arcsin((c.floor+.012-c.rc)/A);th=np.linspace(a0_,np.pi-a0_,60 if full else 24);yy,zz=c.rc+A*np.sin(th),za+A*np.cos(th);xo=np.full(len(th),1.2)
         for _ in range(60): xo=xo-np.clip(c.d0(xo,yy,zz),-.03,.03)*.9
-        xs=np.stack([xo+.0005,xo-.014,xo-.05,.5+0*xo]);aos=(.8,.5,.22,.04);labs=(L['paint'],L['liner'],L['liner']);m_=len(th);No=np.stack([0*th,-np.sin(th),-np.cos(th)],1)
+        xs=np.stack([xo+.0005,xo-.014,xo-.05,.5+0*xo]);aos=(.40,.30,.15,.04);labs=(L['paint'],L['liner'],L['liner']);m_=len(th);No=np.stack([0*th,-np.sin(th),-np.cos(th)],1)
         for j in range(3):
             VV=np.concatenate([np.stack([xs[j],yy,zz],1),np.stack([xs[j+1],yy,zz],1)]);t=np.arange(m_-1);FF=np.concatenate([np.stack([t,t+1,t+m_],1),np.stack([t+1,t+m_+1,t+m_],1)]);NN=np.concatenate([No,No])
             fn=np.cross(VV[FF[:,1]]-VV[FF[:,0]],VV[FF[:,2]]-VV[FF[:,0]]);bad=(fn*NN[FF].mean(1)).sum(1)<0;FF[bad]=FF[bad][:,::-1];extra.append((VV,NN,FF,labs[j],np.repeat([aos[j],aos[j+1]],m_)))

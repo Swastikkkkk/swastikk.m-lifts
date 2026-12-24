@@ -1261,8 +1261,8 @@ window.__buildWorld=async function(onStage){
       for(let i=2;i<4;i++){const w=veh.wheelInfos[i],rr=w.raycastResult;if(!w.isInContact||!rr||!rr.hitPointWorld)continue;const hp=rr.hitPointWorld;
         if(sub>.05){if(sp2>2&&Math.random()<.5)FX.emit(hp.x,hp.y+.3,hp.z,0xdcecf2,{life:.8,vy:3+Math.random()*2,vx:(Math.random()-.5)*2,vz:(Math.random()-.5)*2,grav:9,s0:.5,s1:1.7,a:.55});continue}
         const slide=sp2>4&&(w.skidInfo<.75||(key.h&&sp2>5)),tp=tyreAt(i,hp),tx=tp.x,ty=tp.y,tz=tp.z,J=q=>(Math.random()-.5)*q;
-        if(slide&&offD<7.5){let nq=dt*(LOW?22:62);while(nq>Math.random()){nq--;FX.emit(tx+J(.3),ty+.16,tz+J(.3),0xd9d7d3,{life:1.5+Math.random()*1.1,vy:.55+Math.random()*.5,vx:v.x*.22+J(1.1),vz:v.z*.22+J(1.1),s0:.42,s1:2.6+Math.random()*1.6,a:.17,gy:ty-.03})}}
-        else if(offD>6.5&&sp2>3){let nq=dt*Math.min(LOW?14:40,sp2*2.4);while(nq>Math.random()){nq--;FX.emit(tx+J(.35),ty+.12,tz+J(.35),Math.random()<.5?0xa8926c:0x958060,{life:1.1+Math.random()*.9,vy:.5+Math.random()*.7,vx:v.x*.3+J(1.3),vz:v.z*.3+J(1.3),grav:.25,s0:.36,s1:1.9+Math.random()*1.3,a:.15,gy:ty-.03})}}}}
+        if(slide&&offD<7.5){let nq=dt*(LOW?22:62);while(nq>Math.random()){nq--;FX.emit(tx+J(.3),ty+.16,tz+J(.3),0xd9d7d3,{life:1.5+Math.random()*1.1,vy:.55+Math.random()*.5,vx:v.x*.22+J(1.1),vz:v.z*.22+J(1.1),s0:.5,s1:2.8+Math.random()*1.8,a:.36,gy:ty-.03})}}
+        else if(offD>6.5&&sp2>3){let nq=dt*Math.min(LOW?14:40,sp2*2.4);while(nq>Math.random()){nq--;FX.emit(tx+J(.35),ty+.12,tz+J(.35),Math.random()<.5?0xcdbb98:0xb8a481,{life:1.1+Math.random()*.9,vy:.5+Math.random()*.7,vx:v.x*.3+J(1.3),vz:v.z*.3+J(1.3),grav:.25,s0:.45,s1:2.2+Math.random()*1.5,a:.34,gy:ty-.03})}}}}
     FX.upd(dt);SMOKE.upd(dt)}
   /* ---------- ramp yard: three jumps down the side spur, for the ramp-rally mission.
      The yard sits on top of the Platform hill, not at ground level, so every prop here
@@ -1501,7 +1501,7 @@ window.__buildWorld=async function(onStage){
           if(k>1){const j=nv+i;P[j*3]=-P[i*3];P[j*3+1]=P[i*3+1];P[j*3+2]=P[i*3+2];N[j*3]=-N[i*3];N[j*3+1]=N[i*3+1];N[j*3+2]=N[i*3+2];A[j]=A[i];V.copyWithin(j*3,i*3,i*3+3)}}
         I.set(id);if(k>1)for(let i=0;i<ni;i+=3){I[ni+i]=nv+id[i];I[ni+i+1]=nv+id[i+2];I[ni+i+2]=nv+id[i+1]}
         const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('cAO',new THREE.BufferAttribute(A,1));
-        if(U){for(let a=0;a<nv*k;a+=nv*k){}const f=P[2]>0?1:-1;for(let i=0;i<nv*k;i++){const s=P[i*3+2]>0?1:-1;U[i*2]=.5+s*P[i*3]/.51}
+        if(U){for(let i=0;i<nv*k;i++){const s=P[i*3+2]>0?1:-1;U[i*2]=.5+s*P[i*3]/.51}
           const mid={1:[9,-9],'-1':[9,-9]};for(let i=0;i<nv*k;i++){const s=P[i*3+2]>0?1:-1,y=P[i*3+1];mid[s][0]=Math.min(mid[s][0],y);mid[s][1]=Math.max(mid[s][1],y)}
           for(let i=0;i<nv*k;i++){const s=P[i*3+2]>0?1:-1;U[i*2+1]=(P[i*3+1]-mid[s][0])/(mid[s][1]-mid[s][0])}G.setAttribute('uv',new THREE.BufferAttribute(U,2))}
         else G.setAttribute('cMat',new THREE.BufferAttribute(V,3));
@@ -1535,7 +1535,7 @@ window.__buildWorld=async function(onStage){
     const M={paint,head:o.head,tail:o.tail,rev};body.add(carBody(LOW?'coupeL':'coupe',M));return {g,body,wheels:[],tail:o.tail,paint,rev,M}}
   function buildCar(o){const g=new THREE.Group(),body=new THREE.Group(),kind=o.kind,r=kind==='suv'?.385:.345,tail=carEm(0xff0510,.8);g.add(body);
     const M={paint:carPaint(o.paint),head:npcHeadM,tail,rev:tail,plate:carPlates[o.plate]};body.add(carBody(kind,M));
-    const wheels=[[1,1.3],[-1,1.3],[1,-1.3],[-1,-1.3]].map(([sx,z])=>{const k=carWheel(null,sx,r,true);k.w.position.set(sx*(kind==='suv'?.80:.765),r,z);g.add(k.w);return k});return {g,body,wheels,tail,paint:M.paint,r}}
+    const wheels=[[1,1.3],[-1,1.3],[1,-1.3],[-1,-1.3]].map(([sx,z])=>{const k=carWheel(null,sx,r,true);k.w.position.set(sx*(kind==='suv'?.80:.765),r,z);k.spin.children[0].castShadow=false;g.add(k.w);return k});return {g,body,wheels,tail,paint:M.paint,r}}
   /* ---------- traffic: other cars actually driving the loop ---------- */
   const traffic=[];
   (function(){
@@ -1750,10 +1750,12 @@ window.__buildWorld=async function(onStage){
   /* real headlights once the light drops: one spot on the road ahead, no shadow */
   let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,70,.52,.55,1.1);carHL.position.set(0,.1,2.3);carHL.target.position.set(0,-1.4,16);vis.car.add(carHL);vis.car.add(carHL.target)}
   /* light you can see: two soft beams in front of the car after dark */
-  let beams=null;if(!LOW){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,244,214,.6)');g.addColorStop(1,'rgba(255,244,214,0)');x.fillStyle=g;x.fillRect(0,0,4,64);
-    const bm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
-    const bg=new THREE.ConeGeometry(2.8,15,20,1,true);bg.rotateX(-Math.PI/2);bg.translate(0,0,7.5);
-    beams={m:bm,list:[1,-1].map(sd=>{const b=new THREE.Mesh(bg,bm);b.position.set(sd*.72,-.1,2.42);b.rotation.x=.08;b.visible=false;vis.car.add(b);return b})}}
+  let beams=null;if(!LOW){
+    const bm=new THREE.ShaderMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{o:{value:0}},
+      vertexShader:'varying vec3 vN,vP;varying float vL;void main(){vL=position.z/15.;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vP=p.xyz;gl_Position=projectionMatrix*p;}',
+      fragmentShader:'uniform float o;varying vec3 vN,vP;varying float vL;void main(){float f=abs(dot(normalize(vN),normalize(vP)));gl_FragColor=vec4(1.,.95,.84,o*.42*pow(f,2.6)*pow(max(0.,1.-vL),2.2));}'});
+    const bg=new THREE.ConeGeometry(2.8,15,32,1,true);bg.rotateX(-Math.PI/2);bg.translate(0,0,7.5);
+    beams={m:bm,list:[1,-1].map(sd=>{const b=new THREE.Mesh(bg,bm);b.position.set(sd*.74,-.08,2.02);b.rotation.x=.08;b.visible=false;b.onBeforeRender=()=>{bm.uniforms.o.value=bm.opacity};vis.car.add(b);return b})}}
   /* real reflections: a small cube map rendered from the car, one face every few frames, so the
      paint and glass pick up the actual trees, sky and road around you */
   let cubeCam=null,cubeRT=null,cubeFace=0,cubeInit=false,cubeSun=0,cubeX=0,cubeZ=0;
