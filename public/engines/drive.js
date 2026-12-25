@@ -785,7 +785,7 @@ window.__buildWorld=async function(onStage){
           #endif`)};
     return m}
   /* hot-dip galvanised steel gone dull: mottled spangle, rust breathing out of the joints, dirt thrown up from the road */
-  const steelM=(function(){const m=new THREE.MeshStandardMaterial({color:LC(0x9da2a4),metalness:.55,roughness:.52,side:THREE.DoubleSide});m.customProgramCacheKey=()=>'galv';
+  const steelM=(function(){const m=new THREE.MeshStandardMaterial({color:LC(0x9b9c9a),metalness:.34,roughness:.58,side:THREE.DoubleSide});m.customProgramCacheKey=()=>'galv';
     m.onBeforeCompile=sh=>{sh.uniforms.tN=WU.tN;sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wq=vec4(position,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvWP=(modelMatrix*wq).xyz;');
       sh.fragmentShader='varying vec3 vWP;uniform sampler2D tN;\n'+sh.fragmentShader.replace('#include <map_fragment>',`{vec2 q=vec2(vWP.x+vWP.z*.7,vWP.y*1.4);vec3 a=texture2D(tN,q*.9).rgb,b=texture2D(tN,q*vec2(.23,.05)+.4).rgb;diffuseColor.rgb*=.72+.52*a.b;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.058,.030),smoothstep(.60,.78,b.r*.7+a.r*.35)*.55);}`)};return m})();
   /* anything built by hand and left outdoors: paint that has faded and chipped down to what is under it, dirt low down.
