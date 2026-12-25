@@ -1113,8 +1113,8 @@ window.__buildWorld=async function(onStage){
     /* the ones you have passed stay lit, as they always did; after dark they all are */
     lampLit=u=>{const n=dark?US.length:US.filter(q=>q<=u).length;if(n===lit)return;lit=n;US.forEach((_,i)=>LI.setColorAt(i,i<n?ON:OFF));LI.instanceColor.needsUpdate=true};lampLit(0);
     const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.25,.62],[.55,.2],[1,0]].forEach(([a,b])=>g.addColorStop(a,'rgba(255,214,150,'+b+')'));x.fillStyle=g;x.fillRect(0,0,128,128);
-    const PL=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
-    const pool=scatter(new THREE.PlaneGeometry(11,14).rotateX(-Math.PI/2),PL,US,(o,u)=>{const {p,n}=at(u);const k=LS(u);put(o,u);o.position.set(p.x+n.x*2.2*k,p.y+.146,p.z+n.z*2.2*k)});pool.visible=false;
+    const PL=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:false,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-4000});
+    const pool=scatter(new THREE.PlaneGeometry(11,14).rotateX(-Math.PI/2),PL,US,(o,u)=>{const {p,n}=at(u);const k=LS(u);put(o,u);o.position.set(p.x+n.x*2.2*k,p.y+.146,p.z+n.z*2.2*k);const sl=(hAt(u+.002)-hAt(u-.002))/(.004*curve.getLength());o.rotateX(Math.atan(sl)*k)});pool.visible=false;pool.renderOrder=.5;
     LAMPL=k=>{dark=k>.35;lampLit(progU);PL.opacity=k*.85;pool.visible=k>.03}})();
   /* ---------- water ---------- */
   const pondPts=[];{const K=34;for(let k=0;k<K;k++){const a=k/K*Math.PI*2,rr=edgeR(a);pondPts.push({a,rr,x:POND.x+Math.cos(a)*rr,z:POND.z+Math.sin(a)*rr})}}
@@ -1593,7 +1593,7 @@ window.__buildWorld=async function(onStage){
     if(active&&driving){const cp=car.position,v=chassisB.velocity;
       const fdx=cp.x-FIRE.x,fdz=cp.z-FIRE.z,fal=fdx*SAX.ax+fdz*SAX.az,flt=fdx*SAX.az-fdz*SAX.ax;if(Math.abs(fal)<2.6&&Math.hypot(flt,cp.y-FIRE.y)<FIRE.R+.3&&now-FIRE.hit>3000){FIRE.hit=now;toastMsg('Through the fire');missSet('fire',1);blip(520,.3,.12)}
       TRAP.c=Math.max(0,TRAP.c-dt);if(TRAP.c<=0&&Math.hypot(cp.x-TRAP.x,cp.z-TRAP.z)<7){TRAP.c=4;const kmh=Math.round(Math.hypot(v.x,v.z)*3.6);const nb=kmh>TRAP.best;if(nb)TRAP.best=kmh;toastMsg('Speed trap: '+kmh+' km/h'+(nb?', new best':', best '+TRAP.best));blip(nb?900:600,.15,.08)}}}
-  let offD=0,smokeT=0,ufoLift=null;
+  let offD=0,roadU=null,smokeT=0,ufoLift=null;
   function WORLDFX(dt,now){const t=now/1000;SWAY.value=t;
     TURB.forEach(T=>T.rot.rotation.z-=dt*T.sp);
     BAL.forEach((B,i)=>{B.a+=dt*B.sp;B.g.position.set(B.cx+Math.cos(B.a)*B.r,B.h+Math.sin(t*.35+i)*2.2,B.cz+Math.sin(B.a)*B.r)});
@@ -1624,7 +1624,7 @@ window.__buildWorld=async function(onStage){
             if(n>0)missSet('strike',n);drawBowl();B.st=3;B.t=now}}
         else if(B.st===3){if(now-B.t>2400&&rackBowl()){B.st=0}}}
       // tyre smoke, dirt spray, splashes
-      if(frameN%4===0)offD=roadNear(cp.x,cp.z).d;
+      if(frameN%4===0){const rn=roadNear(cp.x,cp.z);offD=rn.d;roadU=rn.branch?null:rn.u}
       for(let i=2;i<4;i++){const w=veh.wheelInfos[i],rr=w.raycastResult;if(!w.isInContact||!rr||!rr.hitPointWorld)continue;const hp=rr.hitPointWorld;
         if(sub>.05){if(sp2>2&&Math.random()<.5)FX.emit(hp.x,hp.y+.3,hp.z,0xdcecf2,{life:.8,vy:3+Math.random()*2,vx:(Math.random()-.5)*2,vz:(Math.random()-.5)*2,grav:9,s0:.5,s1:1.7,a:.55});continue}
         const slide=sp2>4&&(w.skidInfo<.75||(key.h&&sp2>5)),tp=tyreAt(i,hp),tx=tp.x,ty=tp.y,tz=tp.z,J=q=>(Math.random()-.5)*q;
@@ -1890,11 +1890,11 @@ window.__buildWorld=async function(onStage){
   const carPlates=['230  KG','SQUAT','BENCH','PULL'].map(carPlateTex);
   const carEm=(hex,k)=>{const c=new THREE.Color(hex).convertSRGBToLinear();return new THREE.MeshStandardMaterial({color:0x111111,emissive:c,emissiveIntensity:k,roughness:.3})};
   function carBody(name,M){const g=new THREE.Group(),P=CARS[name],mt={paint:M.paint,gloss:carPartM,glass:carGlaM,lens:carLensM,redlens:carRed(),drl:M.head,tail:M.tail,rev:M.rev,plate:M.plate||carPlates[0],mirror:carPartM};
-    Object.keys(P).forEach(k=>{const m=new THREE.Mesh(P[k],mt[k]);m.castShadow=!LOW&&(k==='paint'||k==='gloss');m.receiveShadow=!LOW&&(k==='paint'||k==='gloss');if(k==='glass')m.renderOrder=3;if(k==='lens'||k==='redlens')m.renderOrder=2;
+    Object.keys(P).forEach(k=>{const m=new THREE.Mesh(P[k],mt[k]);m.castShadow=!LOW&&(k==='paint'||k==='gloss');m.receiveShadow=!LOW&&(k==='paint'||k==='gloss');m.renderOrder=k==='glass'?3:k==='lens'||k==='redlens'?2:1;
       if(k==='redlens')m.onBeforeRender=()=>{m.material.emissiveIntensity=Math.max(0,M.tail.emissiveIntensity-1.2)*.3}; /* the whole cover lights up with the lamps behind it */
       g.add(m)});return g}
   /* w turns with the steering, spin with the road; the caliper stays put */
-  function carWheel(M,sx,r,low){const Q=low?'L':'';const w=new THREE.Group();w.rotation.order='YXZ';const spin=new THREE.Group();w.add(spin);const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.scale.setScalar(r/.375);if(sx<0)o.rotation.y=Math.PI;to.add(o);return o};
+  function carWheel(M,sx,r,low){const Q=low?'L':'';const w=new THREE.Group();w.rotation.order='YXZ';const spin=new THREE.Group();w.add(spin);const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.scale.setScalar(r/.375);if(sx<0)o.rotation.y=Math.PI;o.renderOrder=1;to.add(o);return o};
     put(CARS['wheel'+Q].gloss,carPartM,spin);if(M)put(CARS['cal'+Q].paint,M.paint,w).rotation.x=Math.PI*(sx<0?.08:.92);return {w,spin}}
   const CARS=carBin(await CARBUF);
   /* the traffic wheels came with a coarse tyre: keep their rims, put a round tyre on them */
@@ -1954,23 +1954,23 @@ window.__buildWorld=async function(onStage){
     seat:ccShade(new THREE.MeshStandardMaterial({color:ccLin(.10,.006,.006),roughness:.55,metalness:0})),
     glass:ccShade(new THREE.MeshStandardMaterial({color:ccLin(.004,.005,.006),roughness:.02,metalness:0,transparent:true,opacity:.62,depthWrite:false,side:THREE.FrontSide}),{glass:1}),
     drl:o.head,tail:o.tail,rev:o.rev,plate:carPlates[0]});
-  function buildCC(P,mt){const g=new THREE.Group();Object.keys(P).forEach(k=>{const m=new THREE.Mesh(P[k],mt[k]),big=k==='paint'||k==='gloss';m.castShadow=!LOW&&big;m.receiveShadow=!LOW&&(big||k==='seat');if(k==='glass')m.renderOrder=3;g.add(m)});return g}
+  function buildCC(P,mt){const g=new THREE.Group();Object.keys(P).forEach(k=>{const m=new THREE.Mesh(P[k],mt[k]),big=k==='paint'||k==='gloss';m.castShadow=!LOW&&big;m.receiveShadow=!LOW&&(big||k==='seat');m.renderOrder=k==='glass'?3:1;g.add(m)});return g}
   const ccTyres={};
   function ccWheel(CC,mt,sx,seg){const w=new THREE.Group(),spin=new THREE.Group();w.rotation.order='YXZ';w.add(spin);
-    const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.receiveShadow=!LOW;if(sx<0)o.rotation.y=Math.PI;to.add(o);return o};
+    const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.receiveShadow=!LOW;if(sx<0)o.rotation.y=Math.PI;o.renderOrder=1;to.add(o);return o};
     put(ccTyres[seg]||(ccTyres[seg]=ccTyreGeo(seg)),ccTyreM,spin);put(CC.conceptW.gloss,mt.gloss,spin).castShadow=false;const c=put(CC.conceptC.paint,mt.paint,w);c.castShadow=false;return {w,spin,cal:c}}
   /* soft contact shadow, shared by every car: the floor's own footprint, darkest at the four tyres */
   let carShG=null,carShM=null;
   {const w=96,h=192,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.abs((i+.5)/w-.5)*3.2,Z=((j+.5)/h-.5)*6.4,ax=Math.max(0,X-.74),az=Math.max(0,Math.abs(Z)-2.02),e=Math.max(0,1-Math.hypot(ax,az)/.70);let a=.95*e*e*(3-2*e);
      for(const zz of [1.4,-1.4]){const q=((X-.906)/.21)**2+((Z-zz)/.26)**2;a=1-(1-a)*(1-.72*Math.exp(-q))}d.data[(j*w+i)*4+3]=a*255}
-   x.putImageData(d,0,0);carShM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})}
+   x.putImageData(d,0,0);carShM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x000000,transparent:false,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-1500})}
   function buildEV(o){const g=new THREE.Group(),body=new THREE.Group(),rev=carEm(0xffffff,0);rev.emissive.multiplyScalar(2);g.add(body);
     const paint=ccShade(new THREE.MeshPhysicalMaterial({color:ccLin(...o.paint),metalness:.92,roughness:.30,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1}),{flake:LOW?0:.11});
     return {g,body,wheels:[],tail:o.tail,paint,rev,M:{paint,head:o.head,tail:o.tail,rev}}}
   function buildCar(o){const g=new THREE.Group(),body=new THREE.Group(),kind=o.kind,r=kind==='suv'?.385:.345,tail=carEm(0xff0510,.8);g.add(body);
     const M={paint:carPaint(o.paint,null,true),head:npcHeadM,tail,rev:tail,plate:carPlates[o.plate]};body.add(carBody(kind,M));
-    const wheels=[[1,1.3],[-1,1.3],[1,-1.3],[-1,-1.3]].map(([sx,z])=>{const k=carWheel(null,sx,r,true);k.w.position.set(sx*(kind==='suv'?.80:.765),r,z);k.spin.children[0].castShadow=false;g.add(k.w);return k});{const sh=new THREE.Mesh(carShG||(carShG=new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2)),carShM);sh.scale.set(.88,1,.94);sh.position.y=.012;sh.renderOrder=1;g.add(sh)}
+    const wheels=[[1,1.3],[-1,1.3],[1,-1.3],[-1,-1.3]].map(([sx,z])=>{const k=carWheel(null,sx,r,true);k.w.position.set(sx*(kind==='suv'?.80:.765),r,z);k.spin.children[0].castShadow=false;g.add(k.w);return k});{const sh=new THREE.Mesh(carShG||(carShG=new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2)),carShM);sh.scale.set(.88,1,.94);sh.position.y=.012;sh.renderOrder=.6;g.add(sh)}
     return {g,body,wheels,tail,paint:M.paint,r}}
   /* ---------- traffic: other cars actually driving the loop ---------- */
   const traffic=[];
@@ -2193,13 +2193,13 @@ window.__buildWorld=async function(onStage){
         const px=x-ax,pz=z-az,u=(px*cz-cx*pz)/d,w=(bx*pz-px*bz)/d;if(u<-.001||w<-.001||u+w>1.001)continue;const h=A[k+1]+(A[k+4]-A[k+1])*u+(A[k+7]-A[k+1])*w;if(h>y&&h<near+.7)y=h}
       return y>-1e8?y:HF.h(x,z)-.02}})();
   const seatV=new THREE.Vector3(),seatL=[0,0,0,0];
-  function seatCar(dt,wl,wi){const sg=vis.sg||{gp:0,gr:0},ease=dt>0?1-Math.exp(-dt*16):1,p=vis.car.position;let m=0,n=0;
+  function seatCar(dt,wl,wi){const ease=dt>0?1-Math.exp(-dt*16):1,p=vis.car.position;let m=0,n=0;
     for(let i=0;i<4;i++){const tr=Math.max(-.12,Math.min(.14,V.rest-.07-wi[i].suspensionLength));seatV.set((i%2?-1:1)*CWX[i<2?0:1],CGY+tr,i<2?V.zf:V.zb).applyQuaternion(car.quaternion).add(car.position);
       const dy=TOPS(seatV.x,seatV.z,seatV.y+.15)-seatV.y-.006;if(dy>-.16&&dy<.42&&sub<.2){seatL[i]=dy;m+=dy;n++}else seatL[i]=null;wl[i].tr=tr}
     /* the shell follows the four of them softly, each wheel follows its own bit of road exactly */
     const goal=n>2?m/n:.02;p.y+=(goal-p.y)*(vis.fresh?1:ease);
     let lo=0;for(let i=0;i<4;i++){const k=wl[i];k.w.position.set((i%2?-1:1)*CWX[i<2?0:1],CWY+Math.max(-.12,Math.min(.15,k.tr+(seatL[i]===null?0:seatL[i]-p.y))),i<2?V.zf:V.zb);lo+=k.w.position.y}
-    if(carSh){const o=carSh.material,a=n>2?1:0;o.opacity+=(a-o.opacity)*(vis.fresh?1:1-Math.exp(-dt*14));carSh.position.y=lo/4-CWR+.012;carSh.rotation.set(sg.gp,0,sg.gr)}
+    if(carSh){const o=carSh.material,a=n>2?1:0;o.opacity+=(a-o.opacity)*(vis.fresh?1:1-Math.exp(-dt*14));const y=i=>wl[i].w.position.y;carSh.position.y=lo/4-CWR+.022;carSh.rotation.set(-Math.atan((y(0)+y(1)-y(2)-y(3))/2/(V.zf-V.zb)),0,Math.atan((y(0)+y(2)-y(1)-y(3))/2/(CWX[0]*2)))}
     if(n>2)vis.fresh=false}
   vis.fresh=true;
   const wv={car:[0,1,2,3].map(i=>{const w=new THREE.Group(),spin=new THREE.Group();w.rotation.order='YXZ';vis.car.add(w);return {w,spin,sets:[]}})};
@@ -2212,7 +2212,7 @@ window.__buildWorld=async function(onStage){
   lookHooks.push({frame:()=>{const e=1+1.5*ccNight();PCAR.paint.envMapIntensity=e;CCMT.gloss.envMapIntensity=e;CCMT.glass.envMapIntensity=e}});
   let ccAsked=LOW;lookHooks.push({tier:()=>{const far=qTier===2;if(far&&!ccAsked){ccAsked=true;CARGET(CCFAR,1).then(b=>{ccAdd(carBin(b),true);ccPick(qTier===2)}).catch(()=>{})}if(!LOW)ccPick(far&&!!ccSets[1])}});
   /* the contact shadow goes when the car leaves the ground */
-  const carSh=new THREE.Mesh(carShG||(carShG=new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2)),carShM.clone());carSh.renderOrder=1;vis.car.add(carSh);
+  const carSh=new THREE.Mesh(carShG||(carShG=new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2)),carShM.clone());carSh.renderOrder=.6;vis.car.add(carSh);
   /* real headlights once the light drops: one spot on the road ahead, no shadow */
   let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,64,.46,.85,1);carHL.color.multiplyScalar(17);carHL.position.set(0,CGY+1.45,2.5);carHL.target.position.set(0,CGY-.6,17);vis.car.add(carHL);vis.car.add(carHL.target)}
   /* what a lens does with a bright lamp: a small bloom round the light bar, and its red on the road behind after dark */
@@ -2220,7 +2220,7 @@ window.__buildWorld=async function(onStage){
     for(let j=0;j<64;j++)for(let i=0;i<128;i++){const X=Math.max(0,Math.abs(i+.5-64)/64-.58)/.42,Y=Math.abs(j+.5-32)/32,q=Math.max(0,1-Math.hypot(X,Y)),k=(j*128+i)*4;d.data[k]=255;d.data[k+1]=22;d.data[k+2]=14;d.data[k+3]=255*q*q*(.35+.65*q*q)}
     x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c),gm=o=>new THREE.MeshBasicMaterial(Object.assign({map:t,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false},o));
     tailGlow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.95),gm({}));tailGlow.rotation.y=Math.PI;tailGlow.position.set(0,.785,-2.08);tailGlow.renderOrder=6;PCAR.g.add(tailGlow);
-    tailPool=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.6).rotateX(-Math.PI/2),gm({polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-8}));tailPool.position.set(0,CGY+.03,-3.6);tailPool.renderOrder=2;vis.car.add(tailPool)}
+    tailPool=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.6).rotateX(-Math.PI/2),gm({transparent:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-2000}));tailPool.position.set(0,CGY+.03,-3.6);tailPool.renderOrder=.7;vis.car.add(tailPool)}
   /* light you can see: two soft beams in front of the car after dark */
   let beams=null;if(!LOW){
     const bm=new THREE.ShaderMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{o:{value:0}},
@@ -2429,8 +2429,8 @@ window.__buildWorld=async function(onStage){
   function checkRot(){rot.classList.toggle('on',active&&TOUCH&&innerHeight>innerWidth&&!rotDismissed&&!cineOn)}
   $('#drotx').onclick=()=>{rotDismissed=true;checkRot()};addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(()=>{resize();checkRot()},250));
   /* C cycles the camera, like any driving game: chase, far chase, low chase, bonnet, bumper */
-  const CAMS=[{n:'Chase',d:7.2,h:2.35,k:1,lag:5.2,ahead:5,ly:.95,fov:52},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
-    {n:'Low chase',d:5.7,h:1.15,k:.6,lag:7,ahead:8,ly:.62,fov:58},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
+  const CAMS=[{n:'Chase',d:6.5,h:1.95,k:1,lag:5.2,ahead:6,ly:.98,fov:55},{n:'Far chase',d:11.5,h:4.6,k:1.2,lag:4.2,ahead:7,ly:.9,fov:48},
+    {n:'Low chase',d:5.5,h:1.05,k:.6,lag:7,ahead:8,ly:.66,fov:60},{n:'Bonnet',fp:1,y:.5,z:1.1,fov:66},{n:'Bumper',fp:1,y:.02,z:2.5,fov:70}];
   let camMode=0;try{camMode=Math.min(CAMS.length-1,+localStorage.getItem('sl_cam')||0)}catch(e){}
   const camQ=new THREE.Vector3(),camK={on:false,yaw:0,sp:0,y:0,card:0,top:.7,park:0,off:new THREE.Vector3(),fresh:false},CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
   function cycleCam(){camMode=(camMode+1)%CAMS.length;try{localStorage.setItem('sl_cam',camMode)}catch(e){}toastMsg('Camera: '+CAMS[camMode].n)}
@@ -2715,7 +2715,11 @@ window.__buildWorld=async function(onStage){
          without turning tilt off. */
       let steerIn=l-rr;
       if(tiltOn&&steerIn===0)steerIn=tiltSteer;
-      const st=steerIn*V.steer*Math.max(.35,1-sp/46);steerActual+=(st-steerActual)*Math.min(1,dt*8);veh.setSteeringValue(steerActual,0);veh.setSteeringValue(steerActual,1);
+      /* the wheel turns less the faster you go, winds on gently and comes back quickly, so taps are small corrections;
+         and with no key down on the road, the car straightens itself along it */
+      let st=steerIn*V.steer*(.28+.72*Math.exp(-sp/12));
+      if(!steerIn&&roadU!==null&&offD<3.4&&sp>5&&vfw>0&&!key.h){const q=SAMP[Math.floor(((roadU+(3+sp*.35)/TLEN)%1)*N)%N],q2=SAMP[(Math.floor(((roadU+(3+sp*.35)/TLEN)%1)*N)+1)%N];let e=Math.atan2(q2.x-q.x,q2.z-q.z)-Math.atan2(fwd.x,fwd.z);e=Math.atan2(Math.sin(e),Math.cos(e));if(Math.abs(e)>.6)e=0;st=Math.max(-.055,Math.min(.055,e*.5))*Math.min(1,(sp-5)/6)}
+      steerActual+=(st-steerActual)*(1-Math.exp(-dt*(steerIn&&st*steerActual>=0&&Math.abs(st)>Math.abs(steerActual)?5.5:11)));veh.setSteeringValue(steerActual,0);veh.setSteeringValue(steerActual,1);
       brakeOn=!!(b||key.h);
       // cannon integrates damping as pow(1-damping,dt), so anything at or above 1 turns the whole
       // body into NaN on the next step. That was the real cause of the car "flying" over the pond.
@@ -2838,7 +2842,7 @@ window.__buildWorld=async function(onStage){
        const gy=(t0+t1+t2+t3)/4,gp=-Math.atan((t0+t1-t2-t3)/2/2.8),gr=Math.atan((t0+t2-t1-t3)/2/2.1),pT=pitchT+gp*.8,rT=rollT+gr*.8;
        for(let q=0;q<3;q++){sv.r+=((rT-br.z)*85-sv.r*11)*h;br.z+=sv.r*h;sv.p+=((pT-br.x)*95-sv.p*11.5)*h;br.x+=sv.p*h}
        sv.h+=(gy*.92-sv.h)*(1-Math.exp(-dt*11));sv.y+=dt*(9+sp*.9);vis.bodyIn.position.y=-.55+sv.h+(Math.sin(sv.y*1.7)+Math.sin(sv.y*2.9+1.3)*.6)*rough;
-vis.sg={gp,gr}}
+}
       /* skid marks from the rear tyres when they let go, or on the handbrake */
       if(sp>3&&sub<.05)for(let i=2;i<4;i++){const w=veh.wheelInfos[i],rr=w.raycastResult;
         if(!w.isInContact||!rr||!rr.hitPointWorld)continue;
@@ -2868,7 +2872,7 @@ vis.sg={gp,gr}}
     // wheels: the drawn ones ride on the same contact patch, inside the arches
     const wi=veh.wheelInfos,wl=wv.car;
     wl.forEach((k,i)=>{const c=wi[i].chassisConnectionPointLocal;k.w.position.set(c.x*.9,.05-wi[i].suspensionLength,c.z);k.w.rotation.set(0,i<2?wi[i].steering:0,0);for(let q=0;q<k.sets.length;q++)k.sets[q].rotation.x=wi[i].rotation});
-    {const nt=ccNight(),w=brakeOn?5:.50+nt*.75;tailM.emissiveIntensity+=(w-tailM.emissiveIntensity)*(1-Math.exp(-dt*22));if(tailGlow){tailGlow.material.opacity=brakeOn?.20+.45*nt:.16*nt;tailGlow.visible=tailGlow.material.opacity>.01;tailPool.material.opacity=nt*(brakeOn?.34:.07);tailPool.visible=tailPool.material.opacity>.01}}
+    {const nt=ccNight(),w=brakeOn?5:.50+nt*.75;tailM.emissiveIntensity+=(w-tailM.emissiveIntensity)*(1-Math.exp(-dt*22));if(tailGlow){tailGlow.material.opacity=brakeOn?.30+.20*nt:.13*nt;tailGlow.visible=tailGlow.material.opacity>.01;tailPool.material.opacity=nt*(brakeOn?.24:.05);tailPool.visible=tailPool.material.opacity>.01}}
     if(frameN%10===0){const ni=Math.max(0,Math.min(1.8,(.48-hemi.intensity)*8));if(carHL)carHL.intensity=ni;headM.emissiveIntensity=1+ni*.5;npcHeadM.emissiveIntensity=.9+ni*.6;if(beams){const o=Math.min(.5,ni*.3);beams.m.opacity=o;beams.list.forEach(b=>b.visible=o>.02)}}
     if(active)for(let i=0;i<dyn.length;i++){const d=dyn[i];if(d.body.sleepState===2&&frameN%30)continue;d.mesh.position.copy(d.body.position);d.mesh.quaternion.copy(d.body.quaternion);if(d.body.position.y<-5){d.body.position.copy(d.home);d.body.quaternion.copy(d.q);d.body.velocity.setZero();d.body.angularVelocity.setZero()}}
     const tt=now/1000;/* the bar on the pull hill goes up with you: on the floor when it comes into view, locked out as you pass */
@@ -2932,7 +2936,7 @@ vis.sg={gp,gr}}
     if(!cineOn&&!recapCam){
       if(chapEase>0)chapEase=Math.max(0,chapEase-dt*.7);
       {const pk=near&&near.kind!=='sign'&&sp<2&&!CAMS[camMode].fp?1:0;camK.park+=(pk-camK.park)*(1-Math.exp(-dt*(pk?1.6:3)))}
-      const ce=chapEase*chapEase*(3-2*chapEase);
+      const ce=camK.ce=(camK.ce||0)+(chapEase*chapEase*(3-2*chapEase)-(camK.ce||0))*(1-Math.exp(-dt*2.4)); // eased in as well as out, or the view jumps at every chapter
       const CM=CAMS[camMode],pf=W<H?1.5:1;
       if(CM.fp){camK.on=false;/* bonnet and bumper cams ride on the car itself */
         camT.set(0,CM.y,CM.z).applyQuaternion(car.quaternion).add(car.position);C.position.copy(camT);
@@ -2942,7 +2946,8 @@ vis.sg={gp,gr}}
         const K=camK,yw=Math.atan2(fwd.x,fwd.z),wr=q=>Math.atan2(Math.sin(q),Math.cos(q));if(!K.on){K.on=true;K.yaw=yw;K.sp=sp;K.y=car.position.y;K.off.copy(C.position);K.fresh=true}
         K.yaw+=wr(yw-K.yaw)*(1-Math.exp(-dt*CM.lag));K.yaw=yw-Math.max(-.5,Math.min(.5,wr(yw-K.yaw)));
         K.sp+=(sp-K.sp)*(1-Math.exp(-dt*1.7));K.y+=(car.position.y-K.y)*(1-Math.exp(-dt*10));K.y=car.position.y+Math.max(-.55,Math.min(.55,K.y-car.position.y));
-        const dist=(CM.d+Math.max(-.2,Math.min(1.1,(sp-K.sp)*.2))+Math.min(1,sp/30)*.7*CM.k+ce*1.2+K.park*6.5)*pf,hgt=(CM.h+Math.min(1,sp/30)*.2*CM.k+ce*.45-K.card*.8+K.park*.5)*pf;
+        K.pull=(K.pull||0)+(Math.max(-.35,Math.min(1.1,(sp-K.sp)*.2))-(K.pull||0))*(1-Math.exp(-dt*5)); // a boost pad kicks the car, not the camera
+        const dist=(CM.d+K.pull+Math.min(1,sp/30)*.7*CM.k+ce*1.2+K.park*6.5)*pf,hgt=(CM.h-Math.min(1,sp/30)*.16*CM.k+ce*.45-K.card*.8+K.park*.5)*pf;
         camT.set(car.position.x-Math.sin(K.yaw)*dist,K.y+hgt,car.position.z-Math.cos(K.yaw)*dist);camT.y=Math.max(camT.y,HF.h(camT.x,camT.z)+.7);
         /* a chapter card is up in the middle of the screen: sit lower and tip the view so the car stays above it */
         const cardOn=false; // the chapter card lives in the corner now, so the camera has nothing to dodge

@@ -70,7 +70,7 @@ function lightBar(src){const L=src.filter(p=>p.g==='paint'&&p.body==='car'),n=L.
       if(i&&ok[i]&&ok[i-1])for(let j=0;j<rows;j++){const a=(i-1)*(rows+1)+j,b=a+rows+1;I.push(a,a+1,b,a+1,b+1,b)}}
     return {body:'car',g:grp,id,name,P:new Float32Array(P),N:new Float32Array(N),I:new Uint32Array(I)}};
   const BARY=x=>.775+.018*(x/.9)**2,e=x=>Math.min(1,Math.sqrt(Math.max(0,1-Math.abs(x)/.901))*3.2);
-  return [strip(x=>(.030+.010*Math.abs(x/.9)**3)*Math.max(.12,e(x)),3,.0025,'gloss',ID.paint2,'BarGlass',.90),strip(x=>.0055+.0085*Math.abs(x/.86)**4,1,.0045,'tail',0,'BarLamp',.862)]}
+  return [strip(x=>(.030+.010*Math.abs(x/.9)**3)*Math.max(.12,e(x)),3,.0025,'gloss',ID.paint2,'BarGlass',.90),strip(x=>.0085+.0095*Math.abs(x/.86)**4,1,.0045,'tail',0,'BarLamp',.862)]}
 
 /* occlusion: how much open sky a point sees past the rest of the car and the road under it */
 function occlude(list,ground){const src=list.filter(p=>p.g!=='glass'),n=src.reduce((s,p)=>s+p.I.length,0),pos=new Float32Array(n*3+(ground?18:0));let o=0;
