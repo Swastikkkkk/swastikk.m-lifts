@@ -2795,7 +2795,7 @@ window.__buildWorld=async function(onStage){
           else if(near)ask(near.final?'Finish the story':'Look closer')}
         // deadlift climb counter
         const onHill=best<60&&u>HILL.a&&u<HILL.c+.02&&chassisB.position.y>hAt(u)-.5+.3;
-        if(onHill){const kgv=Math.round((60+(242.5-60)*Math.min(1,hAt(u)/HILL.H))/2.5)*2.5;liftEl.querySelector('b').textContent=kgv%1?kgv.toFixed(1):kgv;liftEl.querySelector('.dls').textContent=kgv>=230?'Top of the hill':'Keep climbing';if(!liftShown){liftShown=true}liftEl.classList.toggle('on',!TALE.on&&!rideOn&&!raceMode)}else if(liftShown&&(u<HILL.a-.01||u>HILL.d)){liftShown=false;liftEl.classList.remove('on')}}
+        if(onHill){const kgv=Math.round((60+(242.5-60)*Math.min(1,hAt(u)/HILL.H))/2.5)*2.5;liftEl.querySelector('b').textContent=kgv%1?kgv.toFixed(1):kgv;liftEl.querySelector('.dls').textContent=kgv>=230?'Top of the hill':'Keep climbing';if(!liftShown){liftShown=true}liftEl.classList.toggle('on',missOn&&!TALE.on&&!rideOn&&!raceMode)}else if(liftShown&&(u<HILL.a-.01||u>HILL.d)){liftShown=false;liftEl.classList.remove('on')}}
       // a gate is the end of the story, not something to trip over every lap
       if(!raceMode)gates.forEach(g=>{g.cool=Math.max(0,g.cool-dt);
         if(g.used||g.cool>0)return;
@@ -2900,7 +2900,7 @@ window.__buildWorld=async function(onStage){
         P.g.rotation.y+=dt*2.2;P.g.position.y=P.y0+Math.sin(now/420+P.ph)*.16;
         const dx=P.g.position.x-cp.x,dz=P.g.position.z-cp.z;
         if(dx*dx+dz*dz<3.3*3.3&&Math.abs(P.g.position.y-cp.y)<3){P.got=true;P.g.visible=false;platesGot++;plateKg+=P.kg*2;
-          if(rideOn){missSet('plates',platesGot);continue}blip(640+P.kg*14,.14,.1);toastMsg('+'+P.kg+' kg a side, '+plateKg+' kg on the bar');missSet('plates',platesGot);
+          if(rideOn){missSet('plates',platesGot);continue}blip(640+P.kg*14,.14,.1);if(missOn)toastMsg('+'+P.kg+' kg a side, '+plateKg+' kg on the bar');missSet('plates',platesGot);
           if(platesGot===plateList.length)setTimeout(()=>toastMsg('Every plate loaded. '+plateKg+' kg. Lift it.'),1800)}}
       padCool=Math.max(0,padCool-dt);
       if(padList.mat)padList.mat.opacity=.6+.3*Math.sin(now/170);
