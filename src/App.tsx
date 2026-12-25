@@ -1,23 +1,18 @@
 import { useEffect } from "react";
 import { goTo, ScrollTrigger } from "@/lib/motion";
-import Intro from "@/sections/Intro";
 import Nav from "@/sections/Nav";
 import Hero from "@/sections/Hero";
-import Load from "@/sections/Load";
 import Drive from "@/sections/Drive";
 import Transformation from "@/sections/Transformation";
 import Gallery from "@/sections/Gallery";
 import Offer from "@/sections/Offer";
 import Pricing from "@/sections/Pricing";
-import Results from "@/sections/Results";
-import Marquee from "@/sections/Marquee";
 import Filter from "@/sections/Filter";
 import Apply from "@/sections/Apply";
 import Footer from "@/sections/Footer";
 import FloatingActions from "@/sections/FloatingActions";
 
-/* Section order and ids are a contract: the bar in the nav (lib/plates STOPS) and the
-   guide (sections/Guide) watch top, load, drive, trans, work, offer, price, results, nope, apply. */
+/* One photo, the film, the photos, the plans, the form. Section ids are used by the menu (lib/stops) and by shared links. */
 export default function App() {
   /* A shared link like /#apply: the browser jumps before the pinned scenes add their height. */
   useEffect(() => {
@@ -31,18 +26,14 @@ export default function App() {
   }, []);
   return (
     <>
-      <Intro />
       <Nav />
       <main id="top" className="flex flex-col gap-[var(--gap)]">
         <Hero />
-        <Load />
         <Drive />
         <Transformation />
         <Gallery />
         <Offer />
         <Pricing />
-        <Results />
-        <Marquee />
         <Filter />
         <Apply />
       </main>

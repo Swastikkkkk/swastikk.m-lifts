@@ -1,7 +1,7 @@
 import { bootEngines } from "@/lib/engines";
 import { createStore } from "@/lib/store";
 
-/** Starting the engine: 8 real build stages, and a pair of plates for each one that is done. */
+/** Starting the engine: 8 real build stages, counted as they finish. */
 export type Launch = { phase: "idle" | "loading" | "on" | "failed"; done: number };
 export const launch = createStore<Launch>({ phase: "idle", done: 0 });
 
@@ -47,7 +47,7 @@ export async function startEngine() {
       await painted();
     });
     if (cancelled) return;
-    /* let the last pair land before the road appears */
+    /* let the light come all the way up before the road appears */
     await new Promise((r) => setTimeout(r, 420));
     if (cancelled) return;
     stage()?.classList.remove("load");

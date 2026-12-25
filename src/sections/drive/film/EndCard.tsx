@@ -27,12 +27,12 @@ export default function EndCard({ wide, onApply, onAgain, onRead }: { wide: bool
         </figure>
       </div>
       <div className={cn("flex flex-col", wide ? "min-w-0 flex-1 justify-end pb-[9vh]" : "px-[22px] pb-[max(22px,env(safe-area-inset-bottom))] pt-3")}>
-        <p data-t className="font-bold leading-[1] tracking-[-0.05em]" style={{ fontSize: wide ? "clamp(40px, min(5.2vw, 12vh), 104px)" : "clamp(42px, 12.6vw, 60px)" }}>“This was mine. What’s yours?”</p>
+        <p data-t className="font-bold leading-[1] tracking-[-0.05em]" style={{ fontSize: wide ? "clamp(48px, min(6.6vw, 15vh), 130px)" : "clamp(50px, 15.4vw, 76px)" }}>What’s yours?</p>
         <div data-t className={cn("mt-6 flex gap-2", wide ? "flex-wrap items-center" : "flex-col")}>
           <button type="button" onClick={onApply} className="flex h-15 items-center justify-center gap-2.5 rounded-full bg-white px-9 text-[18px] font-semibold tracking-[-0.02em] text-black hover:bg-white/85">Apply <FiArrowRight aria-hidden="true" /></button>
           <div className={cn("flex", !wide && "justify-center")}>
-            <button type="button" onClick={onAgain} className={quiet}><FiRotateCcw aria-hidden="true" /> Play again</button>
-            <button type="button" onClick={onRead} className={quiet}><FiBookOpen aria-hidden="true" /> Read it</button>
+            <button type="button" onClick={onAgain} className={quiet}><FiRotateCcw aria-hidden="true" /> Again</button>
+            <button type="button" onClick={onRead} className={quiet}><FiBookOpen aria-hidden="true" /> Read</button>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Compare, type CompareHandle } from "@/components/aceternity/Compare";
-import { StopTag, Tile } from "@/components/system/Tile";
+import { Tile } from "@/components/system/Tile";
 import { gsap, useGSAP } from "@/lib/motion";
 
 /* One value from 0 (then) to 1 (now) drives the two words and the photo. Scrolling the pinned
@@ -57,18 +57,13 @@ export default function Transformation() {
     <section id="trans" ref={root} className="mb-[calc(var(--edge)*-1)]" aria-labelledby="trans-h">
       <div ref={stage} className="h-svh px-[var(--edge)] pt-[72px] pb-[var(--edge)] lg:pt-[80px]">
         <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-[var(--gap)] landscape:grid-cols-[minmax(0,1fr)_min(52vw,96svh)] landscape:grid-rows-1">
-          <Tile className="flex flex-col justify-between gap-4 py-4 landscape:py-[min(var(--pad),4svh)]">
-            <div className="flex items-center justify-between">
-              <StopTag id="trans" />
-              <p className="text-[15px] font-medium tracking-[-0.015em] text-mute">Drag the photo</p>
-            </div>
+          <Tile className="flex flex-col justify-end gap-4 py-4 landscape:py-[min(var(--pad),4svh)]">
             <h2 id="trans-h" className="sr-only">Then and now</h2>
             <div>
               <p aria-hidden="true" className="display flex gap-[.22em] text-[18.4vw] leading-[.84] landscape:block landscape:text-[min(17vw,34svh)]">
                 <span ref={then} className="block">Then</span>
                 <span ref={now} className="block">Now</span>
               </p>
-              <p className="lead mt-3 text-mute landscape:mt-[4svh]">Same arms. Look at them now.</p>
             </div>
           </Tile>
           <Compare

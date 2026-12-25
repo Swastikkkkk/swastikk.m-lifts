@@ -37,8 +37,6 @@ export function FocusCards({ shots, active, onActive, onOpen, sizes, className, 
       const on = n === i, delay = quiet ? 0 : Math.abs(n - i) * 0.025, duration = quiet ? 0 : 0.75;
       gsap.to(c, { flexGrow: on ? OPEN : 1, duration, delay, ease: "rack", overwrite: "auto" });
       gsap.to(c.querySelector("[data-shade]"), { opacity: on ? 0 : 1, duration: quiet ? 0 : 0.45, overwrite: "auto" });
-      gsap.to(c.querySelector("[data-cap]"), { opacity: on ? 1 : 0, duration: quiet ? 0 : 0.3, delay: on && !quiet ? 0.18 : 0, overwrite: "auto" });
-      gsap.to(c.querySelector("[data-spine]"), { opacity: on ? 0 : 1, duration: quiet ? 0 : 0.3, delay: on || quiet ? 0 : 0.2, overwrite: "auto" });
     });
   };
 
@@ -50,8 +48,7 @@ export function FocusCards({ shots, active, onActive, onOpen, sizes, className, 
     }
     const all = cards();
     gsap.set(all, { flexGrow: 1 });
-    gsap.set("[data-shade], [data-spine]", { opacity: 1 });
-    gsap.set("[data-cap]", { opacity: 0 });
+    gsap.set("[data-shade]", { opacity: 1 });
     gsap.to({}, {
       duration: 0.01,
       scrollTrigger: { trigger: root.current, start: "top 62%", once: true },
@@ -118,16 +115,6 @@ export function FocusCards({ shots, active, onActive, onOpen, sizes, className, 
             >
               <Photo name={s.name} sizes={sizes} draggable={false} className="size-full object-cover select-none" style={{ objectPosition: `${s.at[0]}% ${s.at[1]}%` }} />
               <span data-shade className="absolute inset-0 bg-linear-to-r from-black/70 to-black/25 lg:bg-linear-to-t" style={{ opacity: i === 0 ? 0 : 1 }} />
-              <span data-cap className="absolute inset-x-0 bottom-0 block bg-linear-to-t from-black/75 to-transparent px-5 pt-20 pb-4 text-left whitespace-nowrap text-white lg:px-7 lg:pb-6" style={{ opacity: i === 0 ? 1 : 0 }}>
-                <span className="h-md">{s.caption}</span>
-              </span>
-              <span
-                data-spine
-                className="absolute inset-0 flex items-center px-5 text-[17px] font-semibold tracking-[-0.02em] whitespace-nowrap text-white lg:items-end lg:justify-center lg:px-0 lg:pb-6"
-                style={{ opacity: i === 0 ? 0 : 1 }}
-              >
-                <span className="lg:rotate-180 lg:[writing-mode:vertical-rl]">{s.caption}</span>
-              </span>
             </button>
           </li>
         );

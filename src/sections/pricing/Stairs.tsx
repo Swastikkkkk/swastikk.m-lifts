@@ -7,10 +7,10 @@ import { Block, Head } from "./parts";
 const COL = ["col-start-1 row-start-3", "col-start-2 row-start-2 row-span-2", "col-start-3 row-start-1 row-span-3"];
 
 /**
- * Three bars side by side, each loaded with one block more than the last. The blocks line up
+ * Three stacks side by side, each one block taller than the last. The blocks line up
  * from the floor, and the heading stands in the space the shorter stacks leave open.
  */
-export function Stairs({ heading, intro }: { heading: ReactNode; intro: ReactNode }) {
+export function Stairs({ heading }: { heading: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -42,8 +42,7 @@ export function Stairs({ heading, intro }: { heading: ReactNode; intro: ReactNod
 
   return (
     <div ref={root} className="grid grid-cols-3 grid-rows-[auto_1fr_auto] gap-x-[var(--gap)] px-[var(--edge)]">
-      <div className="col-span-2 col-start-1 row-start-1 pl-[var(--pad)]">{heading}</div>
-      <div className="col-start-1 row-start-2 max-w-[440px] pt-6 pr-4 pb-10 pl-[var(--pad)]">{intro}</div>
+      <div className="col-span-2 col-start-1 row-start-1 pb-10 pl-[var(--pad)]">{heading}</div>
       {PLANS.map((p, tier) => (
         <article
           key={p.name}

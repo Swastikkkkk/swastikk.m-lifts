@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
-import { CHAPTERS } from "./story";
 import { TRACK, TRACK_BOX, TRACK_STOPS, TRACK_U } from "./track";
 
 /** The circuit from above, running a slow demo lap the way an arcade cabinet does. */
@@ -46,8 +45,6 @@ export function TrackMap({ className }: { className?: string }) {
           <path d="M0 -9 6.2 7 0 3.6 -6.2 7Z" fill="#d01f2d" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
         </g>
       </svg>
-      <p className="mt-3 text-[15px] leading-tight font-semibold tracking-[-0.02em]">{CHAPTERS[at].name}</p>
-      <p className="small text-mute">Chapter {at + 1} of 13</p>
     </div>
   );
 }

@@ -25,12 +25,9 @@ export function useStore<T>(s: { get: () => T; subscribe: (f: () => void) => () 
 
 export type Goal = "Build muscle" | "Get stronger" | "Both" | "Lose fat, keep strength";
 export const GOALS: Goal[] = ["Build muscle", "Get stronger", "Both", "Lose fat, keep strength"];
-/** Picked in the hero. The form pre-fills "Main goal" and the offer re-racks itself around it. */
+/** Kept for answers saved on earlier visits; the form pre-fills "Main goal" from it. */
 export const goalStore = createStore<Goal | null>(null);
 
 export type PlanName = "Foundation" | "Momentum" | "Apex";
 /** Picked with a plan's Apply button. The form pre-fills "Plan". */
 export const planStore = createStore<PlanName | null>(null);
-
-/** How many of STOPS have been passed: drives the bar in the nav. 0..8 */
-export const loadedStore = createStore(0);

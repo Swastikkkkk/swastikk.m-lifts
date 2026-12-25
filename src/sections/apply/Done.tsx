@@ -29,12 +29,12 @@ export function Done({ vals, delivered }: { vals: Vals; delivered: boolean }) {
         </div>
         <div className="mt-10 sm:mt-auto">
           <h3 id="apply-q" tabIndex={-1} className="display overflow-clip pb-[.12em] text-[clamp(52px,15.5vw,68px)] outline-none sm:text-[84px]">
-            <span data-call className="block">Good lift.</span>
+            <span data-call className="block">Got it.</span>
           </h3>
           <p data-after className="lead mt-3 max-w-[36ch] text-fog">
             {delivered
-              ? `Application\u2019s in, ${first}. I\u2019ll message you on WhatsApp soon. Go eat something with protein in it.`
-              : `Saved, ${first}. One tap left: send it to me on WhatsApp and I\u2019ll read it today.`}
+              ? `Thanks, ${first}. I\u2019ll message you on WhatsApp.`
+              : `Saved, ${first}. One tap left: send it to me on WhatsApp.`}
           </p>
           {!delivered && (
             <div data-after className="mt-6 flex flex-wrap gap-2">

@@ -1,173 +1,52 @@
-import { useRef } from "react";
-import { FiArrowRight } from "react-icons/fi";
-import Magnet from "@/components/reactbits/Magnet";
-import ClickSpark from "@/components/reactbits/ClickSpark";
-import { LinkButton } from "@/components/system/Button";
+import { useEffect, useRef } from "react";
+import { LinkButton, Button } from "@/components/system/Button";
 import { Photo } from "@/components/system/Photo";
-import { HERO_SIZES } from "@/lib/images";
-import { Tile } from "@/components/system/Tile";
-import { WA_DEFAULT } from "@/config";
-import { gsap, goTo, reduced, useGSAP } from "@/lib/motion";
-import { Goals } from "./hero/Goals";
-import "./hero/hero.css";
+import { bootEngines } from "@/lib/engines";
+import { goTo, gsap, reduced, useGSAP } from "@/lib/motion";
+import { armSound } from "./drive/film/sound";
+import { preloadStory } from "./drive/StoryOverlays";
+import { storyUI } from "./drive/storyUI";
 
-const jump = (id: string) => (e: React.MouseEvent) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  goTo(id);
-};
-
+/** One photo, one line. The lights come up on him, the line rises, and the story is one tap away. */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  useEffect(() => void bootEngines(), []);
 
   useGSAP(
-    (_, contextSafe) => {
-      const el = root.current;
-      if (!el || !contextSafe || reduced()) return;
-      const q = gsap.utils.selector(el);
-      const [photo] = q(".hero-photo");
-      const [ask] = q(".hero-ask");
-      const [price] = q(".hero-price");
-      const img = q("#heroImg");
-
-      const mm = gsap.matchMedia();
-      mm.add({ wide: "(min-width: 960px) and (min-aspect-ratio: 11/10)", all: "all" }, (c) => {
-        const wide = !!c.conditions?.wide;
-        const st = { trigger: el, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true };
-        gsap.fromTo(q(".hero-lens"), { scale: 1, yPercent: 0 }, { scale: 1.07, yPercent: 5, ease: "none", scrollTrigger: st });
-        if (wide) gsap.fromTo(photo, { scale: 1 }, { scale: 0.955, transformOrigin: "50% 100%", ease: "none", scrollTrigger: st });
-      });
-
-      /* Someone who reloads halfway down the page gets no entrance. */
-      if (window.scrollY > window.innerHeight * 0.5) return;
-
-      const skipped = !!window.__slHero;
-      const wide = window.matchMedia("(min-width: 960px) and (min-aspect-ratio: 11/10)").matches;
-      const words = q(".hero-w");
-      const inner = q(".hero-w > span");
-      const side = q(".hero-side > *");
-      /* The intro was skipped: the hero has already been painted, so it only comes apart a little. */
-      const far = (n: number) => (skipped ? n * 72 : n * window.innerWidth);
-
-      gsap.set(photo, { x: far(-1) });
-      gsap.set([ask, price], { x: (i) => far(!wide && i === 1 ? -1 : 1) });
-      gsap.set(img, { scale: 1.16, transformOrigin: "50% 40%" });
-      gsap.set(words, { clipPath: "inset(-8% -12% 0% -12%)" });
-      gsap.set(inner, { yPercent: 112 });
-      gsap.set(side, { y: 22, autoAlpha: 0 });
-
-      /* The opening shot settles onto this tile: it has to be standing at its final place before
-         the shot arrives, and nothing may move on it until the shot is gone. */
-      let shot = false;
-      const seat = contextSafe(() => {
-        shot = true;
-        gsap.set(photo, { x: 0 });
-        gsap.set(img, { scale: 1 });
-      });
-      window.addEventListener("sl:intro-shot", seat, { once: true });
-
-      let played = false;
-      const play = contextSafe(() => {
-        if (played) return;
-        played = true;
-        const tl = gsap.timeline({
-          delay: shot ? 0.12 : 0,
-          onComplete: () => {
-            gsap.set([ask, price, words, inner, side], { clearProps: "transform,clipPath,opacity,visibility" });
-          },
-        });
-        if (!shot) tl.to(photo, { x: 0, duration: 0.85, ease: "expo.out" }, 0).to(img, { scale: 1, duration: 1.7, ease: "expo.out" }, 0);
-        if (wide) {
-          /* Each module lands on the one before it, and the stack takes the knock. */
-          tl.to(ask, { x: 0, duration: 0.42, ease: "power2.in" }, 0.2)
-            .to(photo, { x: -9, duration: 0.07, ease: "power2.out" }, 0.62)
-            .to(ask, { x: -9, duration: 0.07, ease: "power2.out" }, 0.62)
-            .to([photo, ask], { x: 0, duration: 0.55, ease: "elastic.out(1,.45)" }, 0.69)
-            .to(price, { x: 0, duration: 0.42, ease: "power2.in" }, 0.36)
-            .to(price, { x: -7, duration: 0.07, ease: "power2.out" }, 0.78)
-            .to(price, { x: 0, duration: 0.5, ease: "elastic.out(1,.45)" }, 0.85);
-        } else {
-          tl.to(ask, { x: 0, duration: 0.75, ease: "rack" }, 0.16).to(price, { x: 0, duration: 0.75, ease: "rack" }, 0.28);
-        }
-        tl.to(inner, { yPercent: 0, duration: 0.95, ease: "expo.out", stagger: 0.09 }, 0.6).to(side, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 }, 0.95);
-      });
-
-      let timer = 0;
-      if (skipped) play();
-      else if (document.getElementById("intro")) {
-        window.addEventListener("sl:intro-done", play, { once: true });
-        /* never leave the hero parked offscreen, but don't start it under an opening that is still running */
-        let tries = 0;
-        const late = () => {
-          if (!window.__slHero && tries++ < 4 && document.querySelector("#intro.run")) timer = window.setTimeout(late, 1500);
-          else play();
-        };
-        timer = window.setTimeout(late, 9000);
-      } else timer = window.setTimeout(play, 400);
-
-      return () => {
-        clearTimeout(timer);
-        window.removeEventListener("sl:intro-done", play);
-        window.removeEventListener("sl:intro-shot", seat);
-      };
+    () => {
+      if (reduced()) return;
+      gsap.timeline()
+        .fromTo("[data-lens]", { scale: 1.09 }, { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
+        .fromTo("[data-night]", { opacity: 0.92 }, { keyframes: { opacity: [0.92, 0.55, 0.8, 0.12, 0.3, 0] }, duration: 1.3, ease: "none" }, 0)
+        .fromTo("[data-line] > span", { yPercent: 112 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.09 }, 0.55)
+        .fromTo("[data-after]", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.15);
+      gsap.fromTo("[data-drift]", { yPercent: 0 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
     },
     { scope: root }
   );
 
   return (
-    <section ref={root} className="hero" aria-labelledby="heroH">
-      <Tile tone="ink" pad={false} className="hero-photo">
-        <div className="hero-pic">
-          <div className="absolute inset-0 overflow-clip">
-            <div className="hero-lens size-full origin-[50%_30%]">
-              <Photo name="heroImg" id="heroImg" priority sizes={HERO_SIZES} />
-            </div>
+    <section ref={root} className="hero px-[var(--edge)] pt-[var(--edge)]" aria-labelledby="heroH">
+      <div className="relative flex h-[calc(100svh-2*var(--edge))] min-h-[560px] flex-col justify-end overflow-clip rounded-tile bg-black text-tile">
+        <div data-drift className="absolute inset-0 lg:left-auto lg:w-[56%]">
+          <div data-lens className="size-full origin-[50%_35%]">
+            <Photo name="gDbb" priority sizes="(min-width: 1024px) 56vw, 100vw" className="size-full object-cover object-[50%_18%] brightness-[1.22] lg:object-[50%_21%]" />
           </div>
-          <div className="hero-scrim" />
+          <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(transparent_42%,rgb(0_0_0/.62)_70%,#000_96%)] lg:bg-[linear-gradient(90deg,#000,transparent_34%,transparent_78%,rgb(0_0_0/.7)),linear-gradient(transparent_62%,rgb(0_0_0/.6))]" />
         </div>
-        <div className="hero-text">
-          <h1 id="heroH" className="hero-h display">
-            <span className="hero-w"><span>Built</span></span>{" "}
-            <span className="hero-w text-fog"><span>under</span></span>
-            <br />
-            <span className="hero-w"><span>the bar.</span></span>
+        <div data-night aria-hidden="true" className="absolute inset-0 bg-black opacity-0" />
+        <div className="relative p-5 pb-6 lg:p-[clamp(32px,4vw,72px)]">
+          <h1 id="heroH" className="display text-[clamp(46px,14.6vw,104px)] whitespace-nowrap lg:text-[clamp(72px,min(8.6vw,17svh),190px)]">
+            {["They", "laughed at", "these arms."].map((l) => (
+              <span key={l} data-line className="-mb-[.12em] block overflow-clip pb-[.12em]"><span className="block">{l} </span></span>
+            ))}
           </h1>
-          <div className="hero-side">
-            <p className="max-w-[31em] text-[16px] leading-[1.42] text-[#d6d8dd] xl:text-[17px]">
-              230 kg off the floor, the heaviest deadlift MUJ has seen. Coached in person in Jaipur, online from anywhere.
-            </p>
-            <div className="mt-4 flex gap-2.5">
-              <Magnet padding={46} magnetStrength={5} maxOffset={9} wrapperClassName="max-[699px]:flex-1" innerClassName="flex">
-                <ClickSpark className="flex-1" sparkColor={["#ffffff", "#d6d8dd", "#a3a7b0"]} shape="dot" sparkCount={16} sparkRadius={54} sparkWidth={2.4} gravity={0.5} randomness={0.7} duration={640}>
-                  <LinkButton href="#apply" onClick={jump("apply")} tone="tile" className="w-full xl:h-14 xl:px-7">Apply</LinkButton>
-                </ClickSpark>
-              </Magnet>
-              <LinkButton href={WA_DEFAULT} tone="line-ink" icon="whatsapp" className="max-[699px]:flex-1 xl:h-14 xl:px-7">WhatsApp</LinkButton>
-            </div>
+          <div data-after className="mt-6 flex gap-2 lg:mt-9">
+            <Button size="lg" tone="tile" icon="none" className="h-[60px] flex-1 lg:flex-none lg:px-9 lg:text-[19px]" onClick={() => { armSound(); storyUI.set("film"); }} onPointerDown={preloadStory}>Watch the story</Button>
+            <LinkButton size="lg" tone="line-ink" icon="none" href="#apply" className="h-[60px] lg:px-9 lg:text-[19px]" onClick={(e) => { e.preventDefault(); goTo("apply"); }}>Apply</LinkButton>
           </div>
         </div>
-      </Tile>
-
-      <Tile pad={false} className="hero-ask flex flex-col gap-4 p-3 pt-5 lg:p-[clamp(12px,1vw,20px)] lg:pt-[clamp(18px,2.6svh,34px)]">
-        <div className="flex items-end justify-between gap-4 px-2">
-          <h2 id="hero-q" className="h-md">What are you training for?</h2>
-        </div>
-        <Goals />
-        <p className="small px-2 pb-1 text-mute">Quick start, 2 min</p>
-      </Tile>
-
-      <a href="#price" onClick={jump("price")} className="hero-price group block rounded-tile">
-        <Tile tone="ink" pad={false} className="flex h-full items-end justify-between gap-4 p-5 transition-colors duration-200 group-hover:bg-ink-2 lg:px-7 lg:py-[clamp(16px,2.4svh,28px)]">
-          <p className="text-[14px] leading-tight text-fog sm:text-[15px]">
-            <span className="whitespace-nowrap">Starting from as low as</span>{" "}
-            <span className="display tnum my-1 block text-[clamp(52px,8svh,88px)] text-tile">₹699</span> per month.
-          </p>
-          <span className="flex flex-col items-end gap-3 self-start text-[14px] leading-tight whitespace-nowrap sm:text-[15px]">
-            <span>Applications open</span>
-            <FiArrowRight className="size-6 transition-transform duration-300 ease-rack group-hover:translate-x-1" aria-hidden="true" />
-          </span>
-        </Tile>
-      </a>
+      </div>
     </section>
   );
 }

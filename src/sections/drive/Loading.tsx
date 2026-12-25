@@ -1,54 +1,29 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/system/Button";
-import { PlateEdge } from "@/components/system/Plate";
-import { STOPS } from "@/lib/plates";
+import { Photo } from "@/components/system/Photo";
 import { useStore } from "@/lib/store";
 import { cancelLaunch, launch } from "./launch";
 
-/* What the engine is doing while it has finished n of its 8 stages. */
-const DOING = ["Fetching the world", "Surveying the valley", "Raising the hills", "Laying the road", "Putting up the boards", "Planting the trees", "Parking the cars", "Switching on the lights", "Ready"];
-
-/** The wait, as a bar being loaded: one pair of plates per finished build stage. A full bar, and you drive. */
+/** The wait: the lights come up on him, one step for each of the 8 stages the world is built in. */
 export function Loading() {
   const { phase, done } = useStore(launch);
   const show = phase === "loading";
-  const [size, setSize] = useState(300);
-
-  useLayoutEffect(() => {
-    if (show) setSize(Math.round(Math.min(innerHeight * 0.44, innerWidth * 0.205)));
-  }, [show]);
   useEffect(() => {
     if (!show) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && cancelLaunch();
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
   }, [show]);
-
   if (!show) return null;
-  const side = (dir: 1 | -1) => (
-    <div className={`flex items-center gap-[3px] ${dir < 0 ? "flex-row-reverse" : ""}`}>
-      <span className="bg-steel" style={{ width: size * 0.07, height: size * 0.15, borderRadius: 4 }} />
-      {STOPS.map((s, i) => (
-        <span key={s.id} className="rack-in block" style={{ transform: i < done ? "none" : `translateX(${dir * 70}vw)` }}>
-          <PlateEdge kg={s.kg} size={size} thick={0.23} className="block" />
-        </span>
-      ))}
-    </div>
-  );
   return (
-    <div className="fixed inset-0 z-[160] overflow-hidden bg-chalk text-ink" role="status" aria-label="Loading the 3D road">
-      <div className="absolute inset-x-0 top-[7vh] flex items-center justify-center" style={{ height: size }} aria-hidden="true">
-        <span className="absolute inset-x-0 mx-auto rounded-full bg-steel" style={{ height: Math.max(8, size * 0.04), width: size * 4.5 }} />
-        <div className="relative flex items-center" style={{ gap: size * 1.1 }}>
-          {side(-1)}
-          {side(1)}
-        </div>
+    <div className="fixed inset-0 z-[160] overflow-hidden bg-black text-tile" role="status" aria-label="Loading the 3D road">
+      <div className="absolute inset-y-0 right-0 w-full lg:w-[60%]" aria-hidden="true">
+        <Photo name="fImg" priority sizes="(min-width: 1024px) 60vw, 100vw" className="size-full object-cover object-[50%_33%] transition-[filter] duration-700 ease-linear" style={{ filter: `brightness(${0.12 + (done / 8) * 1.1})` }} />
+        <span className="absolute inset-0 bg-[linear-gradient(90deg,#000,transparent_40%,transparent_80%,#000)]" />
       </div>
-      <div className="absolute inset-x-[var(--gut)] bottom-[clamp(24px,5vh,54px)] flex items-end justify-between gap-6">
-        <p className="display max-w-[9em] text-[clamp(52px,8.4vw,150px)]">{DOING[done]}</p>
-        <Button tone="tile" icon="none" onClick={cancelLaunch}>
-          Cancel
-        </Button>
+      <div className="absolute inset-x-[var(--gut)] bottom-[clamp(24px,5vh,54px)] flex items-center gap-6">
+        <span className="h-[3px] flex-1 overflow-clip rounded-full bg-white/20"><span className="block h-full origin-left bg-white transition-transform duration-500 ease-out" style={{ transform: `scaleX(${done / 8})` }} /></span>
+        <Button tone="line-ink" icon="none" onClick={cancelLaunch}>Cancel</Button>
       </div>
     </div>
   );

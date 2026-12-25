@@ -112,8 +112,7 @@ function Page({ c, onZoom, onApply, onWatch }: { c: Chapter; onZoom: Zoom; onApp
         <Print p={{ ...first, pos: "48% 0%" }} n={c.n} onZoom={onZoom} className="absolute inset-0 size-full max-lg:bottom-[30dvh] max-lg:h-[76dvh]" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(transparent_34%,rgb(0_0_0/.72)_58%,#000_78%)] lg:bg-[linear-gradient(90deg,rgb(0_0_0/.88),rgb(0_0_0/.5)_34%,transparent_60%)]" />
         <div className="pointer-events-none relative px-5 lg:w-[44vw] lg:px-[4vw]">
-          <p className="display text-[27vw] whitespace-nowrap lg:text-[min(12.5vw,30dvh)]">230 kg</p>
-          <Words c={c} className="mt-8 lg:[&_h2]:text-[clamp(36px,min(3.4vw,7dvh),72px)]" />
+          <Words c={c}  />
         </div>
       </section>
     );

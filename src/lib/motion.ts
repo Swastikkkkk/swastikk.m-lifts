@@ -1,12 +1,11 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { Flip } from "gsap/Flip";
 import { CustomEase } from "gsap/CustomEase";
 import { useGSAP } from "@gsap/react";
 
 /* Import gsap from here, never from "gsap" directly, so plugins are registered once. */
-gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, useGSAP);
 if (typeof window !== "undefined") {
   /* "rack": the move of a plate sliding home against the collar. Fast, one tiny rebound. */
   CustomEase.create("rack", "M0,0 C0.14,0.62 0.2,1.045 0.42,1.03 0.6,1.018 0.7,1 1,1");
@@ -53,4 +52,4 @@ export function goTo(id: string, instant = false) {
   });
 }
 
-export { gsap, ScrollTrigger, SplitText, Flip, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };

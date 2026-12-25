@@ -3,39 +3,10 @@
 :root{
   --e-ink:var(--color-ink,#0f1013);--e-ink2:var(--color-ink-2,#191a1e);--e-tile:var(--color-tile,#fff);--e-tile2:var(--color-tile-2,#e7e9ec);
   --e-chalk:var(--color-chalk,#f1f2f4);--e-mute:var(--color-mute,#5e6169);--e-fog:var(--color-fog,#a3a7b0);--e-line:var(--color-line,rgb(15 16 19/.1));
-  --e-red:var(--color-p25,#d01f2d);
+  --e-red:#d01f2d;
 }
 
 /* ---------- the opening ---------- */
-#intro{position:fixed;inset:0;z-index:300;background:var(--e-chalk);color:var(--e-ink);overflow:hidden;
-  --in:clamp(24px,3.1vw,60px)}
-#intro.gone{display:none}
-/* the photo has let go of the studio: from here the page itself is the background */
-#intro.settling{background:rgb(241 242 244/0);pointer-events:none;transition:background .3s}
-/* last resort if no script ever arrives: the curtain opens on its own */
-#intro:not(.run){animation:intro-out .01s linear 12s forwards}
-@keyframes intro-out{to{visibility:hidden}}
-#ishake,#ishot,#islit,#iveil{position:absolute;inset:0}
-#ishake{transform-origin:50% 68%}
-#ishot{visibility:hidden}
-#islit{background:var(--e-ink);overflow:hidden}
-#ipic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
-/* the ceiling behind the number, a touch darker so white type holds over the lamps */
-#iveil{display:none;background:linear-gradient(100deg,rgb(15 16 19/.62),rgb(15 16 19/.34) 26%,rgb(15 16 19/0) 44%);-webkit-mask:linear-gradient(#000 24%,transparent 52%);mask:linear-gradient(#000 24%,transparent 52%);transition:opacity .3s}
-#intro.full #iveil{display:block}
-#intro.settling #iveil{opacity:0}
-#iscrim{position:absolute;opacity:0;background:linear-gradient(to bottom,rgb(15 16 19/0) 66%,rgb(15 16 19/.5) 85%,#0f1013 99%)}
-#iavatar{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.itext{position:absolute;left:var(--in);top:calc(clamp(26px,5.2vh,60px) + env(safe-area-inset-top,0px))}
-.intro-n{display:flex;align-items:baseline;font-weight:700;letter-spacing:-.065em;line-height:.74;font-size:clamp(104px,min(14vw,28vh),300px);font-variant-numeric:tabular-nums lining-nums}
-.intro-n b{font-weight:inherit;min-width:0}
-.intro-n i{font-style:normal;font-weight:600;font-size:.17em;letter-spacing:-.04em;margin-left:.36em;line-height:.8;align-self:flex-start;color:var(--e-mute)}
-.introL{margin:.95em 0 0 .3em;font-size:clamp(17px,1.35vw,21px);font-weight:500;color:var(--e-mute);letter-spacing:-.016em}
-#ishot .itext,#ishot .intro-n i,#ishot .introL{color:#fff}
-#intro:not(.full) #ishot .itext{display:none}
-#skip{position:absolute;right:var(--in);bottom:calc(clamp(14px,2.8vh,32px) + env(safe-area-inset-bottom,0px));height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--e-tile);color:var(--e-ink);font-weight:600;font-size:16px;letter-spacing:-.02em;cursor:pointer;box-shadow:0 0 0 1px rgb(15 16 19/.1);transition:background .2s,color .2s}
-#skip:hover{background:var(--e-ink);color:var(--e-tile)}
-@media (max-aspect-ratio:5/4){.intro-n{font-size:clamp(120px,min(45vw,24vh),330px)}.itext{left:calc(var(--in) - 2px)}#skip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 
 /* ---------- the game: stage and modules ---------- */
 #dstage{position:fixed;inset:0;z-index:150;height:100vh;height:100dvh;display:none;background:#d3e9f8;color:var(--e-ink);overflow:hidden;-webkit-user-select:none;user-select:none;--g:clamp(10px,1.1vw,16px);--mr:clamp(18px,1.7vw,24px)}
@@ -47,7 +18,7 @@
 #dstage .m{background:rgb(255 255 255/.93);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-radius:var(--mr);box-shadow:0 1px 2px rgb(15 16 19/.08),0 12px 32px -14px rgb(15 16 19/.3)}
 #dstage svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
 #dstage kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:var(--e-tile2);color:var(--e-ink);font:600 13px/1 inherit;font-family:inherit;letter-spacing:0}
-#dstage :focus-visible{outline:2.5px solid var(--color-p20,#1d4fc4);outline-offset:3px}
+#dstage :focus-visible{outline:2.5px solid #1d4fc4;outline-offset:3px}
 
 #dhud{position:absolute;inset:0;display:none;pointer-events:none;z-index:2}
 #dhud.on{display:block}

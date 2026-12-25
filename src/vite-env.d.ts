@@ -6,6 +6,5 @@ interface Window {
   THREE: unknown;
   CANNON: unknown;
   __drive?: { enter: () => void; active: () => boolean };
-  __slHero?: boolean;
   __load?: number;
 }

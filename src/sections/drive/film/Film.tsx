@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 import type { OverlayProps } from "../StoryShell";
 import { iconBtn } from "../StoryChrome";
 import { layout, type Lay } from "./frame";
-import { PARTS, PULL, SHOTS, shotLen, srcOf, type PartId } from "./script";
+import { PARTS, SHOTS, shotLen, srcOf, type PartId } from "./script";
 import { armSound, duck, endSound, freeze, hit, isMuted, part as playPart, setMuted, warm } from "./sound";
 import { Shot, type ShotHandle } from "./Shot";
 import EndCard from "./EndCard";
 
 const END = SHOTS.length - 1;
-const LEN = SHOTS.map((s) => shotLen(s) + (s.hold ? PULL[s.hold] : 0));
+const LEN = SHOTS.map(shotLen);
 /* where each shot starts inside its part, and how long the parts are */
 const PART_LEN = PARTS.map((_, p) => LEN.reduce((n, l, i) => n + (SHOTS[i].part === p ? l : 0), 0));
 const START = SHOTS.map((s, i) => LEN.slice(0, i).reduce((n, l, k) => n + (SHOTS[k].part === s.part ? l : 0), 0));
@@ -37,7 +37,7 @@ const fetchPic = (src: string) => {
 };
 const ready = (i: number) => Promise.all((SHOTS[i]?.cuts ?? []).map((q) => fetchPic(srcOf(q.pic))));
 
-/** The story as a film: seven parts, plays by itself, goes at the visitor's thumb when asked. */
+/** The story as a film: seven parts, plays by itself, moves on at a tap. */
 export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) {
   const root = useRef<HTMLDivElement>(null);
   const [lay, setLay] = useState<Lay | null>(null);
@@ -104,22 +104,18 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
     const tick = (_: number, ms: number) => {
       const t = Math.min(LEN[i], now.current?.time() ?? 0);
       fills.current.forEach((el, p) => { if (el) el.style.transform = `scaleX(${p < shot.part || end ? 1 : p > shot.part ? 0 : Math.min(1, (START[i] + t) / PART_LEN[p])})`; });
-      const tense = PARTS[shot.part].id === "platform" && (shot.hold ? now.current?.pulling() : shot.kind === "title" || !!shot.dark);
+      const tense = PARTS[shot.part].id === "platform" && !!shot.dark;
       if (tense && !frozen && (beat -= ms / 1000) <= 0) { beat = 1.05; hit("heart"); }
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
   }, [at, i, shot, frozen, end]);
 
-  /* A tap moves one shot, a swipe too, a press holds the picture. While a bar is waiting the press is the pull. */
-  const tap = useRef<{ x: number; t: number; pull: boolean; timer: number; taps: number } | null>(null);
-  const taps = useRef(0);
-  useEffect(() => { taps.current = 0; }, [i]);
+  /* A tap moves one shot, a swipe too, a press holds the picture. */
+  const tap = useRef<{ x: number; t: number; timer: number } | null>(null);
   const down = (e: React.PointerEvent) => {
     if (end || e.button > 0 || (e.target as HTMLElement).closest("button,a")) return;
-    const pull = !!now.current?.pulling();
-    if (pull) now.current!.press(true);
-    tap.current = { x: e.clientX, t: performance.now(), pull, taps: 0, timer: pull ? 0 : window.setTimeout(() => setPaused(true), 230) };
+    tap.current = { x: e.clientX, t: performance.now(), timer: window.setTimeout(() => setPaused(true), 230) };
   };
   useEffect(() => {
     const up = (e: PointerEvent) => {
@@ -127,16 +123,12 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
       if (!d) return;
       tap.current = null;
       clearTimeout(d.timer);
-      now.current?.press(false);
       const dx = e.clientX - d.x, quick = performance.now() - d.t < 230;
-      if (!d.pull) setPaused(false);
+      setPaused(false);
       if (e.type !== "pointerup") return;
       if (Math.abs(dx) > 44) return go(i + (dx < 0 ? 1 : -1), true);
       if (!quick) return;
-      const back = d.x < innerWidth * 0.32;
-      /* someone who taps the bar is told to hold it first */
-      if (d.pull && !back && ++taps.current < 2) return;
-      go(i + (back ? -1 : 1), true);
+      go(i + (d.x < innerWidth * 0.32 ? -1 : 1), true);
     };
     addEventListener("pointerup", up); addEventListener("pointercancel", up);
     return () => { removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
@@ -146,24 +138,21 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
       if (e.code === "ArrowRight" || e.code === "ArrowLeft") { e.preventDefault(); if (!e.repeat) { setPaused(false); go(i + (e.code === "ArrowRight" ? 1 : -1), true); } return; }
       if (end || (e.code !== "Space" && e.code !== "Enter") || (e.target as HTMLElement).closest?.("button,a")) return;
       e.preventDefault();
-      if (e.repeat) return;
-      if (now.current?.pulling()) now.current.press(true); else setPaused((p) => !p);
+      if (!e.repeat) setPaused((p) => !p);
     };
-    const ku = (e: KeyboardEvent) => { if (e.code === "Space" || e.code === "Enter") now.current?.press(false); };
-    const off = () => now.current?.press(false);
-    addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("blur", off);
-    return () => { removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", off); };
+    addEventListener("keydown", kd);
+    return () => removeEventListener("keydown", kd);
   }, [go, i, end]);
 
   const around = useMemo(() => [i - 1, i, i + 1].filter((n) => n >= 0 && n < END), [i]);
   const grain = useMemo(noise, []);
-  const spoken = shot.kind === "title" ? PARTS[shot.part].name : shot.say?.map((s) => s.t).join(" ") ?? (shot.hold === "record" ? "230 kg" : "");
+  const spoken = shot.say?.map((s) => s.t).join(" ") ?? (shot.kind === "record" ? "230 kg" : "");
   return (
     <div ref={root} data-film={i} data-part={shot.part + 1} onPointerDown={down} onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}
       className={cn("absolute inset-0 select-none overflow-hidden bg-black text-white [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]", !end && "touch-none")}>
       <p className="sr-only" aria-live="polite">{at ? spoken : ""}</p>
       {lay && at && !end && around.map((n) => (
-        <Shot key={n} ref={n === i ? now : undefined} shot={SHOTS[n]} lay={lay} state={n === i ? "now" : n < i ? "past" : "next"} frozen={frozen} hard={at.hard} fine={fine} onDone={() => { if (n === i) go(i + 1); }} />
+        <Shot key={n} ref={n === i ? now : undefined} shot={SHOTS[n]} lay={lay} state={n === i ? "now" : n < i ? "past" : "next"} frozen={frozen} hard={at.hard} onDone={() => { if (n === i) go(i + 1); }} />
       ))}
       {!end && grain && <div aria-hidden="true" className="film-grain pointer-events-none absolute -inset-[60px] z-10 transition-opacity duration-700" style={{ backgroundImage: `url(${grain})`, opacity: PARTS[shot.part].grain }} />}
       {end && lay && <EndCard wide={lay.wide} onApply={onApply} onAgain={() => { track.current = ""; go(0); }} onRead={() => onOther(0)} />}
@@ -179,7 +168,7 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
         <div className="mt-1 flex items-center justify-end">
           {paused && fine && <p className="mr-auto pl-1 text-[15px] font-medium text-white/80">Paused</p>}
           <button type="button" onClick={() => { armSound(); setMuted(!mute); setMute(!mute); }} aria-pressed={!mute} aria-label="Sound" className={cn(iconBtn, "hover:bg-white/15")}>{mute ? <FiVolumeX /> : <FiVolume2 />}</button>
-          <button type="button" onClick={() => onOther(shot.ch)} className="flex h-11 items-center gap-2 rounded-full px-3 text-[15px] font-semibold tracking-[-0.02em] hover:bg-white/15 [&_svg]:size-[19px]"><FiBookOpen aria-hidden="true" /> Read</button>
+          <button type="button" onClick={() => onOther(shot.ch)} aria-label="Read it instead" className={cn(iconBtn, "hover:bg-white/15")}><FiBookOpen /></button>
           <button type="button" onClick={onClose} aria-label="Close the story" className={cn(iconBtn, "hover:bg-white/15")}><FiX /></button>
         </div>
       </div>

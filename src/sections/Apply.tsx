@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { FiAlertCircle, FiArrowLeft, FiEdit2 } from "react-icons/fi";
 import { Button } from "@/components/system/Button";
-import { Heading, StopTag, Tile } from "@/components/system/Tile";
+import { Heading, Tile } from "@/components/system/Tile";
 import { gsap, reduced, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { GOALS, goalStore, planStore, type Goal } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Barbell, type Mood } from "./apply/Barbell";
 import { Done } from "./apply/Done";
 import { Field } from "./apply/Fields";
 import {
-  LAST, SECTIONS, STEPS, buildPayload, clearProgress, defState, flushQueue, leadWhatsApp, loadSaved, minutesLeft,
+  LAST, SECTIONS, STEPS, buildPayload, clearProgress, defState, flushQueue, leadWhatsApp, loadSaved, 
   nextLabel, postLead, queueLead, saveProgress, sectionDone, shown, unqueueLead, validate, valsOf, type Answers, type Vals,
 } from "./apply/logic";
 
@@ -28,10 +27,9 @@ export default function Apply() {
   const [m, setM] = useState<Model>(START);
   const live = useRef(m);
   const [err, setErr] = useState("");
-  const [mood, setMood] = useState<Mood>("rest");
+  const [sending, setSending] = useState(false);
   const [offline, setOffline] = useState(false);
   const [sent, setSent] = useState<{ vals: Vals; delivered: boolean } | null>(null);
-  const [instant, setInstant] = useState(true);
 
   const card = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -68,8 +66,7 @@ export default function Apply() {
     onPlan();
     const offGoal = goalStore.subscribe(onGoal);
     const offPlan = planStore.subscribe(onPlan);
-    const raf = requestAnimationFrame(() => setInstant(false));
-    return () => { offGoal(); offPlan(); cancelAnimationFrame(raf); clearTimeout(timer.current); };
+    return () => { offGoal(); offPlan(); clearTimeout(timer.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -162,17 +159,17 @@ export default function Apply() {
   /* ---------- sending ---------- */
   const finish = (vals: Vals, delivered: boolean) => {
     setSent({ vals, delivered });
-    setMood("lock");
+    setSending(false);
     go(1, { phase: "done" });
   };
   const submit = async () => {
-    if (mood === "pull" || move.current.busy || live.current.phase !== "review") return;
+    if (sending || move.current.busy || live.current.phase !== "review") return;
     const { ST } = live.current;
     const hole = STEPS.findIndex((s) => validate(ST, s));
     if (hole >= 0) return open(hole);
     setErr("");
     setOffline(false);
-    setMood("pull");
+    setSending(true);
     const vals = valsOf(ST);
     /* No person can see or reach that field, so a filled one is a bot. It gets the success
        screen and nothing is sent: an error would only teach it to try again. */
@@ -186,7 +183,7 @@ export default function Apply() {
     }
     queueLead(payload);
     if (r.reason === "network") {
-      setMood("rest");
+      setSending(false);
       return setOffline(true);
     }
     finish(vals, false);
@@ -224,27 +221,16 @@ export default function Apply() {
   const st = STEPS[m.cur];
   const all = m.phase !== "ask" || m.edit;
   const on = SECTIONS.map((_, i) => sectionDone(i, m.cur, all));
-  const pulling = mood === "pull";
 
   return (
-    <section id="apply" className="rack lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:grid-rows-[1fr_auto]">
-      <Tile className="flex flex-col gap-8 lg:min-h-[380px]">
-        <StopTag id="apply" />
-        <div className="lg:mt-auto">
-          <Heading>Load <em className="block">the bar.</em></Heading>
-          <p className="lead mt-5 max-w-[30ch] text-mute">Two minutes. Mostly taps. Each section adds a plate.</p>
-        </div>
+    <section id="apply" className="rack lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+      <Tile className="flex flex-col justify-end lg:min-h-[380px]">
+        <Heading size="xl">Apply</Heading>
+        <p className="lead mt-3 text-mute">Two minutes.</p>
       </Tile>
 
-      <Tile ref={card} id="card" className="p-[18px] pt-5 sm:px-[var(--pad)] sm:pt-7 sm:pb-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 [--ps:92px] sm:[--ps:118px]">
-        <Barbell on={on} mood={mood} instant={instant}>
-          <div className="pointer-events-none absolute inset-x-0 bottom-1/2 flex justify-center pb-3 sm:pb-3.5">
-            <span className="sr-only">{on.filter(Boolean).length} of {on.length} pairs of plates on the bar</span>
-            <span aria-hidden="true" className="text-[17px] leading-none font-semibold tracking-[-0.03em] sm:text-[21px]">Coaching application</span>
-          </div>
-        </Barbell>
-
-        {/* The floor the bar sits on: one length per section, filling question by question. */}
+      <Tile ref={card} id="card" className="p-[18px] pt-5 sm:px-[var(--pad)] sm:pt-7 sm:pb-8">
+        {/* one length per section, filling question by question */}
         <ol className="flex gap-1.5 sm:gap-2" aria-label="Sections">
           {SECTIONS.map((name, i) => {
             const mine = STEPS.map((s, k) => (s.s === i ? k : -1)).filter((k) => k >= 0);
@@ -255,7 +241,7 @@ export default function Apply() {
                 <span className="block h-1 overflow-clip rounded-full bg-tile-2">
                   <span className="block h-full origin-left rounded-full bg-ink transition-transform duration-500 ease-rack" style={{ transform: `scaleX(${done})` }} />
                 </span>
-                <span className={cn("mt-2 block text-[12.5px] leading-none tracking-[-0.02em] transition-colors sm:text-[15px]", act ? "font-semibold text-ink" : "font-medium text-mute")}>{name}</span>
+                <span className="sr-only">{name}</span>
               </li>
             );
           })}
@@ -267,8 +253,7 @@ export default function Apply() {
               <div className="flex min-h-[380px] flex-col sm:min-h-[444px]">
                 <div data-head>
                   <p className="small tnum flex justify-between text-mute">
-                    <span>{m.edit ? "Changing your answer" : `Question ${m.cur + 1} of ${STEPS.length}`}</span>
-                    {!m.edit && <span>~{minutesLeft(m.cur)} min left</span>}
+                    <span>{m.edit ? "Changing your answer" : `${m.cur + 1} of ${STEPS.length}`}</span>
                   </p>
                   <h3 id="apply-q" tabIndex={-1} className="mt-2 text-[31px] leading-[1.06] font-bold tracking-[-0.045em] outline-none sm:text-[clamp(38px,3.3vw,50px)]">{st.label}</h3>
                   {st.hint && <p id="apply-hint" className="mt-1.5 text-[15px] text-mute sm:text-[18px]">{st.hint}</p>}
@@ -282,9 +267,8 @@ export default function Apply() {
             {m.phase === "review" && (
               <div>
                 <div data-head>
-                  <p className="small tnum flex justify-between gap-4 text-mute"><span>All plates loaded</span><span>Last step</span></p>
+                  <p className="small tnum flex justify-between gap-4 text-mute"><span>Last step</span></p>
                   <h3 id="apply-q" tabIndex={-1} className="mt-2 text-[31px] leading-[1.06] font-bold tracking-[-0.045em] outline-none sm:text-[clamp(38px,3.3vw,50px)]">Check your answers.</h3>
-                  <p className="mt-1.5 text-[15px] text-mute sm:text-[18px]">Tap any row to change it.</p>
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
                   {STEPS.map((s, i) => (
@@ -292,7 +276,7 @@ export default function Apply() {
                       key={s.label}
                       type="button"
                       data-rack
-                      disabled={pulling}
+                      disabled={sending}
                       onClick={() => open(i)}
                       className={cn(
                         "group/row relative min-h-[58px] touch-manipulation rounded-in bg-chalk px-4 py-2.5 pr-10 text-left transition-[background-color,scale] duration-150 hover:bg-tile-2 active:scale-[.98] sm:min-h-[66px] sm:py-2.5",
@@ -329,7 +313,7 @@ export default function Apply() {
               <button
                 type="button"
                 onClick={back}
-                disabled={(m.phase === "ask" && m.cur === 0 && !m.edit) || pulling}
+                disabled={(m.phase === "ask" && m.cur === 0 && !m.edit) || sending}
                 className="inline-flex size-14 shrink-0 items-center justify-center gap-2 rounded-full bg-chalk font-semibold tracking-[-0.02em] transition-[background-color,opacity,scale] duration-200 hover:bg-tile-2 active:scale-[.95] disabled:pointer-events-none disabled:opacity-35 sm:w-auto sm:px-6"
               >
                 <FiArrowLeft aria-hidden="true" className="size-5" />
@@ -337,25 +321,13 @@ export default function Apply() {
               </button>
               <div className="flex grow items-center justify-end gap-5">
                 <span aria-hidden="true" className={cn("small hidden text-mute", m.phase === "ask" && "[@media(hover:hover)_and_(pointer:fine)]:inline")}>or press Enter</span>
-                <Button size="lg" onClick={m.phase === "review" ? submit : next} disabled={pulling} className={cn("max-sm:grow sm:min-w-[190px]", pulling && "disabled:opacity-100")}>
-                  {m.phase === "review" ? (pulling ? "Lifting…" : offline ? "Try again" : "Submit the form") : nextLabel(m.ST, m.cur, m.edit)}
+                <Button size="lg" onClick={m.phase === "review" ? submit : next} disabled={sending} className={cn("max-sm:grow sm:min-w-[190px]", sending && "disabled:opacity-100")}>
+                  {m.phase === "review" ? (sending ? "Sending…" : offline ? "Try again" : "Send") : nextLabel(m.ST, m.cur, m.edit)}
                 </Button>
               </div>
             </div>
           </>
         )}
-      </Tile>
-
-      <Tile tone="well" className="lg:col-start-1 lg:row-start-2">
-        <ol className="grid gap-4 sm:max-lg:grid-cols-3">
-          {[["Apply", "two minutes, mostly taps"], ["Talk", "I read it, then WhatsApp you"], ["Lift", "you do the reps, I do the thinking"]].map(([a, b], i) => (
-            <li key={a} className={cn("transition-opacity duration-500", sent && i !== 1 && "opacity-45")}>
-              <span className="h-md block">{a}</span>
-              <span className="mt-0.5 block text-mute">{b.charAt(0).toUpperCase() + b.slice(1)}</span>
-            </li>
-          ))}
-        </ol>
-        <p className={cn("mt-7 font-medium", sent && "hidden")}>Free to apply. Progress saves.</p>
       </Tile>
     </section>
   );

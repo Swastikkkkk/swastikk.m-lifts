@@ -2,11 +2,8 @@
    Labels are column names in Swastik's sheet and sl_app / sl_queue already sit in
    visitors' browsers, so labels, option strings and shapes here must not change. */
 import { BACKEND_ON, SL_CFG } from "@/config";
-import type { Kg } from "@/lib/plates";
 
 export const SECTIONS = ["Basics", "Training", "Schedule", "Plan", "Contact"] as const;
-/** The pair of plates each finished section adds: 20 -> 70 -> 120 -> 170 -> 210 -> 230. */
-export const SECTION_KG: Kg[] = [25, 25, 25, 20, 10];
 
 interface Base { s: number; label: string; req: boolean; hint?: string }
 export type SliderStep = Base & { type: "slider"; min: number; max: number; def: number; unit: string };
@@ -99,7 +96,6 @@ export function validate(a: Answers, st: Step): string {
 /* ---------- progress ---------- */
 const lastOf = (i: number) => STEPS.reduce((n, s, k) => (s.s === i ? k : n), -1);
 export const sectionDone = (i: number, cur: number, all: boolean) => all || cur > lastOf(i);
-export const minutesLeft = (cur: number) => Math.max(1, Math.round(((STEPS.length - cur) * 6) / 60));
 export function nextLabel(a: Answers, cur: number, edit: boolean) {
   if (edit) return "Save";
   const st = STEPS[cur];

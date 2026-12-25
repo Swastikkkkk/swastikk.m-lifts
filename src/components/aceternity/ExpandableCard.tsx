@@ -134,7 +134,7 @@ function Stage({ shots, index, onIndex, onClosed, cardOf, sizes }: Props & { ind
         </div>
       </div>
       <div data-ui className="absolute inset-x-0 bottom-0 flex h-[88px] items-center gap-3 px-4 lg:px-8">
-        <Dialog.Title className="h-md min-w-0 flex-1 max-sm:text-[20px]" aria-live="polite">{shot.caption}</Dialog.Title>
+        <Dialog.Title className="sr-only" aria-live="polite">{shot.caption}</Dialog.Title>
         <button type="button" className={ui} aria-label="Previous photo" disabled={index === 0} onClick={() => go(-1)}><FiArrowLeft className="size-5" /></button>
         <button type="button" className={ui} aria-label="Next photo" disabled={index === shots.length - 1} onClick={() => go(1)}><FiArrowRight className="size-5" /></button>
         <button type="button" className={ui} aria-label="Close" onClick={close}><FiX className="size-5" /></button>

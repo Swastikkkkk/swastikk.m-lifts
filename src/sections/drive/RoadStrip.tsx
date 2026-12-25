@@ -83,8 +83,6 @@ export function RoadStrip() {
                 className="group relative block aspect-[4/5] w-full overflow-clip rounded-[20px] bg-black text-left text-white transition-[translate] duration-300 ease-rack hover:-translate-y-1.5"
               >
                 <img src={board(c)} width={c.photos[0].w} height={c.photos[0].h} loading="lazy" decoding="async" alt="" className={cn("absolute inset-0 size-full object-cover transition-[scale,filter] duration-700 ease-rack", i === on ? "scale-[1.04]" : "brightness-[.78] saturate-[.75] group-hover:brightness-95")} style={{ objectPosition: AT[c.n] ?? c.photos[0].pos }} />
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/85 to-transparent" />
-                <span className="absolute inset-x-0 bottom-0 block p-4 text-[29px] leading-[1.02] font-bold tracking-[-0.045em] text-balance lg:p-5 lg:text-[36px]">{c.name}</span>
               </button>
             </li>
           ))}

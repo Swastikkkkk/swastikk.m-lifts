@@ -23,16 +23,16 @@ window.__buildWorld=async function(onStage){
      photographs and how they are framed live in src/sections/drive/film/script.ts and arrive as
      window.__film, so the road, the phone and the reading version can never disagree.
      u runs 0..1 round the loop. photos[] is what stands beside the road there.
-     No weights on the boards and none on screen, except the one that matters: 230, chapter 10.
+     No weights anywhere, no bars and no plates, except once: 230, chapter 10.
      ---------------------------------------------------------------------------- */
   const FILM=window.__film;if(!FILM)throw new Error('the story is not in');
   const JOURNEY=[
     {name:'The joke',part:0,u:.008,side:1,kind:'photo',photos:[['bImg',.55]]},
     {name:'The first rep',u:.075,side:-1,kind:'photo',photos:[['gp11w',1.779],['gp17',.565]]},
-    {name:'The squat',u:.145,side:1,kind:'rack',photos:[['gp16',.549],['gp18',.566],['gp7',.562]]},
+    {name:'The squat',u:.145,side:1,kind:'photo',photos:[['gp16',.549],['gp18',.566],['gp7',.562]]},
     {name:'The ego',part:1,u:.215,side:-1,kind:'photo',photos:[['gp5',1.772]]},
-    {name:'The reality check',u:.295,side:1,kind:'bench',photos:[['gp14',.565],['gp12',.562]]},
-    {name:'The pull hill',u:.395,side:-1,kind:'photo',anim:'deadlift',photos:[['gp13',.564],['gp19',.566]]},
+    {name:'The reality check',u:.295,side:1,kind:'photo',photos:[['gp14',.565],['gp12',.562]]},
+    {name:'The pull hill',u:.395,side:-1,kind:'photo',photos:[['gp13',.564],['gp19',.566]]},
     {name:'The arms they laughed at',part:2,u:.500,side:1,kind:'photo',photos:[['gp4',.562],['gp20',.561]]},
     {name:'The turning point',u:.575,side:-1,kind:'photo',photos:[['gp10',.562],['gp9',.562]]},
     {name:'The reps nobody saw',part:3,u:.650,side:1,kind:'photo',ink:1,photos:[['gp15',.665],['gp8',.555]]},
@@ -47,9 +47,9 @@ window.__buildWorld=async function(onStage){
      driver. w is measured along the row; gear is the rack, bench or platform and where it stands. */
   const ROW={h:5.6,tw:5,gap:.3,edge:5.8,deg:30},ROWA=ROW.deg*Math.PI/180;
   JOURNEY.forEach(J=>{const h=J.id==='cp02'?5.4:J.id==='cp04'?6.2:J.id==='cp10'?6.4:J.id==='cp01'?8.2:J.photos.length>2?6.8:7.2,it=[];
-    J.photos.forEach(p=>it.push({p,w:h*p.ar}));if(J.final)it.push({void:1,w:h*.4615});if(J.kind==='rack')it.push({rack:1,w:5});
+    J.photos.forEach(p=>it.push({p,w:h*p.ar}));if(J.final)it.push({void:1,w:h*.4615});
     let x=0;it.forEach(q=>{q.x=x+q.w/2;x+=q.w+ROW.gap});const w=x-ROW.gap;it.forEach(q=>q.x-=w/2);
-    const low=J.kind==='bench'||J.kind==='trophy'||J.anim;J.row={h,it,w,y0:low?1.55:.62,low}});
+    const low=J.kind==='trophy';J.row={h,it,w,y0:low?1.55:.62,low}});
   const VEHS={
     car:{label:'Car',engine:650,max:30.8,slip:2.4,xw:1.05,zf:1.40,zb:-1.40,r:.46,rest:.42,steer:.55,roll:.02},
   };
@@ -477,19 +477,19 @@ window.__buildWorld=async function(onStage){
   // the pad has to hold the whole ring, not just the ramps, or the circle rides a slope
   PADS.push({x:RAMPYARD.x,z:RAMPYARD.z,y:BR_H,r:RING.r+5,f:RING.r+15});
   PADS.push({x:PEAK.x,z:PEAK.z,y:PEAK_H,r:8,f:16});
-  /* ---------- the outer valley: a stunt park, a UFO field, the 230 monument and a volcano ----------
+  /* ---------- the outer valley: a stunt park, a UFO field and a volcano ----------
      All of it sits outside the loop, on land the valley gained when it was widened, and each
      one gets a dirt track off the main road so you can find it without the map. */
-  const VZ={stunt:{x:12,z:176,r:60},ufo:{x:-208,z:-58,r:17},monu:{x:40,z:-194,r:46},volc:{x:-196,z:190,R:88,H:54,cr:13}};
-  PADS.push({x:VZ.stunt.x,z:VZ.stunt.z,y:.6,r:VZ.stunt.r,f:VZ.stunt.r+26},{x:VZ.ufo.x,z:VZ.ufo.z,y:.6,r:VZ.ufo.r,f:VZ.ufo.r+22},{x:VZ.monu.x,z:VZ.monu.z,y:.6,r:VZ.monu.r,f:VZ.monu.r+22});
+  const VZ={stunt:{x:12,z:176,r:60},ufo:{x:-208,z:-58,r:17},volc:{x:-196,z:190,R:88,H:54,cr:13}};
+  PADS.push({x:VZ.stunt.x,z:VZ.stunt.z,y:.6,r:VZ.stunt.r,f:VZ.stunt.r+26},{x:VZ.ufo.x,z:VZ.ufo.z,y:.6,r:VZ.ufo.r,f:VZ.ufo.r+22});
   function volcH(x,z){const v=VZ.volc,d=Math.hypot(x-v.x,z-v.z);if(d>v.R)return -99;const hc=q=>v.H*Math.pow(1-q/v.R,1.35);
     if(d<v.cr){const hr=hc(v.cr),fl=hr-9;return fl+(hr-fl)*(d/v.cr)**2}
     return hc(d)*(1+(fbm2(x*.07,z*.07)-.5)*.18*Math.min(1,(d-v.cr)/10))}
   const SPURS=[];
   function spurTo(q,stop){let bi=0,bd=1e9;for(let i=0;i<N;i+=2){const d=(SAMP[i].x-q.x)**2+(SAMP[i].z-q.z)**2;if(d<bd){bd=d;bi=i}}
     const p=SAMP[bi],dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz),L=l-stop,pts=[];for(let s=7;s<=L;s+=2)pts.push([p.x+dx/l*s,p.z+dz/l*s]);SPURS.push(pts)}
-  spurTo(VZ.stunt,VZ.stunt.r-6);spurTo(VZ.ufo,VZ.ufo.r-2);spurTo(VZ.monu,VZ.monu.r-8);spurTo(VZ.volc,VZ.volc.R*.92);
-  function zoneHit(x,z,m=0){for(const k of ['stunt','ufo','monu']){const q=VZ[k];if((x-q.x)**2+(z-q.z)**2<(q.r+m)**2)return true}
+  spurTo(VZ.stunt,VZ.stunt.r-6);spurTo(VZ.ufo,VZ.ufo.r-2);spurTo(VZ.volc,VZ.volc.R*.92);
+  function zoneHit(x,z,m=0){for(const k of ['stunt','ufo']){const q=VZ[k];if((x-q.x)**2+(z-q.z)**2<(q.r+m)**2)return true}
     const v=VZ.volc;if((x-v.x)**2+(z-v.z)**2<(v.R*.8+m)**2)return true;
     for(const S2 of SPURS)for(let i=0;i<S2.length;i+=2){const dx=S2[i][0]-x,dz=S2[i][1]-z;if(dx*dx+dz*dz<(5+m)*(5+m))return true}return false}
   /* ---------- one world heightfield: rolling land, a real mountain, a pond basin, a valley rim ---------- */
@@ -946,52 +946,6 @@ window.__buildWorld=async function(onStage){
     const top=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t}));top.position.y=.0815;top.receiveShadow=true;g.add(top);return g}
   const FLOOR=.082;
   /* the squat: a power rack, the bar waiting on the hooks */
-  function rackGear(side){const K=kit(),F=[],X=.56,Z=.48,P=.072,H=2.16,C=INKC,f=FLOOR;
-    [-1,1].forEach(sx=>{[-1,1].forEach(sz=>{const x=sx*X,z=sz*Z;K.box(0,C,x,f+H/2,z,P,H,P,.008);
-        for(let y=.3;y<H-.12;y+=.075)K.lathe(0,[[0,0,0x4a4e56],[0,.0115,0x4a4e56]].reverse(),[x,f+y,z+P/2+.0008],8,'z')});
-      K.box(0,C,sx*X,f+P/2,0,P,P,Z*2+.34,.008);K.box(0,C,sx*X,f+H-P/2,0,P,P,Z*2-P,.008);
-      // safety arm with a pale wear strip, J hook with a steel pin
-      K.box(0,C,sx*X,f+.78,0,.05,.09,Z*2-P,.006);K.box(0,0xe4e6ea,sx*X,f+.831,0,.04,.012,Z*2-P-.02,.003);
-      K.box(0,0xe4e6ea,sx*X,f+1.4,Z+P/2+.045,.05,.022,.1,.004);K.box(0,C,sx*X,f+1.355,Z+P/2+.045,.056,.07,.1,.006);K.box(0,C,sx*X,f+1.42,Z+P/2+.103,.056,.11,.016,.005);K.box(0,C,sx*X,f+1.42,Z+P/2+.006,.056,.17,.012,.004);
-      // plates waiting on the back uprights
-      [[.5,[20,20]],[1.02,[15,10]]].forEach(([y,L])=>{K.rod(1,STEEL,sx>0?X+P/2:-X-P/2-.26,sx>0?X+P/2+.26:-X-P/2,.024,14)([0,f+y,-Z]);
-        let q=X+P/2+.012;L.forEach(kg=>{const t=PSPEC[kg][0];plateAt(K,kg,sx*(q+t/2),f+y-.001,-Z,40);q+=t+.002;if(kg===L[1])F.push([kg,sx*(q-.002-Math.min(.011,t*.2)),sx,f+y,-Z])})})});
-    K.box(0,C,0,f+H-P/2,-Z,X*2-P,P,P,.008);K.box(0,C,0,f+P/2,-Z,X*2-P,P,P,.008);K.rod(1,STEEL,-X+P/2,X-P/2,.017,14)([0,f+H-P/2,Z]);
-    const by=f+1.411+.0145,bz=Z+P/2+.05,bf=[];staticBar(K,side,by,bz,.0012,X,52,bf);
-    const g=K.build(),n=numbers(bf);n.position.set(0,by-.02,bz);g.add(n);
-    F.forEach(([kg,x,s,y,z])=>{const q=numbers([[kg,x,s]]);q.position.set(0,y,z);g.add(q)});return g}
-  /* the bench: his 80 did not move here. The 120 that did is what is racked. */
-  function benchGear(side){const K=kit(),F=[],W=0xe4e6ea,f=FLOOR,X=.52,Z=-.5;
-    // pad: two pieces of upholstery on a spine
-    K.box(0,0x202227,0,f+.4,.16,.3,.085,1.24,.026);K.box(0,W,0,f+.345,.16,.24,.022,1.16,.004);K.box(0,W,0,f+.3,.1,.07,.07,1.3,.008);
-    K.box(0,W,0,f+.15,.62,.07,.3,.07,.008);K.box(0,W,0,f+.03,.62,.52,.06,.07,.008);
-    [-1,1].forEach(s=>{K.box(0,W,s*X,f+.5,Z,.075,1.0,.075,.008);K.box(0,W,s*X,f+.03,Z+.06,.075,.06,.62,.008);
-      for(let y=.55;y<.9;y+=.06)K.lathe(0,[[0,0,0x6b7078],[0,.0115,0x6b7078]].reverse(),[s*X,f+y,Z+.0385],8,'z');
-      K.box(0,INKC,s*X,f+.965,Z+.075,.06,.07,.08,.006);K.box(0,INKC,s*X,f+1.03,Z+.121,.06,.12,.014,.005);
-      K.box(0,INKC,s*X,f+.5,Z+.34,.05,.06,.62,.006);K.box(1,STEEL,s*X,f+.535,Z+.34,.04,.012,.6,.003)});
-    K.box(0,W,0,f+.3,Z,X*2-.075,.07,.07,.008);K.box(0,W,0,f+.03,Z-.02,X*2-.075,.06,.07,.008);
-    const by=f+1.0+.0145,bz=Z+.078;staticBar(K,side,by,bz,.0012,X,52,F);const g=K.build(),n=numbers(F);n.position.set(0,by-.02,bz);g.add(n);return g}
-  /* the pull: the bar rides two posts where the hands would be. set(0) is on the floor,
-     set(1) is lockout. The middle leaves first, the shaft bends, then the plates break. */
-  function pullGear(side){const root=new THREE.Group(),f=FLOOR,GR=.33,B=.03,LOCK=.78;
-    {const K=kit();[-1,1].forEach(s=>{K.box(0,INKC,s*GR,f+.012,-.1,.16,.024,.3,.006);K.box(0,INKC,s*GR,f+.49,-.13,.07,.96,.05,.008);K.box(1,STEEL,s*GR,f+.49,-.1,.028,.9,.014,.003);K.box(0,0xe4e6ea,s*GR,f+LOCK+B,-.103,.066,.008,.012,.002)});root.add(K.build())}
-    const bar=new THREE.Group();root.add(bar);
-    const ks=kit();ks.lathe(1,shaftProf(),[0,0,0],14);const sg=ks.build(),sm=sg.children[0].geometry,p0=sm.attributes.position.array.slice();sm.attributes.position.setUsage(THREE.DynamicDrawUsage);bar.add(sg);
-    {const K=kit();[-1,1].forEach(s=>{K.box(0,INKC,s*GR,-.004,-.088,.075,.12,.03,.006);K.box(0,INKC,s*GR,-.026,-.035,.05,.018,.09,.004);K.box(0,INKC,s*GR,-.006,.018,.05,.05,.012,.004)});bar.add(K.build())}
-    const ends=[1,-1].map(s=>{const K=kit(),F=[],g=new THREE.Group();K.at=[-s*SHOULDER,0,0];barEnd(K,s,side,0,0,52,F);g.add(K.build());const n=numbers(F);n.position.x=-s*SHOULDER;g.add(n);bar.add(g);return {g,s}});
-    let was=-1;const set=p=>{if(Math.abs(p-was)<.0004)return;was=p;const lift=p*(LOCK-.225+B),b=Math.min(lift,B),T=whip(b,GR,0,0),a=sm.attributes.position.array,th=2*b/(SHOULDER-GR);
-      bar.position.y=f+.225+lift;for(let i=0;i<a.length;i+=3){const q=T(p0[i],p0[i+1],p0[i+2]);a[i]=q[0];a[i+1]=q[1]}sm.attributes.position.needsUpdate=true;
-      ends.forEach(({g,s})=>{g.position.set(s*SHOULDER,-b,0);g.rotation.z=-s*th})};
-    set(0);return {root,set}}
-  const plateList=[];let platesGot=0;
-  const roadPM=coatM.clone();roadPM.color.setScalar(.80);roadPM.specular.setHex(0x1a1b1d);
-  (function(){const PD=[[25],[20],[15],[10]],NP=24,geo={};
-    for(let i=0;i<NP;i++){let u=(i+.5)/NP;if(JOURNEY.some(J=>Math.abs(J.u-u)<.014))u+=.02;if(u>.97)u=.94;
-      const {p,n,tg}=at(u),off=[-1.4,0,1.4][i%3],[kg]=PD[i%4];
-      /* competition bumpers at a little over twice life size, stood on edge on the tarmac and turned to the driver */
-      if(!geo[kg]){const K=kit(),t=PSPEC[kg][0],d=t/2-Math.min(.011,t*.2);plateAt(K,kg,0,0,0,LOW?32:44);geo[kg]=[K.build().children[0].geometry,numbers([[kg,-d,-1],[kg,d,1]]).geometry]}
-      const g=new THREE.Group(),disc=new THREE.Mesh(geo[kg][0],roadPM);disc.castShadow=!LOW;disc.scale.setScalar(2.5);g.add(disc);const num=new THREE.Mesh(geo[kg][1],numM);num.scale.setScalar(2.5);g.add(num);
-      const y0=p.y+.135+.225*2.5;g.position.set(p.x+n.x*off,y0,p.z+n.z*off);g.rotation.y=Math.atan2(-tg.z,tg.x)+[.32,-.24,.12][i%3];S.add(g);plateList.push({g,kg,y0,got:false,ph:i*.7})}})();
   /* ---------- boost pads on the straights ---------- */
   const padList=[];let padT=0,padCool=0;
   (function(){const c=document.createElement('canvas');c.width=128;c.height=160;const x=c.getContext('2d');
@@ -1005,7 +959,7 @@ window.__buildWorld=async function(onStage){
     for(let u=.04;u<.96;u+=.004){const t1=at(u-.01).tg,t2=at(u+.01).tg,k=Math.acos(Math.max(-1,Math.min(1,t1.x*t2.x+t1.z*t2.z)));
       if(Math.abs(hAt(u+.01)-hAt(u-.01))>.25)continue;
       if(JOURNEY.some(J=>Math.abs(J.u-u)<.012))continue;
-      const q=at(u).p;if(plateList.some(P=>Math.hypot(P.g.position.x-q.x,P.g.position.z-q.z)<8))continue;
+      
       cand.push([u,k])}
     cand.sort((A,B)=>A[1]-B[1]);for(const [u] of cand){if(us.length>=5)break;if(us.some(v=>Math.abs(v-u)<.12&&Math.abs(v-u)<.88))continue;us.push(u)}
     us.forEach((u,i)=>{const {p,tg}=at(u),m=new THREE.Mesh(geoP,mat);m.position.set(p.x,p.y+.12,p.z);m.rotation.y=Math.atan2(tg.x,tg.z)+Math.PI;S.add(m);
@@ -1182,7 +1136,7 @@ window.__buildWorld=async function(onStage){
     const {nx,nz,data,OFF,W}=HF,H=new Float32Array(nx*nz*4),V=VZ.volc;
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j,x=-WS+i*ES,z=WS-j*ES,h=data[i][j]-OFF;let d=1-SM((HF.slope(x,z)-.45)/.4);
       const pd=Math.hypot(x-POND.x,z-POND.z),pr=pondR(x,z);if(pd<pr*1.22)d*=SM((pd-pr*1.02)/(pr*.2));if(Math.hypot(x-V.x,z-V.z)<V.R*1.05)d=0;
-      for(const q of ['stunt','ufo','monu']){const Z=VZ[q];d*=SM((Math.hypot(x-Z.x,z-Z.z)-Z.r+4)/7)}
+      for(const q of ['stunt','ufo']){const Z=VZ[q];d*=SM((Math.hypot(x-Z.x,z-Z.z)-Z.r+4)/7)}
       {const q=Math.hypot(x-PG.x,z-PG.z);d*=SM((q-15)/7)}
       d*=1-SM((h-26)/12);H[k*4]=h-.02;H[k*4+1]=d;H[k*4+2]=W[k*4+2]}
     const tH=new THREE.DataTexture(H,nz,nx,THREE.RGBAFormat,THREE.FloatType);tH.magFilter=tH.minFilter=THREE.NearestFilter;tH.needsUpdate=true;WU.tH.value=tH;
@@ -1293,7 +1247,7 @@ window.__buildWorld=async function(onStage){
   await onStage(4);
   let rideOn=false; // the car is driving itself (see "ride along")
   /* ---------- stations ---------- */
-  const stations=[],pulls=[];
+  const stations=[];
   /* Boards are the bulk of the draw calls out here and almost all of them are behind you or
      over a hill at any moment. A cheap distance check every eighth frame keeps only the ones
      you could actually be looking at in the render list. */
@@ -1344,11 +1298,8 @@ window.__buildWorld=async function(onStage){
     {const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(F.u,2));q.setIndex(F.i);const m=new THREE.Mesh(q,shoeM);m.renderOrder=1;g.add(m)}
     staticBox(x,y+1.6,z,(R.it.filter(q=>!q.rack).reduce((a,q)=>a+q.w+.3,0))/2,1.6,.25,ry);
     if(G){const s2=new THREE.Group(),gy=gh(gx,gz);s2.position.set(gx,gy-.02,gz);g.add(s2);
-      if(J.kind==='rack'){s2.scale.setScalar(1.7);s2.add(platform(2.84,2.3,[[-.8,.58,.3,.3,.35],[.8,.58,.3,.3,.35],[-.75,-.48,.3,.3,.5],[.75,-.48,.3,.3,.5],[0,0,.8,.75,.3]],1.1),rackGear([25,25,10]));staticBox(G.x,y+1.8,G.z,1.5,1.8,1.3,ry)}
-      if(J.kind==='bench'){s2.scale.setScalar(1.75);s2.add(platform(2.7,2.1,[[-.8,-.42,.32,.36,.4],[.8,-.42,.32,.36,.4],[0,.16,.36,.8,.6]],1.1),benchGear([25,25]));staticBox(G.x,y+.9,G.z,1.4,.9,1.3,ry)}
-      if(J.anim==='deadlift'){s2.scale.setScalar(1.95);s2.add(platform(2.84,1.86,[[-.8,.02,.34,.42,.6],[.8,.02,.34,.42,.6],[0,-.08,.5,.25,.35]],1.02));const P=pullGear([25,25,25,25,10,1.25]);P.root.position.z=.02;s2.add(P.root);pulls.push({set:P.set,J,p:0});staticBox(G.x,y+.6,G.z,2.3,.6,.8,ry)}
-      /* his 230, loaded the way the page loads it, in front of the photograph of him pulling it */
-      if(J.kind==='trophy'){const Q=kit(),FN=[];s2.scale.setScalar(1.95);s2.add(platform(2.84,1.75,[[-.83,.1,.36,.42,.65],[.83,.1,.36,.42,.65]],1.1));staticBar(Q,[25,25,20,15,10,5,2.5,2.5],FLOOR+.225,.1,0,.3,52,FN);s2.add(Q.build());const n=numbers(FN);n.position.set(0,FLOOR+.225,.1);s2.add(n);staticBox(G.x,y+.6,G.z,2.3,.6,.8,ry)}}
+      /* the one loaded bar on this road, in front of the photograph of him pulling it */
+      if(J.kind==='trophy'){const Q=kit(),FN=[];s2.scale.setScalar(1.95);s2.add(platform(2.84,1.75,[[-.83,.1,.36,.42,.65],[.83,.1,.36,.42,.65]],1.1));staticBar(Q,[25,25,20,15,10,5,2.5,2.5],FLOOR+.225,.1,0,.3,52,FN);s2.add(Q.build());staticBox(G.x,y+.6,G.z,2.3,.6,.8,ry)}}
     CULL.push(g);
     stations.push(J);
   });
@@ -1435,7 +1386,7 @@ window.__buildWorld=async function(onStage){
      const nx=-tz/l*3,nz=tx/l*3,[x,z]=pts[i];pos.push(x+nx,HF.h(x+nx,z+nz)+.09,z+nz,x-nx,HF.h(x-nx,z-nz)+.09,z-nz);uv.push(0,i*.6,1,i*.6);if(i)idx.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
      const m=new THREE.Mesh(g,dirtM);m.receiveShadow=true;S.add(m)});
-   const SIGN=[['Stunt park','Mega ramp, giant pins, trampolines'],['The UFO','Drive under the light'],['The big bar','A barbell the size of a bridge'],['The volcano','Hot. Do not swim.']];
+   const SIGN=[['Stunt park','Mega ramp, giant pins, trampolines'],['The UFO','Drive under the light'],['The volcano','Hot. Do not swim.']];
    SPURS.forEach((pts,i)=>{if(pts.length<8)return;const [x,z]=pts[5],[x2,z2]=pts[6],dx=x2-x,dz=z2-z,l=Math.hypot(dx,dz)||1,sx=x-dz/l*5.5,sz=z+dx/l*5.5;
      signPost(sx,sz,HF.h(sx,sz),SIGN[i][0],SIGN[i][1],i%2===1,Math.atan2(-dx,-dz))})}
   /* --- stunt park ---
@@ -1539,20 +1490,6 @@ window.__buildWorld=async function(onStage){
       [120,92,64].forEach(r=>{x.beginPath();x.arc(128,128,r,0,6.283);x.stroke()});for(let i=0;i<6;i++){const a=i/6*6.283;x.beginPath();x.arc(128+Math.cos(a)*92,128+Math.sin(a)*92,14,0,6.283);x.fill()}x.beginPath();x.arc(128,128,30,0,6.283);x.fill()}
     const crop=new THREE.Mesh(new THREE.PlaneGeometry(30,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));crop.position.set(q.x,gy+.06,q.z);S.add(crop);
     return {g,gy,lm,bm,x:q.x,z:q.z,hit:false,cool:false,abT:0,t:0}})();
-  /* --- the 230: a barbell the size of a bridge, and a kettlebell to match --- */
-  (function(){const q=VZ.monu,gy=HF.h(q.x,q.z),g=new THREE.Group();g.position.set(q.x,gy,q.z);S.add(g);
-    /* the same bar and the same eight pairs as the page, at thirty-five times life size */
-    const G=35.5,K=kit(),F=[],st=new THREE.Group();st.scale.setScalar(G);g.add(st);staticBar(K,[25,25,20,15,10,5,2.5,2.5],.236,0,0,.3,LOW?40:56,F);
-    [-1,1].forEach(s=>K.box(0,0xdfe2e7,s*.81,.004,0,.4,.018,.34,.004));st.add(K.build());const nm=numbers(F);nm.position.y=.236;st.add(nm);
-    [1,-1].forEach(sd=>staticBox(q.x+sd*28.7,gy+8,q.z,5.3,8,8));
-    const kb=new THREE.Group();kb.position.set(-34,0,22);g.add(kb);{const K=kit(),I=0x2a2c31,pr=[[0,0,I],[0,3.6,I],[.3,4.1,I]];
-      for(let i=1;i<=22;i++){const a=-.93+i/22*(1.35+.93);pr.push([6.1+6.6*Math.sin(a)-.55,6.9*Math.cos(a),i===12||i===13?0xf4b400:I])}pr.push([12,0,I]);K.lathe(0,pr,[0,0,0],36,'y');
-      const R=[],N=34;for(let i=0;i<=N;i++){const t=i/N,a=Math.PI*(1.12-1.24*t),cx=Math.cos(a)*(4.3-.35*Math.sin(Math.PI*t)),cy=11.4+Math.max(-1.6,Math.sin(a)*4.5),r=1.02+.42*Math.pow(Math.abs(2*t-1),3),nx=Math.cos(a),ny=Math.sin(a),ring=[];
-        for(let j=0;j<16;j++){const b=j/16*Math.PI*2;ring.push([cx+nx*Math.cos(b)*r,cy+ny*Math.cos(b)*r,Math.sin(b)*r*1.12])}R.push(ring)}K.skin(0,R,I);kb.add(K.build())}
-    {const b=new CANNON.Body({mass:0,material:oM});b.addShape(new CANNON.Sphere(6.5));b.position.set(q.x-34,gy+6.4,q.z+22);world.addBody(b)}
-    /* plate steel left to rust, like any big piece that lives outdoors */
-    {const rust=(m0,k)=>wornM(0x46291b,0x241812,.60,{specular:0x120c08,shininess:8});const cm=rust();g.traverse(o=>{if(o.isMesh&&o!==nm&&o.material&&!Array.isArray(o.material))o.material=cm});nm.material=nm.material.clone();nm.material.color.setScalar(.30)}
-    signPost(q.x,q.z+16,gy,'The big bar','Drive under it',true,0)})();
   /* --- the volcano: basalt cone, a lava lake, three flows and a smoke column --- */
   const VOLC=(function(){const v=VZ.volc,fy=HF.h(v.x,v.z),lavaM=new THREE.MeshBasicMaterial({color:0xff5a1f,side:THREE.DoubleSide});
     const disc=new THREE.Mesh(new THREE.CircleGeometry(v.cr*.85,32).rotateX(-Math.PI/2),lavaM);disc.position.set(v.x,fy+.5,v.z);S.add(disc);
@@ -1724,7 +1661,6 @@ window.__buildWorld=async function(onStage){
   const LAP_TARGET=Math.round(80000*MK/1000)*1000;
   const MISSIONS=[
     {id:'rings',name:'Ring run',hint:'Drive through all six gold rings',goal:6},
-    {id:'plates',name:'Load the bar',hint:'Drive through all 24 plates on the road',goal:24},
     {id:'cones',name:'Cone slalom',hint:'Knock over seven cones at the playground',goal:7},
     {id:'swim',name:'Take it swimming',hint:'Drive into the pond and wade through',goal:1},
     {id:'air',name:'Send it',hint:'Catch a full second of air off a ramp',goal:1},
@@ -1744,7 +1680,6 @@ window.__buildWorld=async function(onStage){
     missC.textContent=n+' of '+MISSIONS.length;
     if(!m){missH.textContent='All missions cleared';missS.textContent='You ate. No crumbs left.';missP.textContent=''}
     else{missH.textContent=m.name;missS.textContent=m.hint;missP.textContent=m.goal>1?Math.min(m.prog,m.goal)+' of '+m.goal:''}
-    plateList.forEach(P=>{P.g.visible=missOn&&!P.got}); // the road belongs to the story until somebody asks for missions
     missEl.classList.add('fresh');clearTimeout(missEl._t);missEl._t=setTimeout(()=>missEl.classList.remove('fresh'),6500);
     rings.forEach((r,i)=>{r.g.visible=missOn&&!!m&&m.id==='rings'&&i===ringIdx&&!r.done})}
   function missSet(id,v){const m=MISSIONS.find(x=>x.id===id);if(!m||m.done)return;
@@ -2536,21 +2471,22 @@ window.__buildWorld=async function(onStage){
      the story, where the car holds the road for a few seconds and the picture takes over. Space moves on. */
   const curl=t=>String(t).replace(/(^|\s)'/g,'$1\u2018').replace(/'/g,'\u2019');
   const CHU=JOURNEY.map((J,i)=>{if(!i)return 0;const gap=(J.u-JOURNEY[i-1].u)*TLEN;return J.u-Math.min(42,gap*.76)/TLEN});
-  const SH=FILM.SHOTS,SND2=FILM.sound,FL=t=>({k:'L',t}),FQ=t=>({k:'Q',t}),of=(i,k)=>SH[i].say.filter(q=>!k||q.k===k);
-  const W_=(cam,say,o)=>Object.assign({cam,say},o),P_=(p,o)=>Object.assign({p,say:SH[p].say||[]},o),T_=(p,cam,o)=>Object.assign({title:FILM.PARTS[SH[p].part].name,at:p,cam,say:[]},o);
+  const SH=FILM.SHOTS,SND2=FILM.sound,of=(i,k)=>(SH[i].say||[]).filter(q=>!k||q.k===k);
+  /* W_: the moving car, with or without a line over it (at: whose light and music). P_: a shot of the film, full screen. */
+  const W_=(cam,say,o)=>Object.assign({cam,say:say||[]},o),P_=(p,o)=>Object.assign({p,say:SH[p].say||[]},o);
   const SCENES=[
-    [T_(0,'low'),W_('side',of(1)),P_(2),P_(3),W_('away',of(4),{lv:.6,w:2.2})],
-    [W_('front',of(5)),P_(5,{say:[],dur:1.7}),P_(6,{say:of(6)}),P_(7)],
-    [P_(8),P_(9),W_('wheel',[],{dur:2.2})],
-    [T_(10,'high'),P_(11),W_('front',of(12,'L'),{w:1.35}),P_(12,{say:of(12,'Q')})],
+    [W_('low',[],{at:0,dur:2.8}),P_(1),P_(2),P_(3),W_('away',[],{lv:.6,w:2.2,dur:2.2})],
+    [W_('front',[],{dur:2.4}),P_(5),P_(6),P_(7)],
+    [P_(8),P_(9),W_('wheel',[],{dur:2.6})],
+    [W_('high',[],{at:10,dur:2.8}),P_(11),P_(12)],
     [P_(13),P_(14)],
-    [W_('low',of(15),{w:.7}),P_(15,{say:[],dur:1.9}),P_(16),W_('far',of(17))],
-    [T_(18,'low',{sky:'gold'}),P_(19),P_(20),P_(21),P_(22)],
-    [W_('front',of(23),{w:1.3}),P_(23,{say:[],dur:1.8}),P_(24)],
-    [T_(25,'far'),P_(26),P_(27),W_('far',[SH[28].say[0]],{sky:'night',skyT:3,lv:.12,w:.5}),W_('wheel',[SH[28].say[1]],{w:.45}),W_('side',of(29),{at:29,sky:'dawn',skyT:9,w:.6}),W_('front',of(30),{w:1.2})],
-    [T_(31,'high',{sky:'night',skyT:4,heart:1}),W_('board',of(32),{at:32,heart:1}),P_(33,{say:[],dur:5.8,rec:1}),P_(34),P_(35)],
-    [T_(36,'low',{sky:'grey',skyT:5}),W_('side',of(37),{w:.55}),W_('wheel',of(38),{w:.16}),P_(39),W_('far',of(40),{sky:'dawn',skyT:6,w:.8}),W_('front',of(41),{sky:'gold',skyT:5,w:1.2})],
-    [T_(42,'high'),W_('front',of(43),{w:1.2}),P_(44),P_(45,{say:[]}),P_(46)],
+    [W_('low',[],{w:.7,dur:2.4}),P_(15),P_(16),W_('far',[],{dur:2.6})],
+    [W_('low',[],{at:18,sky:'gold',dur:2.6}),P_(19),P_(20),P_(21),P_(22)],
+    [W_('front',[],{w:1.3,dur:2.8}),P_(23),P_(24)],
+    [W_('far',[],{at:25,dur:2.8}),P_(26),P_(27),W_('far',of(28),{sky:'night',skyT:3,lv:.12,w:.5}),W_('side',of(29),{at:29,sky:'dawn',skyT:9,w:.6}),W_('front',[],{w:1.2,dur:4.4})],
+    [W_('high',[],{at:31,sky:'night',skyT:4,heart:1,dur:3}),W_('board',[],{at:32,heart:1,dur:3}),P_(33,{rec:1}),P_(34),P_(35)],
+    [W_('low',[],{at:36,sky:'grey',skyT:5,dur:2.6}),W_('side',of(37),{w:.55}),W_('wheel',[],{w:.16,dur:2.4}),P_(39),P_(40),W_('front',[],{sky:'gold',skyT:5,w:1.2,dur:3})],
+    [W_('high',[],{at:42,dur:2.8}),P_(43),P_(44),P_(45),P_(46)],
     [W_('far',[],{dur:2.4})],
   ];
   /* the four turns: the insult, the answer, the record, the arms now */
@@ -2558,9 +2494,9 @@ window.__buildWorld=async function(onStage){
   const MUS=(()=>{let last=null;return SH.map((s,i)=>last=s.music||(!i||SH[i-1].part!==s.part)&&s.music!==null?Object.assign({fade:1.6},s.music||{id:FILM.PARTS[s.part].id}):last)})();
   const TALE={on:false,ch:-1,seq:[],k:-1,t:0,dur:0,clock:0,now:'',duck:0,over:false,sc:-1};
   let cutOn=false,filmFull=false;const auto=()=>rideOn||cutOn;
-  const scLen=c=>c.dur||(c.title?2.7:c.say.length?c.say.reduce((n,q)=>n+FILM.sayLen(q)+.12,.3):c.p!==undefined?FILM.shotLen(SH[c.p]):2);
+  const scLen=c=>c.dur||(c.p!==undefined&&!c.say.length?FILM.shotLen(SH[c.p]):c.say.length?c.say.reduce((n,q)=>n+FILM.sayLen(q)+.12,.3):2);
   /* scenes laid out as a line of items, one thought each */
-  function items(ch){const out=[];SCENES[ch].forEach((c,n)=>{const w=c.w||(c.p!==undefined?.4:1);if(c.title||!c.say.length)out.push({n,c,w,first:1,dur:scLen(c),t:c.title||'',k:c.title?'title':'',must:c.title||c.p!==undefined&&TURN[ch]});
+  function items(ch){const out=[];SCENES[ch].forEach((c,n)=>{const w=c.w||(c.p!==undefined?.4:1);if(!c.say.length)out.push({n,c,w,first:1,dur:scLen(c),t:'',k:'',must:c.p!==undefined&&TURN[ch]});
       else c.say.forEach((q,i)=>out.push({n,c,w,first:!i,dur:FILM.sayLen(q)+(i?.12:.42),t:q.t,k:q.k.toLowerCase(),must:q.k!=='L'}))});return out}
   const tellBox=$('#dtell'),shotEl=$('#dshot'),insEl=$('#dins');
   function tellShow(it){const old=tellBox.lastElementChild;TALE.now=it.t;if(old)(window.gsap?gsap.to(old,{autoAlpha:0,duration:.18,overwrite:true,onComplete:()=>old.remove()}):old.remove());
@@ -2571,7 +2507,7 @@ window.__buildWorld=async function(onStage){
     const w=[];const ws=it.t.split(' ');d.textContent='';ws.forEach((q,i)=>{const s=document.createElement('span');s.textContent=q;d.append(s,i<ws.length-1?' ':'');w.push(s)});
     const L=[];let y=null;w.forEach(s=>{const o=s.offsetTop;if(y===null||Math.abs(o-y)>6){L.push([]);y=o}L[L.length-1].push(s.textContent)});
     d.innerHTML='';const rows=L.map(q=>{const m=document.createElement('span'),i=document.createElement('span');m.className='ln';i.textContent=q.join(' ');m.append(i);d.append(m);return i});
-    gsap.fromTo(rows,{yPercent:120},{yPercent:0,duration:it.k==='title'?.95:.65,ease:'expo.out',stagger:.07,delay:it.first?.12:.04})}
+    gsap.fromTo(rows,{yPercent:120},{yPercent:0,duration:.65,ease:'expo.out',stagger:.07,delay:it.first?.12:.04})}
   /* ---- a photograph fills the screen, moved exactly the way the film moves it ---- */
   let shotTl=null;const PICS=new Map(),pic=n=>{let im=PICS.get(n);if(!im){im=new Image();im.decoding='async';im.src=FILM.srcOf(n);PICS.set(n,im);im.decode&&im.decode().catch(()=>{})}return im};
   function warmPics(ch){for(let i=ch;i<=ch+1&&i<13;i++)SCENES[i].forEach(c=>{if(c.p!==undefined)(SH[c.p].cuts||[]).forEach(q=>pic(q.pic))})}
@@ -2717,7 +2653,6 @@ window.__buildWorld=async function(onStage){
     c.strokeStyle='#cdbf9f';c.lineWidth=5;SPURS.forEach(pts=>{c.beginPath();pts.forEach(([x,z],i)=>i?c.lineTo(x*k,z*k):c.moveTo(x*k,z*k));c.stroke()});
     dot(VZ.volc.x,VZ.volc.z,VZ.volc.R*.8*k,'#6b7078');dot(VZ.volc.x,VZ.volc.z,VZ.volc.cr*k,'#ff7a2a');
     dot(VZ.stunt.x,VZ.stunt.z,VZ.stunt.r*k,'#cfd3d9');dot(VZ.ufo.x,VZ.ufo.z,VZ.ufo.r*k,'#cfd3d9');
-    c.fillStyle='#cfd3d9';c.fillRect((VZ.monu.x-36)*k,(VZ.monu.z-9)*k,72*k,18*k);
     c.strokeStyle='#8d929b';c.lineWidth=6*k;c.beginPath();BSAMP.forEach((p,i)=>i?c.lineTo(p.x*k,p.z*k):c.moveTo(p.x*k,p.z*k));c.stroke();
     c.beginPath();c.arc(RING.x*k,RING.z*k,RING.r*k,0,6.283);c.stroke();
     c.strokeStyle='#9da2ab';c.lineWidth=8.5*k;c.beginPath();MAPS.forEach((p,i)=>i?c.lineTo(p.x*k,p.z*k):c.moveTo(p.x*k,p.z*k));c.closePath();c.stroke();
@@ -2742,7 +2677,7 @@ window.__buildWorld=async function(onStage){
     {const mC=curMission();
      if(missOn&&mC&&mC.id==='rings'){const qA=rings[ringIdx];if(qA&&!qA.done){mark(qA.pos.x,qA.pos.z,big?6:4,'#f4b400','#0f1013');if(big)text('Ring '+(ringIdx+1)+' of 6',qA.pos.x,qA.pos.z,12)}}}
     mark(PEAK.x,PEAK.z,(big?6:4)+(atSummit?Math.sin(t):0),'#ffffff','#5e6169');
-    if(big){[['Stunt park',VZ.stunt],['UFO',VZ.ufo],['The big bar',VZ.monu],['Pond',POND],['Playground',PG]].forEach(([s,q])=>text(s,q.x,q.z,0,0,500,MC.mute));
+    if(big){[['Stunt park',VZ.stunt],['UFO',VZ.ufo],['Pond',POND],['Playground',PG]].forEach(([s,q])=>text(s,q.x,q.z,0,0,500,MC.mute));
       text('Volcano',VZ.volc.x,VZ.volc.z,0,28,500,MC.mute);text('Summit',PEAK.x,PEAK.z,PEAK.x>0?-6:6,18,500,MC.mute)}
     c.translate(chassisB.position.x*sc,chassisB.position.z*sc);c.rotate(Math.PI-yaw);c.scale(px*(big?1.5:1.25),px*(big?1.5:1.25));c.fillStyle='#d01f2d';c.strokeStyle='#ffffff';c.lineWidth=1.6;c.beginPath();c.moveTo(0,-8);c.lineTo(5.6,6);c.lineTo(0,3);c.lineTo(-5.6,6);c.closePath();c.fill();c.stroke();c.restore()}
   function toggleMap(){const on=!bigmap.classList.contains('on');bigmap.classList.toggle('on',on);driving=!on;for(const k in key)key[k]=0;if(on)drawMap(bmc.getContext('2d'),bmc.width,true)}
@@ -3023,11 +2958,6 @@ window.__buildWorld=async function(onStage){
         skP.set(hp.x+skN.x*.035,hp.y+skN.y*.035,hp.z+skN.z*.035);skM.compose(skP,skQ,skS);
         skid.setMatrixAt(skI,skM);skI=(skI+1)%SKN;skid.count=Math.min(SKN,skid.count+1);skid.instanceMatrix.needsUpdate=true}}
     if(active&&driving){const cp=car.position;
-      if(missOn)for(let i=0;i<plateList.length;i++){const P=plateList[i];if(P.got)continue;
-        const dx=P.g.position.x-cp.x,dz=P.g.position.z-cp.z;
-        if(dx*dx+dz*dz<3.3*3.3&&Math.abs(P.g.position.y-cp.y)<3){P.got=true;P.g.visible=false;platesGot++;
-          if(auto()){missSet('plates',platesGot);continue}blip(640+P.kg*14,.14,.1);if(missOn)toastMsg(platesGot+' of '+plateList.length+' on the bar');missSet('plates',platesGot);
-          if(platesGot===plateList.length)setTimeout(()=>missOn&&toastMsg('Every plate loaded. Lift it.'),1800)}}
       padCool=Math.max(0,padCool-dt);
       if(padCool<=0&&!auto())for(let i=0;i<padList.length;i++){const Q=padList[i],dx=Q.x-cp.x,dz=Q.z-cp.z;
         if(dx*dx+dz*dz<2.7*2.7&&Math.abs(Q.y-cp.y)<2.5){padT=1.6;padCool=1.2;
@@ -3041,8 +2971,6 @@ window.__buildWorld=async function(onStage){
     if(frameN%10===0){const ni=Math.max(0,Math.min(1.8,(.48-hemi.intensity)*8));if(carHL)carHL.intensity=ni;headM.emissiveIntensity=1+ni*.5;npcHeadM.emissiveIntensity=.9+ni*.6;if(beams){const o=Math.min(.5,ni*.3);beams.m.opacity=o;beams.list.forEach(b=>b.visible=o>.02)}}
     if(active)for(let i=0;i<dyn.length;i++){const d=dyn[i];if(d.body.sleepState===2&&frameN%30)continue;d.mesh.position.copy(d.body.position);d.mesh.quaternion.copy(d.body.quaternion);if(d.body.position.y<-5){d.body.position.copy(d.home);d.body.quaternion.copy(d.q);d.body.velocity.setZero();d.body.angularVelocity.setZero()}}
     const tt=now/1000;/* the bar on the pull hill goes up with you: on the floor when it comes into view, locked out as you pass */
-    if(active)for(let i=0;i<pulls.length;i++){const a=pulls[i],dd=Math.hypot(a.J.pos.x-car.position.x,a.J.pos.z-car.position.z);if(dd>150)continue;
-      const w=SM((66-dd)/44);a.p+=(w-a.p)*Math.min(1,dt*2.6);a.set(a.p)}
     rings.forEach(q=>{if(q.g.visible){q.ring.rotation.z+=dt*1.5;q.ring2.rotation.z-=dt*2.1}});
     if(active&&driving)updTraffic(dt,now);
     if(active){WORLDFX(dt,now);WORLD2(dt,now)}
@@ -3224,7 +3152,7 @@ window.__buildWorld=async function(onStage){
   try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();draw();if(POST&&!POST.ok())POST.on=false,POST.free(),draw();firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
-  window.__dbg={filmT:t=>{TALE.t=-60;if(shotTl){shotTl.pause();shotTl.time(t)}},scene:(ch,n,t)=>{act=ch;TALE.over=false;if(!rideOn)setRide(true);progU=CHU[ch]+(chEnd(ch)-CHU[ch])*Math.min(.9,(n+.5)/SCENES[ch].length);runUp=false;__dbg.tp(progU);RD.u=progU;tellStop();setRide(true);tellChapter(ch);while(TALE.on&&TALE.seq[TALE.k].n<n)tellNext();if(t)SHOTCAM.t=t;if(shotTl)shotTl.time(t||0);wxT=.999;updBW()},SCENES,R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
+  window.__dbg={filmT:t=>{TALE.t=-60;if(shotTl){shotTl.pause();shotTl.time(t)}},scene:(ch,n,t)=>{act=ch;TALE.over=false;if(!rideOn)setRide(true);progU=CHU[ch]+(chEnd(ch)-CHU[ch])*Math.min(.9,(n+.5)/SCENES[ch].length);runUp=false;__dbg.tp(progU);RD.u=progU;tellStop();setRide(true);tellChapter(ch);while(TALE.on&&TALE.seq[TALE.k].n<n)tellNext();if(t)SHOTCAM.t=t;if(shotTl)shotTl.time(t||0);wxT=.999;updBW()},SCENES,R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
   return window.__drive;
 };
 })();
