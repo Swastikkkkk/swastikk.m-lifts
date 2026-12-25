@@ -134,16 +134,18 @@ window.__buildWorld=async function(onStage){
   const VEHS={
     car:{label:'Car',engine:650,max:30.8,slip:2.4,xw:1.05,zf:1.35,zb:-1.35,r:.46,rest:.42,steer:.55,roll:.02},
   };
-  /* el: how high the one sun stands (past 90 it is the moon, on the other side). cl: how much sky is clear. */
+  /* el: how high the one sun stands (past 90 it is the moon, on the other side). cl: how much sky is clear.
+     ph: how much of the sky is photographed, gr: how much of that is the overcast one, st: its tint. */
   const WEATHERS=[
-    {id:'day',label:'Day',bg:0xc9dcea,fog:[130,1900],hemi:.92,sun:0xfff0d8,sunI:2.75,ground:0,leaf:0xffffff,part:null,slip:1,skyTop:0x2f6fb5,skyBottom:0xc9dcea,star:0,sunA:.9,terr:[1,1,1],snow:0,water:0x1d3a3c,ridge:[.60,.72,.80],el:41,cl:.50},
-    {id:'dusk',label:'Dusk',bg:0xe6c3a0,fog:[100,1350],hemi:.92,sun:0xffb877,sunI:2.35,ground:0,leaf:0xf6e6d0,part:null,slip:1,skyTop:0x44679c,skyBottom:0xe6c3a0,star:.25,sunA:1.25,terr:[1.02,.95,.86],snow:0,water:0x26383c,ridge:[.66,.56,.60],el:17,cl:.54},
-    {id:'rain',label:'Rain',bg:0xa9b4bc,fog:[70,520],hemi:1.12,sun:0xdfe8f2,sunI:.75,ground:0,leaf:0xdde6e2,part:'rain',slip:.75,skyTop:0x74848f,skyBottom:0xa9b4bc,star:0,sunA:.12,terr:[.90,.95,.94],snow:0,water:0x26383a,ridge:[.52,.58,.64],el:48,cl:.30},
-    {id:'snow',label:'Snow',bg:0xdfe5ea,fog:[60,460],hemi:1.05,sun:0xffffff,sunI:1.2,ground:0,leaf:0xe8f0f4,part:'snow',slip:.55,skyTop:0xb4c2ce,skyBottom:0xdfe5ea,star:0,sunA:.3,terr:[1.02,1.04,1.08],snow:.88,water:0x3a5058,ridge:[.76,.80,.85],el:36,cl:.34},
-    {id:'autumn',label:'Autumn',bg:0xe8d2ae,fog:[110,1500],hemi:.78,sun:0xffcf94,sunI:2.6,ground:0,leaf:0xffc98a,part:'leaves',slip:.95,skyTop:0x4d80b4,skyBottom:0xe8d2ae,star:0,sunA:1.1,terr:[1.16,.98,.74],snow:0,water:0x2b3c38,ridge:[.72,.64,.56],el:27,cl:.50},
+    {id:'day',label:'Day',bg:0xcfd6d2,fog:[130,1500],hemi:.95,sun:0xffdfb4,sunI:3.3,ground:0,leaf:0xffffff,part:null,slip:1,skyTop:0x5f9fd6,skyBottom:0xcfd6d2,star:0,sunA:.9,terr:[1,1,1],snow:0,water:0x1d3a3c,ridge:[.60,.72,.80],el:21,cl:.50,ph:1,gr:0,st:0xffffff},
+    {id:'dusk',label:'Dusk',bg:0xe2cdb0,fog:[100,1150],hemi:.82,sun:0xffbe82,sunI:3.0,ground:0,leaf:0xf6e6d0,part:null,slip:1,skyTop:0x5a86b4,skyBottom:0xe2cdb0,star:0,sunA:1.25,terr:[1.02,.95,.86],snow:0,water:0x26383c,ridge:[.66,.56,.60],el:12,cl:.54,ph:1,gr:0,st:0xf6e0c8},
+    {id:'rain',label:'Rain',bg:0xa3a8ad,fog:[70,560],hemi:1.25,sun:0xdfe8f2,sunI:.65,ground:0,leaf:0xdde6e2,part:'rain',slip:.75,skyTop:0x74848f,skyBottom:0xa3a8ad,star:0,sunA:.05,terr:[.90,.95,.94],snow:0,water:0x26383a,ridge:[.52,.58,.64],el:44,cl:.30,ph:1,gr:1,st:0xd8dce0},
+    {id:'grey',label:'Overcast',bg:0xb4b7ba,fog:[90,900],hemi:1.35,sun:0xf0ece4,sunI:1.05,ground:0,leaf:0xe4e8e4,part:null,slip:.95,skyTop:0x74848f,skyBottom:0xb4b7ba,star:0,sunA:.05,terr:[.94,.96,.96],snow:0,water:0x26383a,ridge:[.52,.58,.64],el:36,cl:.30,ph:1,gr:1,st:0xf0f0f0},
+    {id:'snow',label:'Snow',bg:0xdfe5ea,fog:[60,460],hemi:1.05,sun:0xffffff,sunI:1.2,ground:0,leaf:0xe8f0f4,part:'snow',slip:.55,skyTop:0xb4c2ce,skyBottom:0xdfe5ea,star:0,sunA:.3,terr:[1.02,1.04,1.08],snow:.88,water:0x3a5058,ridge:[.76,.80,.85],el:36,cl:.34,ph:1,gr:1,st:0xffffff},
+    {id:'autumn',label:'Autumn',bg:0xe0cfae,fog:[110,1300],hemi:.85,sun:0xffcf94,sunI:3.2,ground:0,leaf:0xffc98a,part:null,slip:.95,skyTop:0x4d80b4,skyBottom:0xe0cfae,star:0,sunA:1.1,terr:[1.16,.98,.74],snow:0,water:0x2b3c38,ridge:[.72,.64,.56],el:16,cl:.50,ph:1,gr:0,st:0xfff0dc},
     /* Night. The only light is the moon, so the key light goes cold and dim, the ground
        loses most of its colour, and the stars come all the way up. */
-    {id:'night',label:'Night',bg:0x1c2942,fog:[64,900],hemi:.31,sun:0xa9c3f0,sunI:.95,ground:0,leaf:0xc0d4e4,part:null,slip:.95,skyTop:0x070c1a,skyBottom:0x22314f,star:1,sunA:.10,terr:[.72,.84,1],snow:0,water:0x0c1a26,ridge:[.13,.17,.27],el:133,cl:.56},
+    {id:'night',label:'Night',bg:0x1c2942,fog:[64,900],hemi:.31,sun:0xa9c3f0,sunI:.95,ground:0,leaf:0xc0d4e4,part:null,slip:.95,skyTop:0x070c1a,skyBottom:0x22314f,star:1,sunA:.10,terr:[.72,.84,1],snow:0,water:0x0c1a26,ridge:[.13,.17,.27],el:133,cl:.56,ph:0,gr:0,st:0x8fa0c0},
   ];
   /* ---------- dom ---------- */
   const sec=$('#dstage'),wrapSec=$('#drive'),cv=$('#dc'),hud=$('#dhud'),kgEl=$('#dkg'),seenEl=$('#dseen'),hint=$('#dhint'),toast=$('#dtoast'),mm=$('#dmap'),mx2=mm.getContext('2d'),spd=$('#dspeed'),chap=$('#dchap'),prompt=$('#dprompt'),viewer=$('#dview'),bigmap=$('#dbig'),bmc=$('#dbigc'),cine=$('#dcine'),mob=$('#dmob'),mute=$('#dmute'),liftEl=$('#dlift');
@@ -225,6 +227,7 @@ window.__buildWorld=async function(onStage){
      surface file is packed once on the GPU into slope + brightness + hue, so a material costs one read. */
   const SHR=LOW?26:44,WU={tN:{value:null},tG:{value:null},tD:{value:null},tR:{value:null},tA:{value:null},tB:{value:null},tL:{value:null},tP:{value:null},tW:{value:null},tC:{value:null},tH:{value:null},uT:{value:0},uWet:{value:0},uAut:{value:0},uDay:{value:1},uSun:{value:new THREE.Vector3(1,1,1)}};
   {const one=c=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1,THREE.RGBAFormat);t.needsUpdate=true;return t},g=one([128,128,150,128]),w=one([255,255,255,255]);for(const k in WU)if(k[0]==='t')WU[k].value=k==='tC'?w:g}
+  const SKYU={topColor:{value:new THREE.Color()},bottomColor:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(18,34,12).normalize()},uSunA:{value:1},uClear:{value:.5},uCloudL:{value:1},tN:WU.tN,uT:WU.uT,tS0:{value:null},tS1:{value:null},uHas:{value:0},uPh:{value:0},uGrey:{value:0},uSkyT:{value:new THREE.Color(1,1,1)}};
   const texReady=(function(){
     const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:null},k:{value:1},p:{value:0}},depthTest:false,depthWrite:false,toneMapped:false,fog:false,
         vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -235,20 +238,24 @@ window.__buildWorld=async function(onStage){
     const pack=(k,n,str)=>img(n).then(i=>{if(!i)return;const s=LOW?i.width/2:i.width,t=tex(i,1),rt=new THREE.WebGLRenderTarget(s,s,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:an,depthBuffer:false});
       quad.material.uniforms.t.value=t;quad.material.uniforms.k.value=str;quad.material.uniforms.p.value=1/s;const a=R.getRenderTarget();R.setRenderTarget(rt);R.render(qs,qc);R.setRenderTarget(a);t.dispose();WU[k].value=rt.texture});
     const plain=(k,n,wrap)=>img(n).then(i=>{if(i)WU[k].value=tex(i,wrap)});
-    return Promise.race([Promise.all([pack('tG','grass',1.5),pack('tD','gravel',2.4),pack('tR','rock',2.6),pack('tA','asphalt',1.5),pack('tB','bark',2.4),plain('tL','leaves'),plain('tN','noise',1),plain('tP','road',1),plain('tW','water',1)]).catch(()=>{}),new Promise(r=>setTimeout(r,9000))])})();
+    /* the photographed skies: no mips, they are always magnified */
+    const skyTex=(n,u)=>img(n).then(i=>{if(!i)return;const t=tex(i,1);t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;u.value=t;SKYU.uHas.value=1});
+    return Promise.race([Promise.all([pack('tG','grass',1.5),pack('tD','gravel',2.4),pack('tR','rock',2.6),pack('tA','asphalt',1.5),pack('tB','bark',2.4),plain('tL','leaves'),plain('tN','noise',1),plain('tP','road',1),plain('tW','water',1),skyTex('sky-late',SKYU.tS0),skyTex('sky-grey',SKYU.tS1)]).catch(()=>{}),new Promise(r=>setTimeout(r,9000))])})();
   /* sky: thin blue air overhead thickening to haze at the horizon, forward glare round the sun, and two
      decks of lit cloud. It is written in screen colours, so the haze below can meet it without a seam. */
-  const SKYU={topColor:{value:new THREE.Color()},bottomColor:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},sunDir:{value:new THREE.Vector3(18,34,12).normalize()},uSunA:{value:1},uClear:{value:.5},uCloudL:{value:1},tN:WU.tN,uT:WU.uT};
   const SKY_V='varying vec3 vWP;void main(){vWP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-  const SKY_PARS=`uniform vec3 topColor,bottomColor,sunCol,sunDir;uniform float uSunA,uClear,uCloudL,uT;uniform sampler2D tN;
+  const SKY_PARS=`uniform vec3 topColor,bottomColor,sunCol,sunDir;uniform float uSunA,uClear,uCloudL,uT;uniform sampler2D tN,tS0,tS1;uniform float uPh,uGrey;uniform vec3 uSkyT;
+    /* two real skies (Poly Haven, CC0), turned so their sun sits over the game's sun */
+    vec3 skyPhoto(vec3 d){float e=asin(clamp(d.y,-1.,1.))/3.14159265,a=atan(d.z,d.x)/6.2831853;float v=1.-(.5-e)*180./97.;v=clamp(v,.004,.996);
+      vec3 c=mix(texture2D(tS0,vec2(a+.506,v)).rgb,texture2D(tS1,vec2(a+.515,v)).rgb,uGrey);return c*uSkyT;}
     vec3 skyAir(vec3 d){float h=max(d.y,0.),s=max(dot(d,sunDir),0.);vec3 c=mix(bottomColor,topColor,1.-exp(-h*3.4));c*=1.-.22*h;c=mix(c,bottomColor*1.04,exp(-h*17.)*.55);
       float g=pow(s,5.)*.10+pow(s,40.)*.20+pow(s,420.)*.5;c+=sunCol*g*uSunA*(1.-.5*c);return c;}
     ${LOW?'float cloudN(vec2 p){return texture2D(tN,p*.052).g*.70+texture2D(tN,p*.147+.31).g*.33;}':`float cloudN(vec2 p){return texture2D(tN,p*.052).g*.62+texture2D(tN,p*.147+.31).g*.27+texture2D(tN,p*.43+.7).b*.14;}`}
-    vec3 skyAll(vec3 d){vec3 c=skyAir(d);if(d.y>.012){vec2 p=d.xz/(d.y+.10)*1.7+vec2(uT*.0045,uT*.002);float n=cloudN(p),a=smoothstep(uClear,uClear+.20,n)*smoothstep(.012,.11,d.y);
+    vec3 skyAll(vec3 d){if(uPh>.995)return skyPhoto(d);vec3 c=skyAir(d);if(d.y>.012){vec2 p=d.xz/(d.y+.10)*1.7+vec2(uT*.0045,uT*.002);float n=cloudN(p),a=smoothstep(uClear,uClear+.20,n)*smoothstep(.012,.11,d.y);
         if(a>.002){float m=cloudN(p+sunDir.xz*.34),lit=clamp(.62+(n-m)*2.6,0.,1.),th=smoothstep(uClear+.08,uClear+.42,n);vec3 hi=mix(vec3(1.),sunCol,.35)*uCloudL,lo=mix(bottomColor,topColor,.35)*(.80+.1*uCloudL);
           vec3 k=mix(lo,hi,lit*(1.-.45*th));k+=sunCol*pow(max(dot(d,sunDir),0.),10.)*.25*uSunA*(1.-th);c=mix(c,k,a*(.94-.25*exp(-d.y*7.)));}
         float ci=texture2D(tN,p*vec2(.021,.075)+.2).r;c=mix(c,vec3(1.)*uCloudL,smoothstep(.52,.95,ci)*.20*smoothstep(.05,.35,d.y)*uCloudL);}
-      return c;}`;
+      return uPh>.004?mix(c,skyPhoto(d),uPh):c;}`;
   /* haze instead of a wall of fog: it thickens with distance, goes blue before it goes white, and
      glows towards the sun. fogFar is the distance at which about three quarters of a thing is air. */
   THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif';
@@ -268,7 +275,7 @@ window.__buildWorld=async function(onStage){
       }`})));
     return ()=>{try{const o=rt;rt=pm.fromScene(es,.02,.1,60);S.environment=rt.texture;if(o)o.dispose()}catch(e){}}})();
   let envT=-1;
-  function wxLook(w,t){SKYU.topColor.value.setHex(w.skyTop);SKYU.bottomColor.value.setHex(w.skyBottom);SKYU.sunCol.value.setHex(w.sun);SKYU.uSunA.value=w.sunA;SKYU.uClear.value=w.cl;
+  function wxLook(w,t){SKYU.topColor.value.setHex(w.skyTop);SKYU.bottomColor.value.setHex(w.skyBottom);SKYU.sunCol.value.setHex(w.sun);SKYU.uSunA.value=w.sunA;SKYU.uClear.value=w.cl;SKYU.uPh.value=SKYU.uHas.value*w.ph;SKYU.uGrey.value=w.gr;SKYU.uSkyT.value.setHex(w.st);
     const l=SKYU.bottomColor.value,lum=(l.r+l.g+l.b)/3;SKYU.uCloudL.value=Math.min(1,lum*1.28);hemi.color.setHex(w.skyTop).lerp(l,.45).multiplyScalar(1/Math.max(.05,(hemi.color.r+hemi.color.g+hemi.color.b)/3)).lerp(_white,.35);
     WU.uDay.value=Math.max(0,Math.min(1,(w.sunI-1)/1.3));WU.uWet.value=w.part==='rain'?partA:0;WU.uAut.value=Math.max(0,Math.min(1,(w.terr[0]-1.04)/.12));WU.uSun.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(w.sunI);
     if(LAMPL)LAMPL(Math.max(0,Math.min(1,(.5-w.hemi)*5.2)));
@@ -2009,18 +2016,18 @@ window.__buildWorld=async function(onStage){
      colours and light intensities — no terrain repaint, no rebuilt geometry, nothing that can
      spike a frame halfway through a corner. The ground tint rides on the terrain material,
      which multiplies the vertex colours the heightfield was painted with once at startup. */
-  const DUSTA={day:.1,dusk:.34,rain:0,snow:.05,autumn:.3,night:.14};
+  const DUSTA={grey:.05,day:.1,dusk:.34,rain:0,snow:.05,autumn:.3,night:.14};
   const wxOf=id=>WEATHERS.find(w=>w.id===id)||WEATHERS[0];
   const wxCopy=w=>({id:w.id,bg:w.bg,fog:[w.fog[0],w.fog[1]],hemi:w.hemi,sun:w.sun,sunI:w.sunI,ground:w.ground,leaf:w.leaf,
-    part:w.part,slip:w.slip,skyTop:w.skyTop,skyBottom:w.skyBottom,star:w.star,sunA:w.sunA,water:w.water,el:w.el,cl:w.cl,
+    part:w.part,slip:w.slip,skyTop:w.skyTop,skyBottom:w.skyBottom,star:w.star,sunA:w.sunA,water:w.water,el:w.el,cl:w.cl,ph:w.ph,gr:w.gr,st:w.st,
     terr:[w.terr[0],w.terr[1],w.terr[2]],ridge:[w.ridge[0],w.ridge[1],w.ridge[2]],dust:DUSTA[w.id]||0});
-  const CHMOOD=['day','day','day','day','rain','dusk','dusk','day','dusk','day','autumn','autumn','dusk'];
+  const CHMOOD=['day','day','day','day','rain','grey','day','day','rain','dusk','grey','autumn','dusk'];
   let wx=wxCopy(wxOf(CHMOOD[0])),wxA=wxCopy(wx),wxB=wxCopy(wx),wxT=1,wxDur=1,partA=wx.part?1:0;
   const _cA=new THREE.Color(),_cB=new THREE.Color();
   const mixHex=(a,b,t)=>_cA.setHex(a).lerp(_cB.setHex(b),t).getHex();
   const mixN=(a,b,t)=>a+(b-a)*t;
   const snapWx=w=>({id:w.id,bg:w.bg,fog:[w.fog[0],w.fog[1]],hemi:w.hemi,sun:w.sun,sunI:w.sunI,ground:w.ground,leaf:w.leaf,
-    part:w.part,slip:w.slip,skyTop:w.skyTop,skyBottom:w.skyBottom,star:w.star,sunA:w.sunA,water:w.water,el:w.el,cl:w.cl,
+    part:w.part,slip:w.slip,skyTop:w.skyTop,skyBottom:w.skyBottom,star:w.star,sunA:w.sunA,water:w.water,el:w.el,cl:w.cl,ph:w.ph,gr:w.gr,st:w.st,
     terr:[w.terr[0],w.terr[1],w.terr[2]],ridge:[w.ridge[0],w.ridge[1],w.ridge[2]],dust:w.dust});
   function applyWx(full){
     S.background.setHex(wx.bg);S.fog.color.setHex(wx.bg);S.fog.near=wx.fog[0];S.fog.far=wx.fog[1];
@@ -2032,7 +2039,7 @@ window.__buildWorld=async function(onStage){
     leafM.color.setHex(wx.leaf).convertSRGBToLinear();waterM.color.setHex(wx.water).convertSRGBToLinear();
     terrainM.color.setRGB(wx.terr[0],wx.terr[1],wx.terr[2]);
     starMat.uniforms.uOpacity.value=wx.star;moon.material.opacity=Math.min(1,wx.star*1.35);
-    sunSprite.material.color.setHex(wx.sun);sunSprite.material.opacity=wx.sunA;dustMat.opacity=wx.dust;
+    sunSprite.material.color.setHex(wx.sun);sunSprite.material.opacity=wx.sunA*(1-.75*SKYU.uPh.value);dustMat.opacity=wx.dust;
     parts.visible=partA>.02;pMat.opacity=.8*partA;
     pMat.color.setHex(wx.part==='rain'?0x9fb4c8:wx.part==='leaves'?0xd0692a:0xffffff);
     pMat.size=wx.part==='rain'?.16:wx.part==='leaves'?.5:.34;
@@ -2055,7 +2062,7 @@ window.__buildWorld=async function(onStage){
     wx.skyTop=mixHex(wxA.skyTop,wxB.skyTop,e);wx.skyBottom=mixHex(wxA.skyBottom,wxB.skyBottom,e);
     wx.fog[0]=mixN(wxA.fog[0],wxB.fog[0],e);wx.fog[1]=mixN(wxA.fog[1],wxB.fog[1],e);
     wx.hemi=mixN(wxA.hemi,wxB.hemi,e);wx.sunI=mixN(wxA.sunI,wxB.sunI,e);
-    wx.star=mixN(wxA.star,wxB.star,e);wx.el=mixN(wxA.el,wxB.el,e);wx.cl=mixN(wxA.cl,wxB.cl,e);wx.sunA=mixN(wxA.sunA,wxB.sunA,e);
+    wx.star=mixN(wxA.star,wxB.star,e);wx.el=mixN(wxA.el,wxB.el,e);wx.cl=mixN(wxA.cl,wxB.cl,e);wx.ph=mixN(wxA.ph,wxB.ph,e);wx.gr=mixN(wxA.gr,wxB.gr,e);wx.st=mixHex(wxA.st,wxB.st,e);wx.sunA=mixN(wxA.sunA,wxB.sunA,e);
     wx.dust=mixN(wxA.dust,wxB.dust,e);wx.slip=mixN(wxA.slip,wxB.slip,e);
     for(let i=0;i<3;i++){wx.terr[i]=mixN(wxA.terr[i],wxB.terr[i],e);wx.ridge[i]=mixN(wxA.ridge[i],wxB.ridge[i],e)}
     if(wxA.part===wxB.part){wx.part=wxB.part;partA=wxB.part?1:0}
