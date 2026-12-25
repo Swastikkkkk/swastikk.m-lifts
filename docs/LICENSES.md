@@ -12,7 +12,14 @@ Resized, flattened and stored as brightness, relief and colour position by `scri
 - `rock.webp`: "Rock Face 03" by Dario Barresi and Rico Cilliers, Poly Haven.
 - `asphalt.webp`: "Asphalt 02", Poly Haven, cropped between the cracks and made to tile.
 - `blades.webp`: our own grass clumps, modelled and rendered by `scripts/world/plants/grass.js`.
-- `road`, `noise`, `water`, `bark`, `leaves`: drawn from noise by `scripts/bake-world.py`. Nothing to credit.
+- `road`: our own patches and wear, `scripts/world/road.py`. `noise`, `water`: drawn from noise by `scripts/bake-world.py`. Nothing to credit.
+
+## Trees
+- `trees.bin`: trunks, branches and tuft positions of two firs and two pines from "Pine Forest" by Poly Haven (CC0 1.0),
+  simplified by `scripts/world/plants/trees.mjs`. `bark.webp` is the fir bark of the same scene.
+- `leaves.webp`: boughs and shrubs laid out by `scripts/world/plants/boughs.py` from the pine, oak and ash sprigs of
+  ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT licence (github.com/dgreenheck/ez-tree):
+  "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
 
 ## Skies
 `sky-late.webp` and `sky-grey.webp` are cut from "Wasteland Clouds (Pure Sky)" and "Aristea Wreck (Pure Sky)" by Poly Haven

@@ -1,0 +1,7 @@
+import {createRequire} from 'module';import fs from 'fs';const rq=createRequire('/home/user/shots/x.js');const puppeteer=rq('puppeteer-core'),chromium=rq('@sparticuz/chromium').default||rq('@sparticuz/chromium');process.env.NO_PROXY='localhost,127.0.0.1';
+import http from 'http';import path from 'path';
+export async function start(){chromium.setGraphicsMode=true;const srv=http.createServer((q,s)=>{const f=path.join('/tmp/land',decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)){s.writeHead(404);return s.end()}const e=f.split('.').pop();s.writeHead(200,{'content-type':{html:'text/html',js:'text/javascript',png:'image/png',jpg:'image/jpeg',json:'application/json'}[e]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(0);const port=srv.address().port;
+const b=await puppeteer.launch({args:[...chromium.args.filter(a=>!/single-process|blink-settings/.test(a)),'--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],executablePath:await chromium.executablePath(),headless:'shell',pipe:true,protocolTimeout:300000});
+const p=await b.newPage();p.on('console',m=>console.log('C',m.text().slice(0,300)));p.on('pageerror',e=>console.log('E',e.message));await p.goto(`http://localhost:${port}/page.html`);await p.waitForFunction('window.READY',{timeout:60000});
+return {b,p,end:async()=>{await b.close();srv.close()}}}
+export const save=(f,u)=>fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));

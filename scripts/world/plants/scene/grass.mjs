@@ -1,0 +1,1 @@
+import {start,save} from './bk.mjs';const {p,end}=await start();await p.addScriptTag({path:'/home/user/sw3/land/scripts/world/plants/grass.js'});save('/tmp/land/grass.png',await p.evaluate(()=>grassAtlas()));await end();
