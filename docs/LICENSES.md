@@ -30,3 +30,13 @@ Resized, flattened and stored as brightness, relief and colour position by `scri
 (creativecommons.org/licenses/by/4.0), from Khronos glTF-Sample-Assets, itself made from a CC0 model by Unity Fan.
 Changed: simplified, merged, narrowed, relit, new tyres, plates and tail light, and all logos removed (the licence does not
 cover them). The credit ships with the files in `public/assets/drive/CREDITS.txt` and has to stay visible to visitors.
+
+# The film score
+Files in `public/assets/score/`, written and rendered by `scripts/score/` (`survey.py`, `score.py`, `build.sh`). The music is our own.
+- Strings, horns, drums, cymbals: "VS Chamber Orchestra: Community Edition" (VSCO 2 CE) by Versilian Studios, recorded by Sam Gossner
+  and Simon Dalzell, cut by Elan Hickler. CC0 1.0 (github.com/sgossner/VSCO-2-CE, `LICENSE`). No credit needed.
+- Piano: "Salamander Grand Piano V3" by Alexander Holm, CC BY 3.0 (creativecommons.org/licenses/by/3.0), from
+  github.com/sfzinstruments/SalamanderGrandPiano (`LICENSE`). Changed: repitched, filtered, compressed, mixed with a hall.
+  The credit ships in `public/assets/score/CREDITS.txt` and has to stay visible to visitors, for example:
+  "Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0".
+- The hall is computed, not recorded. Nothing to credit.
