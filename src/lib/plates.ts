@@ -22,8 +22,6 @@ export const PLATE: Record<Kg, PlateSpec> = {
   2.5: { kg: 2.5, color: "#2a2c31", on: "#ffffff", h: 0.42, w: 0.42 },
 };
 
-export const BAR_KG = 20;
-
 /* Each stop on the page is a pair of plates. 20 kg bar + 2 x 105 = 230 kg,
    the deadlift the whole site is about. The order is the order on the page. */
 export interface Stop {
@@ -41,7 +39,3 @@ export const STOPS: Stop[] = [
   { id: "nope", kg: 2.5, name: "Read this first" },
   { id: "apply", kg: 2.5, name: "Apply" },
 ];
-export const FULL_KG = BAR_KG + STOPS.reduce((n, s) => n + s.kg * 2, 0); // 230
-
-export const totalFor = (loaded: number) =>
-  BAR_KG + STOPS.slice(0, loaded).reduce((n, s) => n + s.kg * 2, 0);

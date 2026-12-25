@@ -41,7 +41,6 @@ export function StopList({ loaded, onPick }: { loaded: number; onPick: (id: stri
                 />
               </span>
               <span className={cn("flex-1 text-[16px] tracking-[-0.02em] whitespace-nowrap sm:text-[17px]", i === loaded - 1 ? "font-semibold" : "font-medium")}>{s.name}</span>
-              <span className="tnum small whitespace-nowrap text-mute">2 x {s.kg} kg</span>
             </button>
           </li>
         );

@@ -1,31 +1,13 @@
-import { useRef } from "react";
 import { FaInstagram } from "react-icons/fa6";
 import { FiArrowUpRight } from "react-icons/fi";
 import { Photo } from "@/components/system/Photo";
 import { Heading, StopTag, Tile } from "@/components/system/Tile";
 import { IG_URL } from "@/config";
-import { gsap, reduced, useGSAP } from "@/lib/motion";
 import { Total } from "./results/Total";
 
 export default function Results() {
-  const root = useRef<HTMLElement>(null);
-
-  /* 102 starts at the size of 68 and grows to its own. The figures are set in true proportion. */
-  useGSAP(
-    () => {
-      if (reduced()) return;
-      const now = root.current!.querySelector<HTMLElement>(".bw-now")!;
-      const k = 68 / 102;
-      gsap
-        .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".bw", start: "top 88%", end: "top 30%", scrub: 0.4, invalidateOnRefresh: true } })
-        .fromTo(now, { scale: k, transformOrigin: "0% 78%" }, { scale: 1 }, 0)
-        .fromTo(".bw-kg", { x: () => -now.offsetWidth * (1 - k) }, { x: 0 }, 0);
-    },
-    { scope: root }
-  );
-
   return (
-    <section ref={root} id="results" aria-labelledby="resultsH" className="rack grid-cols-1 md:grid-cols-2 lg:grid-cols-12">
+    <section id="results" aria-labelledby="resultsH" className="rack grid-cols-1 md:grid-cols-2 lg:grid-cols-12">
       <div className="px-[var(--pad)] pt-[clamp(72px,9vw,150px)] pb-[clamp(20px,3vw,48px)] md:col-span-2 lg:col-span-12">
         <StopTag id="results" className="mb-6" />
         <Heading size="xl"><span id="resultsH">The numbers, <em>not the hype.</em></span></Heading>
@@ -33,16 +15,12 @@ export default function Results() {
 
       <div className="md:col-span-2 lg:col-span-12"><Total /></div>
 
-      <Tile className="bw flex flex-col justify-between gap-8 [container-type:inline-size] md:col-span-2 lg:col-span-6 lg:min-h-[440px]">
-        <h3 className="display tnum flex items-baseline whitespace-nowrap" aria-label="68 to 102 kg">
-          <span aria-hidden="true" className="text-[22cqw]">68</span>
-          <span aria-hidden="true" className="mx-[2.2cqw] text-[5cqw] font-semibold tracking-[-0.03em] text-mute">to</span>
-          <span aria-hidden="true" className="bw-now text-[33cqw]">102</span>
-          <span aria-hidden="true" className="bw-kg ml-[1.6cqw] text-[5cqw] font-semibold tracking-[-0.03em] text-mute">kg</span>
-        </h3>
-        <div className="max-w-[32em]">
-          <p className="lead">Every kilo was earned on the same programming clients train on. Same principles, no shortcuts.</p>
-          <p className="small mt-3 text-mute">swastikk.m, bodyweight, natural</p>
+      <Tile tone="ink" pad={false} className="flex min-h-[118vw] flex-col justify-end md:col-span-2 md:min-h-[640px] lg:col-span-6 lg:min-h-[min(760px,92svh)]">
+        <Photo name="gDbb" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 size-full object-cover object-[50%_10%]" />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" />
+        <div className="relative max-w-[34em] p-[var(--pad)]">
+          <h3 className="display text-[clamp(38px,10vw,60px)] lg:text-[clamp(40px,4vw,76px)]">Look at them now.</h3>
+          <p className="lead mt-3 text-white/80">Natural, and built on the same programming clients train on. Same principles, no shortcuts.</p>
         </div>
       </Tile>
 

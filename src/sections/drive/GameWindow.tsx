@@ -3,19 +3,21 @@ import { Button } from "@/components/system/Button";
 import { Heading, StopTag } from "@/components/system/Tile";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { useStore } from "@/lib/store";
+import { armSound } from "./film/sound";
 import { launch, startEngine } from "./launch";
 import { preloadStory } from "./StoryOverlays";
 import { storyUI } from "./storyUI";
 import { TrackMap } from "./TrackMap";
 
-const lift = () => storyUI.set("lift");
+/* the film is opened from the tap itself, so its sound is allowed to start */
+const watch = () => { armSound(); storyUI.set("film"); };
 const read = () => storyUI.set("read");
 const SHOTS = [1, 2, 3];
 
 const TouchWays = () => (
   <>
-    <Button size="lg" icon="none" className="h-[60px] flex-1 px-3 md:flex-none md:px-8 md:text-[18px]" onClick={lift} onPointerDown={preloadStory}>
-      Lift through the story
+    <Button size="lg" icon="none" className="h-[60px] flex-1 px-3 md:flex-none md:px-8 md:text-[18px]" onClick={watch} onPointerDown={preloadStory}>
+      Watch the story
     </Button>
     <Button size="lg" tone="tile" icon="none" className="h-[60px] px-5 md:px-8 md:text-[18px]" onClick={read} onPointerDown={preloadStory}>
       Read it
@@ -69,9 +71,9 @@ export function GameWindow() {
         <StopTag id="drive" className="text-tile" />
         <Heading size="xl" className="mt-4 max-w-[7.6em] lg:text-[clamp(44px,min(7.4vw,14svh),124px)] lg:[@media(max-height:760px)]:mt-3 max-md:text-[clamp(46px,14.6vw,72px)] [&_em]:text-tile/75">
           <span className="only-road">Drive</span>
-          <span className="only-touch">Lift</span> through <em>the story.</em>
+          <span className="only-touch">Watch</span> <span className="only-road">through</span> <em>the story.</em>
         </Heading>
-        <p className="lead only-touch mt-3 max-w-[30ch] font-medium max-md:text-[16px] max-md:leading-[1.4]">The skinny kid, and what happened next. Thirteen short chapters, about two minutes to read.</p>
+        <p className="lead only-touch mt-3 max-w-[30ch] font-medium max-md:text-[16px] max-md:leading-[1.4]">They laughed at his arms. This is what he did about it. Three minutes, sound on.</p>
         <div className="only-touch">
           <div className="-mx-1 mt-[18px] flex gap-2 md:hidden">
             <TouchWays />
@@ -85,18 +87,18 @@ export function GameWindow() {
           <div className="max-w-[620px] rounded-[26px] bg-tile p-[clamp(18px,1.7vw,28px)]">
             <p className="max-w-[46ch] text-[clamp(17px,1.25vw,20px)] leading-[1.42] font-medium tracking-[-0.018em]" role={failed ? "alert" : undefined}>
               {failed
-                ? "The 3D road can't run on this device. Lift through the story or read it instead."
-                : "The skinny kid, and what happened next. Thirteen chapters told in roadside boards, a hill that loads the bar, a pond you can dive into. One road, start to finish."}
+                ? "The 3D road can't run on this device. Watch the story or read it instead."
+                : "They laughed at his arms. This is what he did about it. One road, start to finish, with the whole story told along the way."}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button id="dstart" size="lg" className="h-[60px] px-8 text-[18px]" onClick={() => void startEngine()} onPointerEnter={() => window.__warmDrive?.()} disabled={failed}>
                 Start engine
               </Button>
-              <Button size="lg" tone="line" icon="none" className="h-[60px] px-5 text-[16px]" onClick={lift} onPointerEnter={preloadStory}>
-                Lift through it
+              <Button size="lg" tone="line" icon="none" className="h-[60px] px-5 text-[16px]" onClick={watch} onPointerEnter={preloadStory}>
+                Watch it instead
               </Button>
               <Button id="dreadb" size="lg" tone="line" icon="none" className="h-[60px] px-5 text-[16px]" onClick={read} onPointerEnter={preloadStory}>
-                Read it instead
+                Read it
               </Button>
             </div>
           </div>

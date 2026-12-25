@@ -95,13 +95,8 @@ export function Bar({ loaded, size, thick, stub, room = 0, dock, className }: Pr
   const items: DockItem[] = STOPS.map((s, i) => ({
     key: s.id,
     ...dims[i],
-    ariaLabel: `${s.name}, 2 x ${s.kg} kg`,
-    label: (
-      <>
-        {s.name}
-        <span className="tnum text-fog">2 x {s.kg} kg</span>
-      </>
-    ),
+    ariaLabel: s.name,
+    label: s.name,
     current: i === loaded - 1,
     onSelect: () => goTo(s.id),
   }));

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { gsap, reduced, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { CHAPTERS } from "./story";
+import { CHAPTERS, type Chapter } from "./story";
 import { preloadStory } from "./StoryOverlays";
 import { storyUI } from "./storyUI";
 
@@ -10,6 +10,10 @@ const openAt = (i: number) => {
   storyUI.set("read");
   window.dispatchEvent(new CustomEvent("sl:chapter", { detail: i }));
 };
+
+/* Each board is one photo; the last one is where he is now. */
+const board = (c: Chapter) => (c.n === 13 ? c.photos[1].src : c.photos[0].src).replace("-1600", "-1280");
+const AT: Record<number, string> = { 13: "50% 38%", 10: "47% 0%", 5: "44% 50%" };
 
 /* The thirteen boards on one stretch of road. Scrolling the strip is driving it: the car covers
    the width of the module while the chapters go by, and the board beside it lights up. */
@@ -68,7 +72,7 @@ export function RoadStrip() {
       <div ref={scroller} className="road-scroll relative z-10 overflow-x-auto overscroll-x-contain" tabIndex={-1}>
         <ol className="flex w-max gap-[clamp(10px,1vw,16px)] px-[clamp(14px,1.6vw,26px)] pt-[clamp(14px,1.6vw,26px)] pb-[92px]">
           {CHAPTERS.map((c, i) => (
-            <li key={c.n} data-board className="relative w-[172px] pb-9 lg:w-[210px]">
+            <li key={c.n} data-board className="relative w-[248px] pb-9 lg:w-[312px]">
               {[18, 78].map((l) => (
                 <span key={l} aria-hidden="true" className="absolute bottom-0 h-10 w-2 bg-ink" style={{ left: `${l}%` }} />
               ))}
@@ -76,28 +80,11 @@ export function RoadStrip() {
                 type="button"
                 onClick={() => openAt(i)}
                 aria-label={`Read chapter ${c.n}, ${c.name}`}
-                className={cn(
-                  "group relative block w-full rounded-[20px] p-1.5 text-left transition-[background-color,color,translate] duration-300 ease-rack hover:-translate-y-1.5",
-                  i === on ? "bg-ink text-tile" : "bg-tile text-ink"
-                )}
+                className="group relative block aspect-[4/5] w-full overflow-clip rounded-[20px] bg-black text-left text-white transition-[translate] duration-300 ease-rack hover:-translate-y-1.5"
               >
-                <span className="block aspect-[21/20] overflow-clip rounded-[15px] bg-chalk">
-                  {c.photo ? (
-                    <img src={`/assets/img/drive-ch${c.n}.webp?v=2`} width={420} height={400} loading="lazy" decoding="async" alt="" className="size-full object-cover" />
-                  ) : (
-                    <span className={cn("grid size-full content-end p-3 text-[22px] leading-[1.02] font-bold tracking-[-0.045em] lg:text-[26px]", i === on ? "bg-ink-3" : "")}>{c.hook}</span>
-                  )}
-                </span>
-                <span className="block px-2 pt-2.5 pb-2">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-[34px] leading-none font-bold tracking-[-0.055em] tnum lg:text-[42px]">
-                      {c.photo ? c.kg : "You"}
-                      {c.photo && <span className={cn("ml-1 text-[15px] font-semibold tracking-[-0.02em]", i === on ? "text-fog" : "text-mute")}>kg</span>}
-                    </span>
-                    <span className={cn("text-[15px] font-medium tnum", i === on ? "text-fog" : "text-mute")}>{c.n}</span>
-                  </span>
-                  <span className="mt-1.5 block truncate text-[15px] font-semibold tracking-[-0.02em]">{c.name}</span>
-                </span>
+                <img src={board(c)} width={c.photos[0].w} height={c.photos[0].h} loading="lazy" decoding="async" alt="" className={cn("absolute inset-0 size-full object-cover transition-[scale,filter] duration-700 ease-rack", i === on ? "scale-[1.04]" : "brightness-[.62] saturate-[.7] group-hover:brightness-90")} style={{ objectPosition: AT[c.n] ?? c.photos[0].pos }} />
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/85 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 block p-4 text-[29px] leading-[1.02] font-bold tracking-[-0.045em] text-balance lg:p-5 lg:text-[36px]">{c.name}</span>
               </button>
             </li>
           ))}

@@ -5,10 +5,10 @@ import { FocusCards, type FocusCardsHandle, type Shot } from "@/components/acete
 import { Heading, StopTag, Tile } from "@/components/system/Tile";
 
 const SHOTS: Shot[] = [
-  { name: "gLock", caption: "Deadlift, 230 kg class", at: [50, 27] },
+  { name: "gLock", caption: "Deadlift lockout", at: [50, 27] },
   { name: "gDbb", caption: "Front double biceps", at: [50, 19] },
   { name: "gTri", caption: "Side triceps", at: [66, 5] },
-  { name: "gCurl", caption: "Curls, 25 kg", at: [58, 8] },
+  { name: "gCurl", caption: "Curls", at: [58, 8] },
   { name: "gCrowd", caption: "Gym floor", at: [24, 41] },
 ];
 const SIZES = "(min-width: 1024px) 45vw, 100vw";

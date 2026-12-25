@@ -3,7 +3,7 @@ import { goTo } from "@/lib/motion";
 import { useStore } from "@/lib/store";
 import { storyUI } from "./storyUI";
 
-const load = () => import("./LiftShell");
+const load = () => import("./StoryShell");
 const Shell = lazy(load);
 /** Fetch the overlay's code early, e.g. when a finger lands on the button. */
 export const preloadStory = () => void load();
@@ -58,7 +58,7 @@ export function StoryOverlays() {
     <>
       <style>{`html.rd-lock, html.rd-lock body { overflow: hidden; overscroll-behavior: none; }`}</style>
       {ui && (
-        <Suspense fallback={<div className="fixed inset-0 z-[120] bg-chalk" />}>
+        <Suspense fallback={<div className={`fixed inset-0 z-[120] ${ui === "film" ? "bg-black" : "bg-chalk"}`} />}>
           <Shell
             ui={ui}
             jump={jump}
