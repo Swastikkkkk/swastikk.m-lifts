@@ -5,11 +5,7 @@ import type { SliderStep } from "./logic";
 
 const SP = 13; // px per unit
 
-/* His own two numbers on the weight tape: where he started and where he is. */
-const MARKS: Record<string, Record<number, string>> = { "Current weight (kg)": { 68: "me, then", 102: "me, now" } };
-
 const Ticks = memo(function Ticks({ st }: { st: SliderStep }) {
-  const marks = MARKS[st.label] || {};
   const from = st.min - 14, to = st.max + 14;
   return (
     <>
@@ -20,7 +16,6 @@ const Ticks = memo(function Ticks({ st }: { st: SliderStep }) {
           <span key={n} className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: (n - st.min) * SP, opacity: live ? 1 : 0.22 }}>
             <i className="block w-[1.5px] bg-ink" style={{ height: ten ? 28 : five ? 21 : 13, opacity: ten ? 0.9 : five ? 0.55 : 0.28 }} />
             {ten && live && <b className="tnum mt-2.5 text-[15px] leading-none font-semibold">{n}</b>}
-            {marks[n] && <em className="absolute top-[60px] text-[13px] leading-none whitespace-nowrap text-mute not-italic">{marks[n]}</em>}
           </span>
         );
       })}

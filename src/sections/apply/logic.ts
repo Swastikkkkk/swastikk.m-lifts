@@ -20,7 +20,7 @@ export type Step = SliderStep | ChoiceStep | TilesStep | MultiStep | TextStep | 
 export const STEPS: Step[] = [
   { s: 0, label: "Full name", type: "text", ph: "Type your name", req: true, auto: "name" },
   { s: 0, label: "Age", type: "slider", min: 15, max: 45, def: 20, unit: "yrs", req: true },
-  { s: 1, label: "Current weight (kg)", type: "slider", min: 35, max: 150, def: 68, unit: "kg", hint: "I started at 68. No judgement.", req: true },
+  { s: 1, label: "Current weight (kg)", type: "slider", min: 35, max: 150, def: 70, unit: "kg", hint: "No judgement.", req: true },
   { s: 1, label: "Training experience", type: "choice", opts: ["Never trained", "Under 6 months", "6 months to 2 years", "2+ years"], req: true },
   { s: 1, label: "Main goal", type: "choice", opts: ["Build muscle", "Get stronger", "Both", "Lose fat, keep strength"], req: true },
   { s: 2, label: "Days per week you can train", type: "tiles", opts: ["2-3", "4", "5", "6"], unit: "days", req: true },

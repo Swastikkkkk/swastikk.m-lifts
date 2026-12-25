@@ -27,7 +27,7 @@ src/index.css            design tokens
 src/components/system/   Tile, Heading, StopTag, Button, Photo, plates
 src/components/aceternity, reactbits   adapted Aceternity UI and React Bits pieces
 src/sections/            one file per section, in page order in src/App.tsx
-src/sections/drive/      the story: launcher, lift-through-it game, reader, story.ts (the 13 chapters)
+src/sections/drive/      the story: launcher, film/ (the story as a film), reader, story.ts (the 13 chapters)
 src/sections/apply/      the form; logic.ts holds the questions, payload and WhatsApp hand-off
 public/engines/          the 3D parts (three.js, cannon.js): opening lift, driving game
                          intro-stage.js holds the camera solved from heroImg.jpg; a new hero photo needs a new solve
@@ -41,9 +41,12 @@ docs/                    DEPLOY.md, ANALYTICS.md
 - **Start engine:** a 3D road with his 13 chapters on roadside boards, told line by line
   as you pass. Drive it yourself, or ride along: the car drives and the whole story takes
   a little over four minutes. Desktop only, and only built when someone presses the button.
-- **Lift through it:** press and hold to pull each chapter off the floor. Works
-  everywhere, made for phones.
-- **Read it:** one chapter per screen.
+- **Watch the story:** the same story as a film, made for phones: seven parts, about three
+  minutes, plays by itself. Tap right or left for the next or last shot, hold to pause. Five
+  times it hands you the bar (press and hold); leave it alone and it lifts itself. Every shot,
+  word and camera move is in `src/sections/drive/film/script.ts`. Music comes from
+  `public/engines/score.js` if it is there.
+- **Read it:** a photo book of the 13 chapters.
 
 All of them respect `prefers-reduced-motion`.
 

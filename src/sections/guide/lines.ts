@@ -18,7 +18,7 @@ const base: Record<Exclude<Key, "drive">, Lines> = {
     tips: ["Keep scrolling, the bar loads plate by plate up to 230 kg.", "230 kg. My heaviest conventional deadlift."],
   },
   trans: {
-    hello: "68 kg on a plastic chair. Then 102.",
+    hello: "Then and now. Look at the arms.",
     tips: ["Scroll and the photo wipes from before to after.", "Same person. Only thing that changed: the plan, and actually sticking to it."],
   },
   work: {
@@ -35,7 +35,7 @@ const base: Record<Exclude<Key, "drive">, Lines> = {
   },
   results: {
     hello: "My numbers, not a pitch.",
-    tips: ["68 to 102 kg, 520 kg total across squat, bench and deadlift.", "More on Instagram @swastikk.m."],
+    tips: ["Squat, bench and deadlift, all on a real bar.", "More on Instagram @swastikk.m."],
   },
   nope: {
     hello: "Honest filter. Read it twice.",
@@ -46,16 +46,16 @@ const base: Record<Exclude<Key, "drive">, Lines> = {
     tips: ["9 quick questions. Mostly taps.", "Your answers save if you close the tab. I reply on WhatsApp."],
   },
 };
-/* phones lift through the story, everything else drives it */
+/* phones watch the story, everything else drives it */
 const drive: Record<"touch" | "road", Lines> = {
   touch: {
-    hello: "Want the full story? Lift through it.",
-    tips: ["13 chapters from 68 kg to 102 kg. Lift through them, or just read.", "Thirteen chapters, in order. About two minutes."],
+    hello: "Want the full story? Watch it.",
+    tips: ["They laughed at my arms. It starts there.", "A three minute film, or a photo book if you would rather read."],
   },
   road: {
     hello: "Want the full story? Drive through it.",
     tips: [
-      "Hit Start engine. 13 chapters from 68 kg to 102 kg.",
+      "Hit Start engine. They laughed at my arms. It starts there.",
       "Thirteen chapters, in order, on boards you read from the driver's seat.",
       "There's a hill that loads the deadlift as you climb, and a pond you can drive into.",
     ],

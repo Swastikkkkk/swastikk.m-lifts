@@ -5,7 +5,7 @@ import type { Kg } from "@/lib/plates";
 import { cn } from "@/lib/utils";
 
 type Item = [text: string, plates: Kg[]];
-const BIG: Item[] = [["68 to 102 kg", [10, 25]], ["230 kg deadlift", [25, 20, 5]], ["520 kg total", [15, 20]], ["no shortcuts", [25, 10, 15]]];
+const BIG: Item[] = [["the arms they laughed at", [25, 20, 5]], ["same arms, different sentence", [15, 20]], ["no shortcuts", [25, 10, 15]]];
 const SMALL: Item[] = [["competition platform", [25]], ["natural", [10]], ["three days a week", [20]], ["13 chapters", [15]]];
 
 /* Diameter of each disc in em of its row, so a 25 stands taller than a 5. */
@@ -36,7 +36,7 @@ function Row({ items, copies, dir, className }: { items: Item[]; copies: number;
   );
 }
 
-/** The numbers, rolling. React Bits' ScrollVelocity on the GSAP ticker: same drift, same shove
+/** The story in a few words, rolling. React Bits' ScrollVelocity on the GSAP ticker: same drift, same shove
     from the scroll, plus discs whose turn is exactly the distance they have covered. */
 export default function Marquee() {
   const root = useRef<HTMLDivElement>(null);

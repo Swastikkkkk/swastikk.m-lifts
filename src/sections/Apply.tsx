@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { FiAlertCircle, FiArrowLeft, FiEdit2 } from "react-icons/fi";
-import Counter from "@/components/reactbits/Counter";
 import { Button } from "@/components/system/Button";
 import { Heading, StopTag, Tile } from "@/components/system/Tile";
 import { gsap, reduced, ScrollTrigger, useGSAP } from "@/lib/motion";
-import { BAR_KG } from "@/lib/plates";
 import { GOALS, goalStore, planStore, type Goal } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Barbell, type Mood } from "./apply/Barbell";
 import { Done } from "./apply/Done";
 import { Field } from "./apply/Fields";
 import {
-  LAST, SECTION_KG, SECTIONS, STEPS, buildPayload, clearProgress, defState, flushQueue, leadWhatsApp, loadSaved, minutesLeft,
+  LAST, SECTIONS, STEPS, buildPayload, clearProgress, defState, flushQueue, leadWhatsApp, loadSaved, minutesLeft,
   nextLabel, postLead, queueLead, saveProgress, sectionDone, shown, unqueueLead, validate, valsOf, type Answers, type Vals,
 } from "./apply/logic";
 
@@ -226,7 +224,6 @@ export default function Apply() {
   const st = STEPS[m.cur];
   const all = m.phase !== "ask" || m.edit;
   const on = SECTIONS.map((_, i) => sectionDone(i, m.cur, all));
-  const kg = BAR_KG + SECTION_KG.reduce((n, k, i) => n + (on[i] ? k * 2 : 0), 0);
   const pulling = mood === "pull";
 
   return (
@@ -242,13 +239,9 @@ export default function Apply() {
       <Tile ref={card} id="card" className="p-[18px] pt-5 sm:px-[var(--pad)] sm:pt-7 sm:pb-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 [--ps:92px] sm:[--ps:118px]">
         <Barbell on={on} mood={mood} instant={instant}>
           <div className="pointer-events-none absolute inset-x-0 bottom-1/2 flex justify-center pb-3 sm:pb-3.5">
-            <span className="sr-only">{kg} kg on the bar</span>
-            <span aria-hidden="true" className="display flex items-baseline gap-1.5 text-[42px] leading-none sm:text-[56px]">
-              <Counter value={kg} fontSize="1em" fontWeight={700} duration={0.7} />
-              <span className="text-[.42em] tracking-[-0.03em] text-mute">kg</span>
-            </span>
+            <span className="sr-only">{on.filter(Boolean).length} of {on.length} pairs of plates on the bar</span>
+            <span aria-hidden="true" className="text-[17px] leading-none font-semibold tracking-[-0.03em] sm:text-[21px]">Coaching application</span>
           </div>
-          <p className="absolute inset-x-0 top-1/2 pt-3 text-center text-[13px] text-mute sm:text-[14px]">Coaching application</p>
         </Barbell>
 
         {/* The floor the bar sits on: one length per section, filling question by question. */}
@@ -289,7 +282,7 @@ export default function Apply() {
             {m.phase === "review" && (
               <div>
                 <div data-head>
-                  <p className="small tnum flex justify-between gap-4 text-mute"><span>All plates loaded, 230 kg</span><span>Last step</span></p>
+                  <p className="small tnum flex justify-between gap-4 text-mute"><span>All plates loaded</span><span>Last step</span></p>
                   <h3 id="apply-q" tabIndex={-1} className="mt-2 text-[31px] leading-[1.06] font-bold tracking-[-0.045em] outline-none sm:text-[clamp(38px,3.3vw,50px)]">Check your answers.</h3>
                   <p className="mt-1.5 text-[15px] text-mute sm:text-[18px]">Tap any row to change it.</p>
                 </div>

@@ -16,3 +16,9 @@
 @media (max-width: 767px) {
   .drive-shots { top: auto; bottom: -3%; height: min(132vw, 600px); -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
 }
+/* The film: grain that never sits still, and the ring that asks for a thumb. */
+.film-grain { animation: film-grain 0.9s steps(1) infinite; }
+@keyframes film-grain { 0% { transform: translate(0, 0) } 17% { transform: translate(-31px, 22px) } 33% { transform: translate(24px, -37px) } 50% { transform: translate(-44px, -18px) } 67% { transform: translate(38px, 41px) } 83% { transform: translate(-12px, 47px) } }
+.film-pulse { animation: film-pulse 1.5s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
+@keyframes film-pulse { 50% { transform: scale(0.82); opacity: 0.7 } }
+@media (prefers-reduced-motion: reduce) { .film-grain, .film-pulse { animation: none; } }

@@ -32,7 +32,7 @@ Add it in the Vercel project, then replace `https://swastikk-m.vercel.app` in
 - Prices and plan copy: `src/sections/pricing/data.ts`. The plan names in the form are
   in `src/sections/apply/logic.ts` and end up in the Sheet, so change both.
 - WhatsApp number, Instagram, email: `src/config.ts`.
-- The story: `src/sections/drive/story.ts` (lift and reader) and the `JOURNEY` list in
+- The story: `src/sections/drive/film/script.ts` (the film), `src/sections/drive/story.ts` (the reader) and the `JOURNEY` list in
   `public/engines/drive.js` (the boards on the road).
 - Photos: put the jpg in `public/assets/img/`, export webp at the widths listed in
   `src/lib/images.ts`.

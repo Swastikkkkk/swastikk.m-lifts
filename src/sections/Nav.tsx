@@ -1,11 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Popover } from "radix-ui";
-import Counter from "@/components/reactbits/Counter";
 import { useBarLoading } from "@/lib/bar";
-import { goTo, gsap, reduced, useGSAP } from "@/lib/motion";
-import { FULL_KG, totalFor } from "@/lib/plates";
+import { goTo } from "@/lib/motion";
+import { STOPS } from "@/lib/plates";
 import { loadedStore, useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 import Guide from "./Guide";
 import { WordRow, WordSlot } from "./guide/Words";
 import { Bar } from "./nav/Bar";
@@ -19,7 +17,6 @@ const jump = (id: string) => (e: React.MouseEvent) => {
 export default function Nav() {
   useBarLoading();
   const loaded = useStore(loadedStore);
-  const total = totalFor(loaded);
   const [open, setOpen] = useState(false);
 
   return (
@@ -40,16 +37,14 @@ export default function Nav() {
               </WordSlot>
 
               {/* wide screens: the nav is the bar, every plate is a way down the page */}
-              <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 hidden flex-1 lg:block" />
-              <Total value={total} className="mr-6 -ml-7 hidden w-[92px] lg:flex" size={27} />
+              <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 mr-0 hidden flex-1 lg:block" />
 
               {/* phones and tablets: the same bar opens the list */}
               <Popover.Trigger
-                aria-label={`${total} of ${FULL_KG} kg loaded. Jump to a section`}
+                aria-label={`${loaded} of ${STOPS.length} plates on the bar. Jump to a section`}
                 className="ml-2 flex h-full min-w-0 flex-1 items-center border-0 bg-transparent p-0 min-[400px]:ml-3 sm:ml-4 lg:hidden"
               >
-                <Bar loaded={loaded} size={27} thick={0.26} stub={5} className="flex-1" />
-                <Total value={total} className="mx-2 max-[349px]:hidden max-[385px]:[&>:last-child]:hidden sm:mr-5 sm:ml-4 sm:w-[54px]" size={18} hidden />
+                <Bar loaded={loaded} size={27} thick={0.26} stub={5} className="mr-3 flex-1 sm:mr-5" />
               </Popover.Trigger>
             </WordRow>
 
@@ -83,25 +78,5 @@ export default function Nav() {
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-  );
-}
-
-/** The running total. It gets one push when the bar is full. */
-function Total({ value, size, className, hidden }: { value: number; size: number; className?: string; hidden?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useGSAP(
-    () => {
-      if (value === FULL_KG && !reduced())
-        gsap.fromTo(ref.current, { scale: 1 }, { keyframes: { scale: [1, 1.16, 0.98, 1] }, duration: 0.8, delay: 0.35, ease: "sine.inOut", transformOrigin: "0% 60%" });
-    },
-    { dependencies: [value] }
-  );
-  return (
-    <span ref={ref} aria-hidden={hidden} className={cn("flex shrink-0 items-baseline gap-1 font-bold tracking-[-0.04em]", className)}>
-      <Counter value={value} fontSize={size} intro={false} duration={0.6} bounce={0.12} fade={0.12} motionBlur={false} />
-      <span className="font-medium text-mute" style={{ fontSize: Math.max(12, size * 0.56), letterSpacing: "-0.02em" }}>
-        kg
-      </span>
-    </span>
   );
 }
