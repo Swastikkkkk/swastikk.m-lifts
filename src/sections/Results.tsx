@@ -16,7 +16,7 @@ export default function Results() {
       <div className="md:col-span-2 lg:col-span-12"><Total /></div>
 
       <Tile tone="ink" pad={false} className="flex min-h-[118vw] flex-col justify-end md:col-span-2 md:min-h-[640px] lg:col-span-6 lg:min-h-[min(760px,92svh)]">
-        <Photo name="gDbb" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 size-full object-cover object-[50%_10%]" />
+        <Photo name="gDbb" sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 size-full object-cover object-[50%_10%] brightness-125" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" />
         <div className="relative max-w-[34em] p-[var(--pad)]">
           <h3 className="display text-[clamp(38px,10vw,60px)] lg:text-[clamp(40px,4vw,76px)]">Look at them now.</h3>

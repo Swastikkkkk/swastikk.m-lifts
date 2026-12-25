@@ -3,7 +3,7 @@ import { gsap, reduced, SplitText, useGSAP } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { Bar, type BarHandle } from "./Bar";
 import { melt, place, type Lay } from "./frame";
-import { BEAT, PARTS, PULL, sayLen, shotLen, srcOf, TITLE, type Cam, type Cut, type Shot as ShotData } from "./script";
+import { BEAT, PARTS, PULL, sayLen, shotLen, srcOf, SWELL, TITLE, type Cam, type Cut, type Shot as ShotData } from "./script";
 import { duck, hit, lamp } from "./sound";
 
 export interface ShotHandle {
@@ -24,7 +24,9 @@ interface Props {
   fine: boolean;
   onDone: () => void;
 }
-const LAMPS = [0.5, 0.9, 1.3];
+const LAMPS = [0.55, 1.1, 1.65];
+/* 230 lands on the top of the swell */
+const SLAM = SWELL;
 
 export const Shot = forwardRef<ShotHandle, Props>(function Shot({ shot, lay, state, frozen, hard, fine, onDone }, ref) {
   const root = useRef<HTMLDivElement>(null), dark = useRef<HTMLDivElement>(null), pool = useRef<HTMLDivElement>(null), cue = useRef<HTMLDivElement>(null);
@@ -95,9 +97,9 @@ export const Shot = forwardRef<ShotHandle, Props>(function Shot({ shot, lay, sta
       });
       /* the drawn bar hands over to the real one in his hands */
       t.fromTo("[data-bar]", { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power1.inOut" }, 0.7);
-      t.set("[data-230]", { autoAlpha: 1 }, 2.05);
-      if (!calm) t.fromTo("[data-230]", { scale: 1.35 }, { scale: 1, duration: 0.5, ease: "expo.out" }, 2.05);
-      t.call(() => { hit("hit"); hit("swell"); duck(1, 0.4); }, undefined, 2.05);
+      t.set("[data-230]", { autoAlpha: 1 }, SLAM);
+      if (!calm) t.fromTo("[data-230]", { scale: 1.35 }, { scale: 1, duration: 0.5, ease: "expo.out" }, SLAM);
+      t.call(() => { hit("hit"); duck(1, 0.4); }, undefined, SLAM);
       t.to("[data-230],[data-lamps]", { autoAlpha: 0, duration: 0.25 }, len - 0.25);
     }
     if (shot.hold === "strip") t.fromTo("[data-cut]", { opacity: 1 }, { opacity: 0, duration: 0.18, ease: "none" }, 0);
@@ -151,6 +153,7 @@ export const Shot = forwardRef<ShotHandle, Props>(function Shot({ shot, lay, sta
     setAnswered(true);
     if (cue.current) gsap.to(cue.current, { autoAlpha: 0, duration: 0.2, overwrite: true });
     if (shot.hold === "strip") { duck(0, 0.2); hit("cut"); }
+    if (record) { duck(0.25, 0.5); hit("swell"); }
   };
   const onDrop = () => { st.idle = 0; st.left = 1.8; setWord("Again. Hold it."); };
 

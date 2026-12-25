@@ -56,7 +56,7 @@ export default function Transformation() {
   return (
     <section id="trans" ref={root} className="mb-[calc(var(--edge)*-1)]" aria-labelledby="trans-h">
       <div ref={stage} className="h-svh px-[var(--edge)] pt-[72px] pb-[var(--edge)] lg:pt-[80px]">
-        <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[var(--gap)] landscape:grid-cols-[minmax(0,1fr)_min(52vw,96svh)] landscape:grid-rows-1">
+        <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-[var(--gap)] landscape:grid-cols-[minmax(0,1fr)_min(52vw,96svh)] landscape:grid-rows-1">
           <Tile className="flex flex-col justify-between gap-4 py-4 landscape:py-[min(var(--pad),4svh)]">
             <div className="flex items-center justify-between">
               <StopTag id="trans" />
@@ -64,7 +64,7 @@ export default function Transformation() {
             </div>
             <h2 id="trans-h" className="sr-only">Then and now</h2>
             <div>
-              <p aria-hidden="true" className="display flex gap-[.24em] text-[21.5vw] leading-[.84] landscape:block landscape:text-[min(17vw,34svh)]">
+              <p aria-hidden="true" className="display flex gap-[.22em] text-[18.4vw] leading-[.84] landscape:block landscape:text-[min(17vw,34svh)]">
                 <span ref={then} className="block">Then</span>
                 <span ref={now} className="block">Now</span>
               </p>

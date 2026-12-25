@@ -37,7 +37,7 @@ export default function Nav() {
               </WordSlot>
 
               {/* wide screens: the nav is the bar, every plate is a way down the page */}
-              <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 mr-6 hidden flex-1 lg:block" />
+              <Bar dock loaded={loaded} size={42} thick={0.5} stub={32} room={72} className="ml-7 mr-0 hidden flex-1 lg:block" />
 
               {/* phones and tablets: the same bar opens the list */}
               <Popover.Trigger

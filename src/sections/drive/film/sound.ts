@@ -4,9 +4,8 @@
 interface Score {
   init: (ctx: AudioContext, destination: AudioNode) => unknown;
   load: (ids: string[]) => unknown;
-  part: (id: string, fade?: number) => void;
+  part: (id: string, fade?: number, cue?: string) => void;
   hit: (name: string, gain?: number, when?: number) => void;
-  beat?: () => unknown;
   duck: (level: number, seconds: number) => void;
   stop: (fade?: number) => void;
   mute: (on: boolean) => void;
@@ -14,7 +13,6 @@ interface Score {
 declare global {
   interface Window { SLScore?: Score }
 }
-const PARTS = ["joke", "ego", "arms", "nobody", "platform", "floor", "now"];
 const KEY = "sl_mute";
 
 let ctx: AudioContext | null = null;
@@ -23,7 +21,7 @@ let noise: AudioBuffer | null = null;
 let score: Score | null = null;
 let muted = false;
 /* what the film last asked for, so a score that arrives late starts in the right place */
-let want: { id: string; level: number } | null = null;
+let want: { id: string; cue?: string; level: number } | null = null;
 
 export const isMuted = () => muted;
 
@@ -59,18 +57,21 @@ async function fetchScore() {
     await sc.init(ctx, out);
     score = sc;
     sc.mute(muted);
-    if (want) play(want.id, 0.8, want.level);
-    void Promise.resolve(sc.load(PARTS)).catch(() => {});
+    if (want) play(want.id, 0.8, want.level, want.cue);
+    sc.load(["cut", "hit", "heart", "lamp", "swell"]);
   } catch { /* no score: the film works silently */ }
 }
 const safe = (f: (s: Score) => void) => { if (score) try { f(score); } catch { /* never let sound stop the film */ } };
 
-function play(id: string, fade: number, level: number) {
-  safe((s) => { s.part(id, fade); s.duck(level, Math.min(0.4, fade)); });
+function play(id: string, fade: number, level: number, cue?: string) {
+  safe((s) => { s.part(id, fade, cue); s.duck(level, Math.min(0.4, fade)); });
 }
-export const part = (id: string, fade = 1.4, level = 1) => { want = { id, level }; play(id, fade, level); };
+/** Change the music, at a named point of the piece if one is given. */
+export const part = (id: string, fade = 1.4, level = 1, cue?: string) => { want = { id, cue, level }; play(id, fade, level, cue); };
+/** Have a piece ready before it is needed. */
+export const warm = (id: string) => safe((s) => s.load([id]));
 export const duck = (level: number, seconds: number) => { if (want) want.level = level; safe((s) => s.duck(level, seconds)); };
-export const hit = (name: string, gain = 1) => safe((s) => s.hit(name, gain));
+export const hit = (name: string, gain = 1, inSeconds = 0) => safe((s) => s.hit(name, gain, inSeconds));
 
 export function setMuted(v: boolean) {
   muted = v;

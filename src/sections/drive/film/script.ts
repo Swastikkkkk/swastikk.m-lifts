@@ -58,7 +58,11 @@ export interface Shot {
   fade?: number;
   /** a bar on the floor and no photo: how much light there is, from and to, and whether plates come back */
   bar?: { light: [number, number]; plates?: boolean };
-  hit?: "hit" | "cut" | "swell";
+  hit?: "hit" | "cut";
+  /** the rise before a cut: its top is SWELL seconds after it starts, so it starts this far into the shot */
+  swell?: number;
+  /** a change of music here instead of at the start of the part; null leaves the last piece playing */
+  music?: { id: PartId; cue?: string; fade?: number } | null;
   /** how loud the music may be, 0..1 */
   level?: number;
 }
@@ -98,14 +102,14 @@ export const SHOTS: Shot[] = [
   { part: 1, ch: 4, fade: 0, hit: "hit", cuts: [{ pic: "gp14", from: c(0.42, 0.47, 1.35), to: c(0.42, 0.47, 1.48) }], say: [L("The meet humbled him.", 2.2), Q("“My third attempt was their warm-up.”", 2.9)] },
   { part: 1, ch: 4, cuts: [{ pic: "gp12", from: c(0.47, 0.42, 1.12), to: c(0.45, 0.45, 1.2) }], say: [L("He failed on the bench, and watched a heavier one fly.", 3.6)] },
   { part: 1, ch: 5, kind: "hold", hold: "fail", cuts: [{ pic: "gp13", from: c(0.5, 0.3, 1.12), to: c(0.5, 0.3, 1.18) }], say: [L("He failed the deadlift too.", 2.4)] },
-  { part: 1, ch: 5, cuts: [{ pic: "gp19", from: c(0.45, 0.5, 1.02), to: c(0.45, 0.52, 1.14) }], say: [L("Then he watched someone pull a record off the same floor.", 3.6), Q("“My ego didn’t survive the pull.”", 2.8)] },
+  { part: 1, ch: 5, music: { id: "ego", cue: "build", fade: 1 }, cuts: [{ pic: "gp19", from: c(0.45, 0.5, 1.02), to: c(0.45, 0.52, 1.14) }], say: [L("Then he watched someone pull a record off the same floor.", 3.6), Q("“My ego didn’t survive the pull.”", 2.8)] },
   { part: 1, ch: 5, fade: 0, cuts: [{ pic: "gp19", from: c(0.45, 0.52, 1.14), to: c(0.45, 0.52, 1.17) }], dark: [0, 0.97, 1.4], say: [L("It broke something in him and rebuilt it better.", 3.2)] },
 
   /* 3. The arms they laughed at */
-  { part: 2, ch: 6, kind: "title", cuts: [{ pic: "gp2", from: c(0.475, 0.33, 1.8, 0.42, 0.23), to: c(0.475, 0.33, 1.83, 0.42, 0.23) }], dark: [1, 0.84, 1.2] },
-  { part: 2, ch: 6, cuts: [{ pic: "gp2", from: c(0.475, 0.33, 1.83, 0.42, 0.23), to: c(0.475, 0.33, 1.86, 0.42, 0.23) }], dark: [0.84, 0, 0.7], say: [L("Same doorway.", 1.9)] },
-  { part: 2, ch: 6, fade: 0, hit: "cut", cuts: [{ pic: "gp4", from: c(0.42, 0.28, 1.01, 0.42, 0.23), to: c(0.46, 0.34, 1.1, 0.46, 0.27) }], say: [L("The same arms people once laughed at.", 3.6)] },
-  { part: 2, ch: 6, fade: 0, hit: "hit", cuts: [{ pic: "gp20", from: c(0.54, 0.2, 1), to: c(0.54, 0.2, 1.05) }], say: [Q("“Same arms. Different sentence.”", 3)] },
+  { part: 2, ch: 6, kind: "title", music: null, level: 0.4, swell: 1.45, cuts: [{ pic: "gp2", from: c(0.475, 0.33, 1.8, 0.42, 0.23), to: c(0.475, 0.33, 1.83, 0.42, 0.23) }], dark: [1, 0.84, 1.2] },
+  { part: 2, ch: 6, level: 0.3, cuts: [{ pic: "gp2", from: c(0.475, 0.33, 1.83, 0.42, 0.23), to: c(0.475, 0.33, 1.86, 0.42, 0.23) }], dark: [0.84, 0, 0.7], say: [L("Same doorway.", 1.9)] },
+  { part: 2, ch: 6, fade: 0, hit: "hit", music: { id: "arms", cue: "open", fade: 0.05 }, cuts: [{ pic: "gp4", from: c(0.42, 0.28, 1.01, 0.42, 0.23), to: c(0.46, 0.34, 1.1, 0.46, 0.27) }], say: [L("The same arms people once laughed at.", 3.6)] },
+  { part: 2, ch: 6, fade: 0, cuts: [{ pic: "gp20", from: c(0.54, 0.2, 1), to: c(0.54, 0.2, 1.05) }], say: [Q("“Same arms. Different sentence.”", 3)] },
   { part: 2, ch: 6, fade: 0, cuts: [{ pic: "gp20", from: c(0.6, 0.27, 1.34, 0.5, 0.33), to: c(0.52, 0.27, 1.4, 0.5, 0.33) }], say: [L("The answer, without a word said back.", 3)] },
   { part: 2, ch: 7, cuts: [{ pic: "gp10", from: c(0.5, 0.2, 1), to: c(0.5, 0.22, 1.08) }], say: [L("The size came fast, with plenty of mistakes.", 3)] },
   { part: 2, ch: 7, cuts: [{ pic: "gp9", from: c(0.42, 0.24, 1.12), to: c(0.42, 0.24, 1.2) }], say: [Q("“The scale went up. So did my mistakes.", 2.8), Q("Then I actually learned something.”", 2.6)] },
@@ -115,7 +119,7 @@ export const SHOTS: Shot[] = [
   { part: 3, ch: 8, cuts: [{ pic: "gp8", from: c(0.55, 0.28, 1.11), to: c(0.55, 0.28, 1.2) }], dark: [0.86, 0, 1.2], say: [L("For ten months he trained through an infection nobody saw.", 4)] },
   { part: 3, ch: 8, cuts: [{ pic: "gp15", from: c(0.5, 0.3, 1.3), to: c(0.52, 0.28, 1.42) }], say: [L("He was close to the record.", 2.3), Q("“I trained for a record while my own body was working against me.”", 4)] },
   { part: 3, ch: 8, kind: "hold", hold: "strip", cuts: [{ pic: "gp15", from: c(0.52, 0.28, 1.42), to: c(0.52, 0.28, 1.5) }], say: [L("Then came surgery.", 3.2), L("All of it gone in one decision, made for his health, not his goals.", 4.2)] },
-  { part: 3, ch: 8, fade: 0, level: 0.45, bar: { light: [0, 0.55] }, say: [L("He started again from close to nothing.", 3.3)] },
+  { part: 3, ch: 8, fade: 0, level: 0.8, music: { id: "nobody", cue: "light", fade: 1.6 }, bar: { light: [0, 0.55] }, say: [L("He started again from close to nothing.", 3.3)] },
   { part: 3, ch: 8, fade: 0, bar: { light: [0.55, 1], plates: true }, say: [L("Slowly, he came back.", 3.2)] },
 
   /* 5. The platform */
@@ -129,7 +133,7 @@ export const SHOTS: Shot[] = [
   { part: 5, ch: 10, kind: "title", cuts: [{ pic: "heroImg", from: floor(0.82, 0.54), to: floor(0.83, 0.54) }], dark: [1, 0.84, 1.2] },
   { part: 5, ch: 10, cuts: [{ pic: "heroImg", from: floor(0.83, 0.54), to: floor(0.85, 0.54) }], dark: [0.84, 0.3, 0.6], say: [L("Four weeks later, his lower back went.", 2.9)] },
   { part: 5, ch: 10, fade: 0, hit: "cut", cuts: [{ pic: "heroImg", from: floor(0.85, 0.54), to: floor(0.98, 0.54) }], dark: [0.9, 0.86, 3], say: [L("He crawled out of the gym.", 2.7)] },
-  { part: 5, ch: 10, kind: "hold", hold: "slow", grade: "contrast(1.02) saturate(.7) brightness(.98)", cuts: [{ pic: "gp21", from: c(0.5, 0.52, 1.42), to: c(0.52, 0.56, 1.5) }], say: [L("Physio. Rehab. All of it, done properly.", 3.2)] },
+  { part: 5, ch: 10, kind: "hold", hold: "slow", music: { id: "floor", cue: "whole", fade: 1.2 }, grade: "contrast(1.02) saturate(.7) brightness(.98)", cuts: [{ pic: "gp21", from: c(0.5, 0.52, 1.42), to: c(0.52, 0.56, 1.5) }], say: [L("Physio. Rehab. All of it, done properly.", 3.2)] },
   {
     part: 5, ch: 10, grade: "contrast(1.04) saturate(.9)",
     cuts: [{ pic: "heroImg", from: floor(0.96, 0.6), to: floor(0.9, 0.6) }, { pic: "heroImg", at: 4.3, from: c(0.482, 0.17, 1.4), to: c(0.482, 0.17, 1.44) }],
@@ -138,21 +142,22 @@ export const SHOTS: Shot[] = [
   { part: 5, ch: 10, grade: "contrast(1.05) saturate(1.02) brightness(1.04)", cuts: [{ pic: "heroImg", from: c(0.487, 0.36, 1.12), to: c(0.487, 0.36, 1) }], say: [L("Same gym. Same floor. Different person.", 3.6)] },
 
   /* 7. Now */
-  { part: 6, ch: 11, kind: "title", cuts: [{ pic: "gTri", from: c(0.6, 0.28, 1.02), to: c(0.6, 0.28, 1.05) }], dark: [1, 0.76, 1.2], hit: "swell" },
+  { part: 6, ch: 11, kind: "title", cuts: [{ pic: "gTri", from: c(0.6, 0.28, 1.02), to: c(0.6, 0.28, 1.05) }], dark: [1, 0.76, 1.2] },
   { part: 6, ch: 11, cuts: [{ pic: "gTri", from: c(0.6, 0.28, 1.05), to: c(0.6, 0.28, 1.16) }], dark: [0.76, 0, 0.8], say: [L("More caution. More recovery. More respect.", 3.2), Q("“This time, for good.”", 2.2)] },
-  { part: 6, ch: 11, fade: 0, hit: "cut", grade: "contrast(1.02) saturate(.8) brightness(.86)", cuts: [{ pic: "bImg", from: c(0.3, 0.6, 1.8), to: c(0.33, 0.63, 1.95) }], say: [L("They told him to look at his arms.", 3)] },
+  { part: 6, ch: 11, fade: 0, hit: "cut", level: 0.5, swell: 0.48, grade: "contrast(1.02) saturate(.8) brightness(.86)", cuts: [{ pic: "bImg", from: c(0.3, 0.6, 1.8), to: c(0.33, 0.63, 1.95) }], say: [L("They told him to look at his arms.", 3)] },
   {
-    part: 6, ch: 11, kind: "montage", fade: 0,
+    part: 6, ch: 11, kind: "montage", fade: 0, hit: "hit", music: { id: "now", cue: "full", fade: 0.05 },
     /* one picture per beat; Film.tsx sets the times */
     cuts: [
       { pic: "gCurl", from: c(0.4, 0.42, 1.85) }, { pic: "gCurl", from: c(0.52, 0.27, 1.08) },
       { pic: "gTri", from: c(0.66, 0.3, 1.7) }, { pic: "gTri", from: c(0.6, 0.28, 1.06) },
       { pic: "gDbb", from: c(0.26, 0.25, 1.9) }, { pic: "gDbb", from: c(0.78, 0.25, 1.9) }, { pic: "gDbb", from: c(0.5, 0.26, 1.02) },
-      { pic: "fImg", from: c(0.52, 0.38, 2.1) }, { pic: "gCrowd", from: c(0.32, 0.44, 2) },
+      { pic: "gCurl", from: c(0.56, 0.24, 1.5) },
+      { pic: "fImg", from: c(0.51, 0.36, 1.35) }, { pic: "fImg", from: c(0.52, 0.38, 2.1) }, { pic: "gCrowd", from: c(0.32, 0.44, 2) },
       { pic: "gLock", from: c(0.5, 0.42, 1.35) },
     ],
   },
-  { part: 6, ch: 11, fade: 0, hit: "hit", grade: "contrast(1.06) saturate(1.06) brightness(1.24)", cuts: [{ pic: "aImg", from: c(0.5, 0.4, 1.3), to: c(0.5, 0.4, 1.03) }], say: [{ k: "T", t: "Look at them now.", s: 4.4 }], tail: 0.6 },
+  { part: 6, ch: 11, fade: 0, hit: "hit", music: { id: "now", cue: "high", fade: 0.05 }, grade: "contrast(1.06) saturate(1.06) brightness(1.24)", cuts: [{ pic: "aImg", from: c(0.5, 0.4, 1.3), to: c(0.5, 0.4, 1.03) }], say: [{ k: "T", t: "Look at them now.", s: 4.4 }], tail: 0.6 },
   { part: 6, ch: 12, kind: "end" },
 ];
 
@@ -160,10 +165,12 @@ export const SHOTS: Shot[] = [
 export const reading = (t: string) => Math.max(1.8, 0.85 + t.split(" ").length * 0.245);
 export const sayLen = (s: Say) => s.s ? s.s * 0.91 : reading(s.t);
 export const TITLE = 2.2;
-export const BEAT = 0.5;
+/** one beat of the last piece of music */
+export const BEAT = 60 / 108;
+export const SWELL = 2.5;
 /** how long a pull is expected to take, for the progress line */
 export const PULL: Record<HoldKind, number> = { crooked: 3.6, fail: 3.6, strip: 3.4, record: 6, slow: 4.6 };
-const after: Partial<Record<HoldKind, number>> = { record: 5.4 };
+const after: Partial<Record<HoldKind, number>> = { record: 5.8 };
 /** Length of a shot once it runs (a hold: from the moment the bar has given its answer). */
 export function shotLen(s: Shot) {
   if (s.kind === "title") return TITLE;

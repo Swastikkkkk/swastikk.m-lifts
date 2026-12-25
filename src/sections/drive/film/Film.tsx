@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import type { OverlayProps } from "../StoryShell";
 import { iconBtn } from "../StoryChrome";
 import { layout, type Lay } from "./frame";
-import { PARTS, PULL, SHOTS, shotLen, srcOf } from "./script";
-import { armSound, duck, endSound, freeze, hit, isMuted, part as playPart, setMuted } from "./sound";
+import { PARTS, PULL, SHOTS, shotLen, srcOf, type PartId } from "./script";
+import { armSound, duck, endSound, freeze, hit, isMuted, part as playPart, setMuted, warm } from "./sound";
 import { Shot, type ShotHandle } from "./Shot";
 import EndCard from "./EndCard";
 
@@ -15,6 +15,13 @@ const LEN = SHOTS.map((s) => shotLen(s) + (s.hold ? PULL[s.hold] : 0));
 /* where each shot starts inside its part, and how long the parts are */
 const PART_LEN = PARTS.map((_, p) => LEN.reduce((n, l, i) => n + (SHOTS[i].part === p ? l : 0), 0));
 const START = SHOTS.map((s, i) => LEN.slice(0, i).reduce((n, l, k) => n + (SHOTS[k].part === s.part ? l : 0), 0));
+
+/* the piece under each shot: its own, or the part's, or whatever was already playing */
+const MUSIC = SHOTS.reduce<{ id: PartId; cue?: string; fade?: number }[]>((all, s, i) => {
+  const first = !i || SHOTS[i - 1].part !== s.part;
+  all.push(s.music ?? (first && s.music !== null ? { id: PARTS[s.part].id } : all[i - 1]));
+  return all;
+}, []);
 
 /* a photo is asked for once and kept */
 const pics = new Map<string, Promise<unknown>>();
@@ -69,14 +76,18 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
   }, [jump, go]);
   useEffect(() => { for (let k = 1; k < 7; k++) void ready(i + k); }, [i]);
 
-  /* music */
-  const lastPart = useRef(-1), level = useRef(1);
+  /* music: each shot knows which piece belongs under it, also when the visitor lands there by hand */
+  const track = useRef(""), level = useRef(1);
   useEffect(() => {
     if (!at) return;
-    const s = SHOTS[at.i], l = s.level ?? 1;
-    if (s.part !== lastPart.current) { lastPart.current = s.part; level.current = l; playPart(PARTS[s.part].id, s.part === 2 || s.part === 6 ? 0.5 : 1.6, l); }
-    else { duck(l, l > level.current ? 1.8 : 0.3); level.current = l; }
+    const s = SHOTS[at.i], l = s.level ?? 1, m = MUSIC[at.i], id = m.id + (m.cue ?? "");
+    if (id !== track.current) { track.current = id; playPart(m.id, m.fade ?? 1.6, l, m.cue); }
+    else duck(l, l > level.current ? 1.8 : 0.3);
+    level.current = l;
     if (s.hit) hit(s.hit);
+    if (s.swell !== undefined) hit("swell", 1, s.swell);
+    const next = MUSIC.slice(at.i).find((q) => q.id !== m.id);
+    if (next) warm(next.id);
   }, [at]);
   useEffect(() => { freeze(frozen); }, [frozen]);
   useEffect(() => () => endSound(), []);
@@ -155,7 +166,7 @@ export default function Film({ jump, onClose, onApply, onOther }: OverlayProps) 
         <Shot key={n} ref={n === i ? now : undefined} shot={SHOTS[n]} lay={lay} state={n === i ? "now" : n < i ? "past" : "next"} frozen={frozen} hard={at.hard} fine={fine} onDone={() => { if (n === i) go(i + 1); }} />
       ))}
       {!end && grain && <div aria-hidden="true" className="film-grain pointer-events-none absolute -inset-[60px] z-10 transition-opacity duration-700" style={{ backgroundImage: `url(${grain})`, opacity: PARTS[shot.part].grain }} />}
-      {end && lay && <EndCard wide={lay.wide} onApply={onApply} onAgain={() => { lastPart.current = -1; go(0); }} onRead={() => onOther(0)} />}
+      {end && lay && <EndCard wide={lay.wide} onApply={onApply} onAgain={() => { track.current = ""; go(0); }} onRead={() => onOther(0)} />}
 
       <div className="absolute inset-x-0 top-0 z-30 bg-[linear-gradient(rgb(0_0_0/.55),transparent)] px-3 pb-6 pt-[max(10px,env(safe-area-inset-top))] md:px-6">
         <div className="flex gap-1" role="img" aria-label={`Part ${shot.part + 1} of 7, ${PARTS[shot.part].name}`}>
