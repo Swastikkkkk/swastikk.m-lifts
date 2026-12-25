@@ -27,9 +27,12 @@ src/index.css            design tokens
 src/components/system/   Tile, Heading, Button, Photo
 src/components/aceternity   adapted Aceternity UI pieces
 src/sections/            one file per section, in page order in src/App.tsx
+src/sections/Intro.tsx   the opening: a bar is loaded, pulled into his real lift photo, then lights out and up on his arms.
+                         Plays once per visit, no weight written on it
 src/sections/drive/      the story: launcher, film/ (the story as a film), reader, story.ts (the 13 chapters)
 src/sections/apply/      the form; logic.ts holds the questions, payload and WhatsApp hand-off
-public/engines/          the 3D parts (three.js, cannon.js): the driving game
+public/engines/          the 3D parts (three.js, cannon.js): the opening lift and the driving game
+                         intro-stage.js holds the camera solved from heroImg.jpg; a new lift photo needs a new solve
 public/assets/img/       photos; webp sizes are listed in src/lib/images.ts
 backend/code.gs          Google Apps Script: applications and lap times into a Sheet
 docs/                    DEPLOY.md, ANALYTICS.md

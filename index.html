@@ -65,7 +65,11 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "CF_ANALYTICS_TOKEN"}'></script>
 -->
 <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/gDbb-480.webp 480w, /assets/img/gDbb-898.webp 898w" imagesizes="(min-width: 1024px) 56vw, 100vw" fetchpriority="high">
-<link rel="stylesheet" href="/engines/legacy.css?v=20">
+<link rel="stylesheet" href="/engines/legacy.css?v=21">
+<!-- the opening lift plays once per visit: later page loads hide it before first paint -->
+<style>.no-intro #intro{display:none}</style>
+<script>(function(d){var seen;try{seen=sessionStorage.getItem("sl_open")==="1"}catch(e){}if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches)return d.documentElement.classList.add("no-intro");d.documentElement.classList.add("opening");var l=d.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";l.imageSrcset="/assets/img/heroImg-828.webp 828w, /assets/img/heroImg-1280.webp 1280w, /assets/img/heroImg-1600.webp 1600w";l.imageSizes="(min-width: 960px) 100vw, (min-width: 700px) 150vw, 180vw";d.head.appendChild(l)})(document)</script>
+<noscript><style>#intro{display:none}</style></noscript>
 </head>
 <body>
 <div id="root"><!--app--></div>

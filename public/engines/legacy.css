@@ -7,6 +7,25 @@
 }
 
 /* ---------- the opening ---------- */
+#intro{position:fixed;inset:0;z-index:300;background:var(--e-chalk);color:var(--e-ink);overflow:hidden;
+  --in:clamp(24px,3.1vw,60px)}
+#intro.gone{display:none}
+/* the photo has let go of the studio: from here the page itself is the background */
+#intro.settling{z-index:40;background:rgb(241 242 244/0);pointer-events:none;transition:background .3s}
+/* last resort if no script ever arrives: the curtain opens on its own */
+#intro:not(.run){animation:intro-out .01s linear 12s forwards}
+@keyframes intro-out{to{visibility:hidden}}
+#ishake,#ishot,#islit{position:absolute;inset:0}
+#ishake{transform-origin:50% 68%}
+#ishot{visibility:hidden}
+#islit{background:var(--e-ink);overflow:hidden}
+#ipic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+/* the lights in the room, for the cut to his arms */
+#idark{position:absolute;inset:0;background:#000;opacity:0}
+#iavatar{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#skip{position:absolute;right:var(--in);bottom:calc(clamp(14px,2.8vh,32px) + env(safe-area-inset-bottom,0px));height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--e-tile);color:var(--e-ink);font-weight:600;font-size:16px;letter-spacing:-.02em;cursor:pointer;box-shadow:0 0 0 1px rgb(15 16 19/.1);transition:background .2s,color .2s}
+#skip:hover{background:var(--e-ink);color:var(--e-tile)}
+@media (max-aspect-ratio:5/4){#skip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 
 /* ---------- the game: stage and modules ---------- */
 #dstage{position:fixed;inset:0;z-index:150;height:100vh;height:100dvh;display:none;background:#d3e9f8;color:var(--e-ink);overflow:hidden;-webkit-user-select:none;user-select:none;--g:clamp(10px,1.1vw,16px);--mr:clamp(18px,1.7vw,24px)}

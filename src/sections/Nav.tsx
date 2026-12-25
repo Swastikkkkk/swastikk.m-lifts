@@ -13,7 +13,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-[var(--edge)] pt-[max(var(--edge),env(safe-area-inset-top))] transition-[opacity,visibility] duration-300 [html.driving_&]:invisible [html.driving_&]:opacity-0 [html.rd-lock_&]:invisible [html.rd-lock_&]:opacity-0">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-[var(--edge)] pt-[max(var(--edge),env(safe-area-inset-top))] transition-[opacity,visibility,translate] duration-500 ease-out [html.opening_&]:-translate-y-6 [html.opening_&]:opacity-0 [html.driving_&]:invisible [html.driving_&]:opacity-0 [html.rd-lock_&]:invisible [html.rd-lock_&]:opacity-0">
         <Popover.Anchor asChild>
           <nav aria-label="Main" className="pointer-events-auto relative flex h-14 items-center justify-between rounded-full bg-tile/95 pr-1.5 pl-5 shadow-[0_0_0_1px_rgb(15_16_19/.07),0_10px_30px_-12px_rgb(15_16_19/.22)] backdrop-blur-md lg:h-16 lg:pr-2 lg:pl-7">
             <a href="#top" onClick={jump("top")} className="flex h-full items-center text-[18px] font-semibold tracking-[-0.035em] lg:text-[21px]" aria-label="swastikk.m, back to top">

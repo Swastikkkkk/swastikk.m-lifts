@@ -1,34 +1,44 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import ClickSpark from "@/components/reactbits/ClickSpark";
+import Magnet from "@/components/reactbits/Magnet";
 import { LinkButton, Button } from "@/components/system/Button";
 import { Photo } from "@/components/system/Photo";
-import { bootEngines } from "@/lib/engines";
 import { goTo, gsap, reduced, useGSAP } from "@/lib/motion";
 import { armSound } from "./drive/film/sound";
 import { preloadStory } from "./drive/StoryOverlays";
 import { storyUI } from "./drive/storyUI";
 
-/** One photo, one line. The lights come up on him, the line rises, and the story is one tap away. */
+/** One photo, one line. After the opening lift (Intro.tsx) the lights come up on him, the line rises, and the story is one tap away. */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  useEffect(() => void bootEngines(), []);
 
   useGSAP(
-    () => {
-      if (reduced()) return;
-      gsap.timeline()
+    (_, contextSafe) => {
+      if (reduced() || !contextSafe) return;
+      gsap.fromTo("[data-drift]", { yPercent: 0 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
+      const tl = gsap.timeline({ paused: true })
         .fromTo("[data-lens]", { scale: 1.09 }, { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
-        .fromTo("[data-night]", { opacity: 0.92 }, { keyframes: { opacity: [0.92, 0.55, 0.8, 0.12, 0.3, 0] }, duration: 1.3, ease: "none" }, 0)
+        .fromTo("[data-night]", { opacity: 1 }, { keyframes: { opacity: [1, 0.55, 0.8, 0.12, 0.3, 0] }, duration: 1.3, ease: "none" }, 0)
         .fromTo("[data-line] > span", { yPercent: 112 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.09 }, 0.55)
         .fromTo("[data-after]", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.15);
-      gsap.fromTo("[data-drift]", { yPercent: 0 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
+      const play = contextSafe(() => void tl.play());
+      if (window.__slHero || document.documentElement.classList.contains("no-intro")) return void play();
+      /* The opening lift ends in the dark on this tile, so he waits there. Never for good, though. */
+      tl.progress(0.0001).pause();
+      window.addEventListener("sl:intro-done", play, { once: true });
+      const late = window.setTimeout(play, 16000);
+      return () => {
+        clearTimeout(late);
+        window.removeEventListener("sl:intro-done", play);
+      };
     },
     { scope: root }
   );
 
   return (
     <section ref={root} className="hero px-[var(--edge)] pt-[var(--edge)]" aria-labelledby="heroH">
-      <div className="relative flex h-[calc(100svh-2*var(--edge))] min-h-[560px] flex-col justify-end overflow-clip rounded-tile bg-black text-tile">
-        <div data-drift className="absolute inset-0 lg:left-auto lg:w-[56%]">
+      <div className="hero-tile relative flex h-[calc(100svh-2*var(--edge))] min-h-[560px] flex-col justify-end overflow-clip rounded-tile bg-black text-tile">
+        <div data-drift className="absolute inset-0 overflow-clip lg:left-auto lg:w-[56%]">
           <div data-lens className="size-full origin-[50%_35%]">
             <Photo name="gDbb" priority sizes="(min-width: 1024px) 56vw, 100vw" className="size-full object-cover object-[50%_18%] brightness-[1.22] lg:object-[50%_21%]" />
           </div>
@@ -42,8 +52,14 @@ export default function Hero() {
             ))}
           </h1>
           <div data-after className="mt-6 flex gap-2 lg:mt-9">
-            <Button size="lg" tone="tile" icon="none" className="h-[60px] flex-1 lg:flex-none lg:px-9 lg:text-[19px]" onClick={() => { armSound(); storyUI.set("film"); }} onPointerDown={preloadStory}>Watch the story</Button>
-            <LinkButton size="lg" tone="line-ink" icon="none" href="#apply" className="h-[60px] lg:px-9 lg:text-[19px]" onClick={(e) => { e.preventDefault(); goTo("apply"); }}>Apply</LinkButton>
+            <Magnet padding={46} magnetStrength={5} maxOffset={9} wrapperClassName="flex-1 lg:flex-none" innerClassName="flex">
+              <Button size="lg" tone="tile" icon="none" className="h-[60px] flex-1 lg:px-9 lg:text-[19px]" onClick={() => { armSound(); storyUI.set("film"); }} onPointerDown={preloadStory}>Watch the story</Button>
+            </Magnet>
+            <Magnet padding={46} magnetStrength={5} maxOffset={9} innerClassName="flex">
+              <ClickSpark sparkColor={["#ffffff", "#d6d8dd", "#a3a7b0"]} shape="dot" sparkCount={16} sparkRadius={54} sparkWidth={2.4} gravity={0.5} randomness={0.7} duration={640}>
+                <LinkButton size="lg" tone="line-ink" icon="none" href="#apply" className="h-[60px] lg:px-9 lg:text-[19px]" onClick={(e) => { e.preventDefault(); goTo("apply"); }}>Apply</LinkButton>
+              </ClickSpark>
+            </Magnet>
           </div>
         </div>
       </div>
