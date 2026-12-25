@@ -13,7 +13,7 @@ const [,,SRC,OUT]=process.argv,doc=await new NodeIO().registerExtensions(ALL_EXT
 /* the concept is wider than any road car and sits forward of its own origin: narrow it a little and centre the axles */
 const SX=.925,ZC=.0875,Y0=0;
 /* where each part goes. gloss ids index CARLUT in drive.js */
-const ID={paint2:30,black:31,mech:32,inner:33,hard:34,mirror:15,sig:35,rimK:36,rimC:22,disc:24};
+const ID={paint2:30,black:31,mech:32,inner:33,hard:34,mirror:14,sig:35,rimK:36,rimC:22,disc:24};
 const MAT=m=>/^Paint 1/.test(m)?['paint']:/^Paint 2/.test(m)?['gloss',ID.paint2]:/^Glass/.test(m)?['glass']:/^Brakelight/.test(m)?['tail']:/^Headlight/.test(m)?['drl']:/^Signal/.test(m)?['rev']:
   /^Interior 3/.test(m)?['seat']:/^(Interior|Floormat|Panel|Dashboard)/.test(m)?['gloss',ID.inner]:/^Mechanical/.test(m)?['gloss',ID.mech]:/^Hardware/.test(m)?['gloss',ID.hard]:/^Mirror/.test(m)?['gloss',ID.mirror]:
   /^Rim1/.test(m)?['gloss',ID.rimK]:/^Rim2/.test(m)?['gloss',ID.rimC]:/^Disc/.test(m)?['gloss',ID.disc]:/^Brake$/.test(m)?['paint']:m===''?['gloss',ID.black]:null;
