@@ -1,16 +1,19 @@
-<canvas id="dc" aria-label="A driving world that tells Swastik's story in thirteen roadside boards"></canvas>
+<canvas id="dc" aria-label="A driving world that tells Swastik's story along one road"></canvas>
 
-<div id="dcine" role="button" tabindex="-1" aria-label="Skip the opening"><span>They laughed.</span><span>I kept going.</span><span>Watch what happened next.</span><em>Click to skip</em></div>
+<div id="dcine" role="button" tabindex="-1" aria-label="Skip the opening"><span>They laughed at his arms.</span><span>He kept going.</span><span>Watch what happened next.</span><em>Click to skip</em></div>
 <div id="dgo" role="group" aria-label="How do you want to go">
-  <button type="button" class="go1" id="dgoride"><b>Ride along</b><span>Sit back. The car drives itself and tells you the whole story, a little over four minutes.</span></button>
+  <button type="button" class="go1" id="dgoride"><b>Watch the story</b><span>The car drives itself. A little over three minutes, best with sound.</span></button>
   <button type="button" id="dgodrive"><b>Drive it yourself</b><span class="gk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys. The same story, at your pace.</span><span class="gt">Gas, brake and steering on screen. The same story, at your pace.</span></button>
 </div>
 
+<div id="dshot" aria-hidden="true"></div>
+<div id="dbars" aria-hidden="true"><i></i><i></i></div>
+<div id="dins" aria-hidden="true"></div>
 <div id="dstory"><div id="dtell" aria-live="polite"></div></div>
 
 <div id="dhud">
-  <div class="m h-kg">
-    <div class="krow"><div id="dkg">68<small>kg</small></div><span id="dkgn"></span></div>
+  <div class="m h-ch">
+    <div id="dpart">The joke</div>
     <div id="dseen" aria-hidden="true"></div>
     <div id="dobj"><span id="dobjarrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 5.5 19 12 15.6 18.5 19z" fill="currentColor"/></svg></span><span id="dobjtx"><span id="dobjm"></span><span id="dobjtxt"></span></span></div>
     <div id="dchap" hidden></div>
@@ -23,12 +26,12 @@
   <div class="h-map">
     <button type="button" class="m mapb" id="dmapb" aria-label="Open the map"><canvas id="dmap" width="336" height="336"></canvas></button>
     <div class="h-tools">
-      <button type="button" class="m tool" id="dride"><span>Ride along</span><kbd>G</kbd></button>
+      <button type="button" class="m tool" id="dride"><span>Watch</span><kbd>G</kbd></button>
       <button type="button" class="m tool" id="dmenu" aria-expanded="false" aria-controls="drow">Menu</button>
       <button type="button" class="m tool" id="dexit">Exit</button>
     </div>
     <div class="m" id="drow">
-      <button type="button" id="dride2"><span>Ride along</span><kbd>G</kbd></button>
+      <button type="button" id="dride2"><span>Watch the story</span><kbd>G</kbd></button>
       <button type="button" id="dmissb"><span>Side missions</span></button>
       <button type="button" id="drace"><span>Time a lap</span><kbd>L</kbd></button>
       <button type="button" id="dboardb"><span>Fastest laps</span><kbd>B</kbd></button>
@@ -37,7 +40,7 @@
       <button type="button" id="dresetb"><span>Back on the road</span><kbd>R</kbd></button>
       <button type="button" id="dmute"><span>Turn sound off</span></button>
       <button type="button" id="dtiltb" class="dtouch"><span>Tilt steering on</span></button>
-      <p class="cred"><a href="/assets/drive/CREDITS.txt" target="_blank" rel="noopener">Car model by Eric Chadwick, CC BY 4.0, changed</a></p>
+      <p class="cred"><a href="/assets/drive/CREDITS.txt" target="_blank" rel="noopener">Car model by Eric Chadwick, CC BY 4.0, changed. Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0</a></p>
     </div>
   </div>
   <div class="m h-miss" id="dmiss">
@@ -48,12 +51,12 @@
   </div>
   <div class="m h-speed"><span id="dspeed">0</span><small>km/h</small></div>
   <div class="m h-keys" id="dhint">
-    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span><span><kbd>E</kbd> look closer</span><span><kbd>G</kbd> ride along</span>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span><span><kbd>E</kbd> look closer</span><span><kbd>G</kbd> watch the story</span>
   </div>
 </div>
 
 <button type="button" class="m" id="dprompt"></button>
-<div class="m" id="dlift"><span>Deadlift</span><div><b>60</b><i>kg</i></div><span class="dls">Keep climbing</span></div>
+<button type="button" id="dskip"><kbd>Space</kbd><span>Skip ahead</span></button>
 <div class="m" id="dtoast" role="status"></div>
 
 <div id="dmob">
@@ -63,13 +66,11 @@
 <div id="drot" class="ov"><div class="card"><h3>Turn it sideways.</h3><p>It drives best in landscape.</p><div class="acts"><button type="button" class="dbtn" id="drotx">Play in portrait</button></div></div></div>
 
 <div id="dview" role="dialog" aria-label="The chapter, up close"><div id="dvpage">
-  <div class="vbar"><span id="dvc"></span><button type="button" class="ico" id="dvx" aria-label="Back to driving"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="vbar"><h3 id="dvt"></h3><button type="button" class="ico" id="dvx" aria-label="Back to driving"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="dvfigs"></div>
   <div class="vtx">
-    <h3 id="dvt"></h3>
     <p id="dvl"></p>
     <p id="dvb"></p>
-    <div id="dvnum"></div>
   </div>
   <div class="vnav"><button type="button" class="ico" id="dvp" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="dvn"></span><button type="button" class="ico" id="dvnx" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="dbtn ink" id="dvback">Back to driving</button></div>
 </div></div>
@@ -84,13 +85,11 @@
   <div class="acts"><button type="button" id="dboardx" class="dbtn">Back to the road</button></div>
 </div></div>
 
-<div id="dfin" class="ov dark" role="dialog" aria-label="The end of the story"><button type="button" class="ico" id="dfinx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="fin-in">
-  <h3>This was mine. <em>What’s yours?</em></h3>
-  <div class="fnums"><div id="dfinA"></div><div id="dfinB"></div></div>
-  <div id="dfinp"></div>
-  <p class="fp">He figured it out alone, the slow way. You don’t have to. Program, form checks, food, weekly check-ins, from ₹699 a month.</p>
-  <div class="acts"><button type="button" id="dfintrial" class="dbtn wh">Start my chapter</button><button type="button" id="dfinkeep" class="dbtn ln">Drive again</button><button type="button" id="dfinwa" class="dbtn ln">Message on WhatsApp</button></div>
-</div></div>
+<div id="dfin" class="ov" role="dialog" aria-label="The end of the story"><button type="button" class="ico" id="dfinx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="fin-in"><h3>“This was mine. What’s yours?”</h3>
+    <div class="acts"><button type="button" id="dfintrial" class="dbtn wh">Start my chapter</button><button type="button" id="dfinkeep" class="dbtn ln">Drive again</button><button type="button" id="dfinwa" class="dbtn ln">WhatsApp</button></div></div>
+  <div id="dfinp"><img alt="Then: Swastik as a thin teenager" data-src="/assets/img/bImg-900.webp"><img alt="Now: Swastik in a front double biceps pose" data-src="/assets/img/aImg-900.webp"></div>
+</div>
 <div id="dext" class="ov" role="dialog" aria-label="Leaving the game"><div class="card">
   <h3>Leaving the game.</h3>
   <p>This opens WhatsApp outside the game, in a separate app or tab. Your drive stays where it is.</p>

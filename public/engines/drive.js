@@ -19,172 +19,35 @@ window.__buildWorld=async function(onStage){
      they were taken for, in the order the bible puts them in. */
   const WA_TXT=encodeURIComponent("Hi Swastik! I just drove through your story on the swastikk.m site. I want to join the powerbuilding coaching. How do I start?");
   /* ----------------------------------------------------------------------------
-     THE STORY. Sourced verbatim from "TRACK STORY BIBLE, 68 to 102": thirteen
-     checkpoints, in the bible's order, with the bible's hook lines, numbers and
-     reference photographs. u runs 0..1 round the loop, so the order on the road is
-     the order in the document. Nothing here is invented: where the bible gives no
-     number, none is shown.
-     photos[] is that checkpoint's reference set, first one on the main board and the
-     rest installed beside it — never shuffled, never reused somewhere else.
+     THE STORY. Thirteen stops on the road, told as one film in seven parts. The words, the
+     photographs and how they are framed live in src/sections/drive/film/script.ts and arrive as
+     window.__film, so the road, the phone and the reading version can never disagree.
+     u runs 0..1 round the loop. photos[] is what stands beside the road there.
+     No weights on the boards and none on screen, except the one that matters: 230, chapter 10.
      ---------------------------------------------------------------------------- */
+  const FILM=window.__film;if(!FILM)throw new Error('the story is not in');
   const JOURNEY=[
-    {id:'cp01',chapter:'01',name:'The joke',u:.008,side:1,kind:'photo',bw:68,
-     hook:'Nobody asked how I was. They just told me how I looked.',
-     stat:'11th standard, post mid-terms',
-     title:'The joke',sub:'11th standard, post mid-terms',
-     line:'\u201cNobody asked how I was. They just told me how I looked.\u201d',
-     line2:'Badminton till 6:30. Then a relative, in front of everyone: look at your face and arms.',
-     photos:[{src:GP(1),ar:.549,cap:'11th standard'}]},
-
-    {id:'cp02',chapter:'02',name:'The first rep',u:.075,side:-1,kind:'photo',bw:68,
-     hook:'Bad form. Borrowed courage. One rep that started everything.',
-     load:120,stat:'First deadlift PR, 120 kg',
-     title:'120 kg',sub:'First deadlift PR',pr:'120 kg',prName:'First deadlift PR',
-     line:'\u201cBad form. Borrowed courage. One rep that started everything.\u201d',
-     line2:'Absolute rubbish at first. Then another beginner taught him the compound lifts.',
-     photos:[{src:GP('11w'),ar:1.779,cap:'First sessions'},{src:GP(17),ar:.565,cap:'The gym buddy'}]},
-
-    {id:'cp03',chapter:'03',name:'The squat',u:.145,side:1,kind:'rack',bw:81,
-     hook:"Less taunts. More 'you look in shape, man.'",
-     load:140,stat:'140 kg PR. 180 kg for three, witnessed.',
-     title:'140 kg',sub:'Second deadlift PR',pr:'140 kg',prName:'Second deadlift PR',
-     line:'\u201cLess taunts. More \u2018you look in shape, man.\u2019\u201d',
-     line2:'First competition, 140 kg. Then a senior repped 180 for three like it was nothing.',
-     photos:[{src:GP(16),ar:.549,cap:'Club gym'},{src:GP(18),ar:.566,cap:'Mask on'},{src:GP(7),ar:.562,cap:'First flight'}]},
-
-    {id:'cp04',chapter:'04',name:'The ego',u:.215,side:-1,kind:'photo',bw:81,big:true,
-     hook:'High ego. Higher expectations. About to meet both.',
-     stat:'Abhivrata, powerlifting',
-     title:'The ego',sub:'Abhivrata, the college meet',
-     line:'\u201cHigh ego. Higher expectations. About to meet both.\u201d',
-     line2:'A senior asked him to fill a slot. He said yes, certain he was the best in the room.',
-     photos:[{src:GP(5),ar:1.772,cap:'Competition day'}]},
-
-    {id:'cp05',chapter:'05',name:'The reality check',u:.295,side:1,kind:'bench',bw:81,
-     hook:'My third attempt was their warm-up.',
-     load:100,stat:'Squat 100 vs 225 kg. Bench failed 80 vs 120.',
-     title:'100 kg',sub:'Third attempt, their warm-up',
-     line:'\u201cMy third attempt was their warm-up.\u201d',
-     line2:'100 kg was their warm-up weight. He failed 80 on the bench and watched 120 fly.',
-     photos:[{src:GP(14),ar:.565,cap:'Squats first'},{src:GP(12),ar:.562,cap:'Then bench'}]},
-
-    {id:'cp06',chapter:'06',name:'The pull hill',u:.395,side:-1,kind:'photo',bw:81,big:true,anim:'deadlift',
-     hook:"242.5kg came off that floor. My ego didn't survive the pull.",
-     load:242.5,stat:'155 kg failed. 242.5 kg witnessed.',
-     title:'242.5 kg',sub:"All-time record, witnessed",pr:'242.5 kg',prName:'All-time record, witnessed',
-     line:'\u201c242.5kg came off that floor. My ego didn\u2019t survive the pull.\u201d',
-     line2:'It broke something and rebuilt it better. Strength was the game. Muscle was the byproduct.',
-     photos:[{src:GP(13),ar:.564,cap:'His attempt'},{src:GP(19),ar:.566,cap:'242.5 off the floor'}]},
-
-    {id:'cp07',chapter:'07',name:'The arms they laughed at',u:.500,side:1,kind:'photo',bw:94,
-     hook:'Same arms. Different sentence.',
-     stat:'First real bulk, fourth year',
-     title:'First real bulk',sub:'Fourth year',
-     line:'\u201cSame arms. Different sentence.\u201d',
-     line2:'The direct answer to chapter 01. Full circle, without a word said back.',
-     photos:[{src:GP(4),ar:.562,cap:'Same doorway'},{src:GP(20),ar:.561,cap:'Front double biceps'},{src:GP(2),ar:.461,cap:'Before'}]},
-
-    {id:'cp08',chapter:'08',name:'The turning point',u:.575,side:-1,kind:'photo',bw:102,
-     hook:'The scale went up. So did my mistakes. Then I actually learned something.',
-     load:225,stat:'Squat 150, deadlift 225, bench 100 kg',
-     title:'The turning point',sub:'Squat 150, deadlift 225, bench 100',pr:'225 kg',prName:'Deadlift PR',
-     line:'\u201cThe scale went up. So did my mistakes. Then I actually learned something.\u201d',
-     line2:'The number on the scale means nothing without the work behind it.',
-     photos:[{src:GP(10),ar:.562,cap:'94 to 100, unfocused'},{src:GP(9),ar:.562,cap:'100 to 102, informed'}]},
-
-    {id:'cp09',chapter:'09',name:'The reps nobody saw',u:.650,side:1,kind:'photo',bw:102,
-     hook:'I trained for a record while my own body was working against me.',
-     stat:'Infection 10 months. Surgery, 6th sem. Recovery 5 months.',
-     title:'10 months',sub:'Trained through all of it',
-     line:'\u201cI trained for a record while my own body was working against me.\u201d',
-     line2:'Close to the record. All of it gone in one decision made for his health, not his goals.',
-     photos:[{src:GP(15),ar:.665,cap:'Through the prep'},{src:GP(8),ar:.555,cap:'Carrying it quietly'}]},
-
-    {id:'cp10',chapter:'10',name:'The platform',u:.762,side:-1,kind:'trophy',bw:102,
-     hook:'Four months back from surgery. New record. My name on it.',
-     load:230,stat:'230 kg, 4 months after surgery',
-     title:'230 kg',sub:"All-time conventional deadlift record",pr:'230 kg',prName:'All-time conventional deadlift record',
-     line:'\u201cFour months back from surgery. New record. My name on it.\u201d',
-     line2:'Rebuilt from close to nothing, and the heaviest conventional pull the place has seen.',
-     photos:[{src:PH.dead,ar:1.780,cap:'The record'}]},
-
-    {id:'cp11',chapter:'11',name:'Same gym floor',u:.845,side:1,kind:'photo',bw:102,
-     hook:"I've cried on this floor twice. Once from pain. Once from joy.",
-     stat:'145 kg for three, lower back. 6 months rehab.',
-     title:'6 months',sub:'Physiotherapy and rehab',
-     line:'\u201cI\u2019ve cried on this floor twice. Once from pain. Once from joy.\u201d',
-     line2:'Four weeks after the record he crawled out of the gym. Same gym. Same floor. Different person.',
-     photos:[{src:GP(21),ar:.748,cap:'Doing the rehab properly'}]},
-
-    {id:'cp12',chapter:'12',name:'Now',u:.905,side:-1,kind:'photo',bw:102,
-     hook:'Twelve and a half kilos away. This time, for good.',
-     load:230,stat:'230 kg held. 242.5 kg target.',
-     title:'230 to 242.5 kg',sub:'Present day',
-     line:'\u201cTwelve and a half kilos away. This time, for good.\u201d',
-     line2:'More caution, more recovery, more respect. Make it exist first, make it better later.',
-     photos:[{src:GP(6),ar:.561,cap:'Now'},{src:GP(3),ar:.555,cap:'Still under the bar'}]},
-
-    {id:'cp13',chapter:'13',name:'Your chapter',u:.962,side:1,kind:'sign',bw:102,final:true,
-     hook:"This was mine. What's yours?",
-     stat:'The finish line is the start line',
-     title:'Your chapter',sub:'The loop starts again',
-     line:'\u201cThis was mine. What\u2019s yours?\u201d',
-     line2:'The finish line is the start line. Chapter 01 is waiting.',
-     photos:[]},
+    {name:'The joke',part:0,u:.008,side:1,kind:'photo',photos:[['bImg',.55]]},
+    {name:'The first rep',u:.075,side:-1,kind:'photo',photos:[['gp11w',1.779],['gp17',.565]]},
+    {name:'The squat',u:.145,side:1,kind:'rack',photos:[['gp16',.549],['gp18',.566],['gp7',.562]]},
+    {name:'The ego',part:1,u:.215,side:-1,kind:'photo',photos:[['gp5',1.772]]},
+    {name:'The reality check',u:.295,side:1,kind:'bench',photos:[['gp14',.565],['gp12',.562]]},
+    {name:'The pull hill',u:.395,side:-1,kind:'photo',anim:'deadlift',photos:[['gp13',.564],['gp19',.566]]},
+    {name:'The arms they laughed at',part:2,u:.500,side:1,kind:'photo',photos:[['gp4',.562],['gp20',.561]]},
+    {name:'The turning point',u:.575,side:-1,kind:'photo',photos:[['gp10',.562],['gp9',.562]]},
+    {name:'The reps nobody saw',part:3,u:.650,side:1,kind:'photo',ink:1,photos:[['gp15',.665],['gp8',.555]]},
+    {name:'The platform',part:4,u:.762,side:-1,kind:'trophy',ink:1,photos:[['heroImg',1.780]]},
+    {name:'Same gym floor',part:5,u:.845,side:1,kind:'photo',ink:1,photos:[['gp21',.748]]},
+    {name:'Now',part:6,u:.905,side:-1,kind:'photo',photos:[['gDbb',.561],['gCurl',.555],['gTri',.561]]},
+    {name:'Your chapter',u:.962,side:1,kind:'sign',final:true,photos:[['aImg',.4615]]},
   ];
-  /* ---------- how each chapter is told on the road ----------
-     An arrival title, then one thought at a time: l is narration (third person, tightened from the full
-     telling in src/sections/drive/story.ts), q is his own line exactly as he said it, num is the number
-     that matters, last hands over to the next chapter. full is the page behind "Look closer".
-     hi: a sharper copy of the same photograph, for that page only. */
-  const TELL={
-    cp01:{full:"Eleventh standard, just after mid-terms, around 68 kg. He'd been playing badminton till 6:30 every evening. Then a relative, in front of everyone, told him to look at his face and his arms. Nobody asked how he was. That line stayed.",
-      num:{body:68,sub:'Bodyweight, 11th standard'},
-      b:[['l','Eleventh standard, just after mid-terms. Badminton till 6:30.'],['num'],['l','Then a relative, in front of everyone: look at your face and arms.'],['q'],['last','That line stayed.']]},
-    cp02:{full:"He walked into a gym and was absolutely rubbish at first. Bad form, borrowed courage. Then another beginner showed him the compound lifts, and one rep turned into a habit. His first deadlift PR: 120 kg.",
-      num:{kg:120,sub:'First deadlift PR'},
-      b:[['l','He walked into a gym and was absolutely rubbish at first.'],['l','Then another beginner showed him the compound lifts.'],['num'],['q'],['last','One rep turned into a habit.']]},
-    cp03:{full:"The taunts got quieter. People started saying he looked in shape. At his first competition he pulled 140 kg, then watched a senior rep 180 for three like it was nothing. He was 81 kg by college.",
-      num:{kg:140,sub:'First competition, second deadlift PR'},
-      b:[['l','The taunts got quieter.'],['q'],['num'],['l','Then he watched a senior rep 180 for three like it was nothing.'],['last','He was 81 kg by college.']]},
-    cp04:{full:"At 81 kg, a senior asked him to fill a slot at Abhivrata, the college powerlifting meet. He said yes without thinking, sure he was the best in the room. High ego, higher expectations. He was about to meet both.",
-      num:{body:81,from:68,sub:'Bodyweight, going into the meet'},
-      b:[['l','A senior asked him to fill a slot at Abhivrata, the college meet.'],['num'],['l','He said yes without thinking, sure he was the best in the room.'],['last','High ego. Higher expectations. About to meet both.',1]]},
-    cp05:{full:"The meet humbled him. His 100 kg squat was their warm-up; the top lifters squatted 225. On the bench he failed 80 and watched 120 fly. His third attempt was their warm-up.",
-      num:{kg:100,sub:'His squat. The top lifters did 225 kg'},
-      b:[['l','The meet humbled him. Squats first.'],['num'],['q'],['l','On the bench he failed 80 and watched 120 fly.'],['last','Then the deadlift.']]},
-    cp06:{full:"He failed 155 on the deadlift. Then he watched someone pull 242.5 kg off the floor. It broke something in him and rebuilt it better. Strength became the game, and muscle was just the byproduct.",
-      num:{kg:242.5,sub:'All-time record, witnessed'},
-      b:[['l','He failed 155 on the deadlift.'],['l','Then he watched someone pull 242.5 kg off the floor.'],['num'],['q'],['last','It broke something in him and rebuilt it better.']]},
-    cp07:{full:"His first real bulk, in fourth year: 81 kg to 94. The same arms people once laughed at, in the same doorway, now said something else. The answer to chapter 01, without a word said back.",
-      num:{body:94,from:81,sub:'First real bulk, fourth year'},
-      b:[['l','His first real bulk, in fourth year: 81 kg to 94.'],['num'],['l','The same arms people once laughed at, in the same doorway.'],['q'],['last','The answer to chapter 1, without a word said back.']]},
-    cp08:{full:"94 to 100 kg came fast and unfocused, with plenty of mistakes. 100 to 102 was informed, and the lifts showed it: squat 150, deadlift 225, bench 100. The number on the scale means nothing without the work behind it.",
-      num:{kg:225,sub:'Deadlift PR. Squat 150, bench 100'},
-      b:[['l','94 to 100 kg came fast and unfocused, with plenty of mistakes.'],['l','100 to 102 was informed, and the lifts showed it.'],['num'],['q'],['last','The number on the scale means nothing without the work behind it.']]},
-    cp09:{ink:1,full:"For ten months he trained through an infection nobody saw. Surgery came in sixth semester, then five months of recovery. He was close to the record, and all of it went in one decision made for his health, not his goals.",
-      num:{big:'10',unit:'months',seg:[[10,'Infection'],[5,'Recovery']],sub:'Trained through all of it'},
-      b:[['l','For ten months he trained through an infection nobody saw.'],['num'],['q'],['l','Surgery came in sixth semester, then five months of recovery.'],['last','One decision, made for his health, not his goals.']]},
-    cp10:{ink:1,full:"Four months after surgery, rebuilt from close to nothing, he pulled 230 kg on the platform. A new record, with his name on it, and the heaviest conventional deadlift the place had seen.",
-      num:{kg:230,sub:'All-time conventional deadlift record'},
-      b:[['l','Four months after surgery, rebuilt from close to nothing.'],['num'],['q'],['last','The heaviest conventional deadlift the place had seen.']]},
-    cp11:{ink:1,full:"Four weeks after the record, 145 kg for three hurt his lower back, and he crawled out of the gym. Six months of physio and rehab, done properly. Same gym, same floor, a different person. He has cried on it twice: once from pain, once from joy.",
-      num:{big:'6',unit:'months',sub:'Physio and rehab, done properly'},
-      b:[['l','Four weeks after the record, 145 kg for three hurt his lower back.'],['l','He crawled out of the gym.'],['num'],['q'],['last','Same gym. Same floor. Different person.']]},
-    cp12:{full:"Today he holds 230 and is chasing 242.5, twelve and a half kilos away. This time it's with more caution, more recovery and more respect. Make it exist first, make it better later.",
-      num:{kg:230,goal:242.5,sub:'Held. The dashed plates are the 242.5 kg target'},
-      b:[['l','Today he holds 230 and is chasing 242.5.'],['num'],['q'],['l','This time with more caution, more recovery, more respect.'],['last','Make it exist first, make it better later.']]},
-    cp13:{full:'',b:[['l','That was his story.'],['l','The finish line is the start line.'],['q']]},
-  };
-  /* the photographs the page shows of him today belong to the chapter that is today */
-  JOURNEY[11].photos.push({src:PH.lock,ar:.562,cap:'Deadlift, 230 kg class'},{src:PH.flex,ar:.4615,cap:'102 kg'});
-  {const HI={gp1:'bImg-900',gp3:'gCurl-888',gp6:'gDbb-898',heroImg:'heroImg-1600',gLock:'gLock-898',aImg:'aImg-900'};
-   JOURNEY.forEach(J=>{Object.assign(J,TELL[J.id]);J.photos.forEach(p=>{const k=p.src.split('/').pop().replace('.jpg','');p.hi=HI[k]?p.src.replace(k+'.jpg',HI[k]+'.webp'):p.src})})}
+  JOURNEY.forEach((J,i)=>{J.id='cp'+String(i+1).padStart(2,'0');J.chapter=String(i+1);J.open=J.part!==undefined;if(!J.open)J.part=JOURNEY[i-1].part;
+    J.photos=J.photos.map(([n,ar])=>({ar,src:new URL(FILM.srcOf(n),location.href).href}))});
   /* one row per chapter: the title panel at the road's edge, his photographs beside it, all turned to the
      driver. w is measured along the row; gear is the rack, bench or platform and where it stands. */
   const ROW={h:5.6,tw:5,gap:.3,edge:5.8,deg:30},ROWA=ROW.deg*Math.PI/180;
-  JOURNEY.forEach(J=>{const h=J.id==='cp02'?4.7:J.id==='cp04'||J.id==='cp10'?5.2:J.photos.length>2?5.3:ROW.h,it=[{t:1,w:ROW.tw}];
-    J.photos.forEach(p=>it.push({p,w:h*p.ar}));if(J.final)it.push({void:1,w:h*.56});if(J.kind==='rack')it.push({rack:1,w:5});
+  JOURNEY.forEach(J=>{const h=J.id==='cp02'?5.4:J.id==='cp04'?6.2:J.id==='cp10'?6.4:J.id==='cp01'?8.2:J.photos.length>2?6.8:7.2,it=[];
+    J.photos.forEach(p=>it.push({p,w:h*p.ar}));if(J.final)it.push({void:1,w:h*.4615});if(J.kind==='rack')it.push({rack:1,w:5});
     let x=0;it.forEach(q=>{q.x=x+q.w/2;x+=q.w+ROW.gap});const w=x-ROW.gap;it.forEach(q=>q.x-=w/2);
     const low=J.kind==='bench'||J.kind==='trophy'||J.anim;J.row={h,it,w,y0:low?1.55:.62,low}});
   const VEHS={
@@ -195,6 +58,9 @@ window.__buildWorld=async function(onStage){
   const WEATHERS=[
     {id:'day',label:'Day',bg:0xcfd6d2,fog:[130,1500],hemi:.95,sun:0xffdfb4,sunI:3.3,ground:0,leaf:0xffffff,part:null,slip:1,skyTop:0x5f9fd6,skyBottom:0xcfd6d2,star:0,sunA:.9,terr:[1,1,1],snow:0,water:0x1d3a3c,ridge:[.60,.72,.80],el:21,cl:.50,ph:1,gr:0,st:0xffffff},
     {id:'dusk',label:'Dusk',bg:0xe2cdb0,fog:[100,1150],hemi:.82,sun:0xffbe82,sunI:3.0,ground:0,leaf:0xf6e6d0,part:null,slip:1,skyTop:0x5a86b4,skyBottom:0xe2cdb0,star:0,sunA:1.25,terr:[1.02,.95,.86],snow:0,water:0x26383c,ridge:[.66,.56,.60],el:12,cl:.54,ph:1,gr:0,st:0xf6e0c8},
+    {id:'gold',label:'Gold',bg:0xe6c79c,fog:[110,1200],hemi:.80,sun:0xffb870,sunI:3.7,ground:0,leaf:0xffe6c4,part:null,slip:1,skyTop:0x5b84bb,skyBottom:0xecc6a0,star:0,sunA:1.35,terr:[1.06,.96,.82],snow:0,water:0x2a3c40,ridge:[.70,.58,.54],el:13,cl:.62,ph:1,gr:0,st:0xffe8d8},
+    /* first light after the night: cold ground, a warm edge on the sky, mist in the low places */
+    {id:'dawn',label:'Dawn',bg:0xc9b6b0,fog:[45,620],hemi:.74,sun:0xffc49a,sunI:1.7,ground:0,leaf:0xd8dade,part:null,slip:.95,skyTop:0x4a6488,skyBottom:0xd9bfae,star:.05,sunA:1.0,terr:[.86,.90,.96],snow:0,water:0x2c3c48,ridge:[.52,.50,.58],el:9,cl:.46,ph:.85,gr:.35,st:0xe8cdbc},
     {id:'rain',label:'Rain',bg:0xa3a8ad,fog:[70,560],hemi:1.25,sun:0xdfe8f2,sunI:.65,ground:0,leaf:0xdde6e2,part:'rain',slip:.75,skyTop:0x74848f,skyBottom:0xa3a8ad,star:0,sunA:.05,terr:[.90,.95,.94],snow:0,water:0x26383a,ridge:[.52,.58,.64],el:44,cl:.30,ph:1,gr:1,st:0xd8dce0},
     {id:'grey',label:'Overcast',bg:0xb4b7ba,fog:[90,900],hemi:1.35,sun:0xf0ece4,sunI:1.05,ground:0,leaf:0xe4e8e4,part:null,slip:.95,skyTop:0x74848f,skyBottom:0xb4b7ba,star:0,sunA:.05,terr:[.94,.96,.96],snow:0,water:0x26383a,ridge:[.52,.58,.64],el:36,cl:.30,ph:1,gr:1,st:0xf0f0f0},
     {id:'snow',label:'Snow',bg:0xdfe5ea,fog:[60,460],hemi:1.05,sun:0xffffff,sunI:1.2,ground:0,leaf:0xe8f0f4,part:'snow',slip:.55,skyTop:0xb4c2ce,skyBottom:0xdfe5ea,star:0,sunA:.3,terr:[1.02,1.04,1.08],snow:.88,water:0x3a5058,ridge:[.76,.80,.85],el:36,cl:.34,ph:1,gr:1,st:0xffffff},
@@ -204,7 +70,7 @@ window.__buildWorld=async function(onStage){
     {id:'night',label:'Night',bg:0x1c2942,fog:[64,900],hemi:.31,sun:0xa9c3f0,sunI:.95,ground:0,leaf:0xc0d4e4,part:null,slip:.95,skyTop:0x070c1a,skyBottom:0x22314f,star:1,sunA:.10,terr:[.72,.84,1],snow:0,water:0x0c1a26,ridge:[.13,.17,.27],el:133,cl:.56,ph:0,gr:0,st:0x8fa0c0},
   ];
   /* ---------- dom ---------- */
-  const sec=$('#dstage'),wrapSec=$('#drive'),cv=$('#dc'),hud=$('#dhud'),kgEl=$('#dkg'),seenEl=$('#dseen'),hint=$('#dhint'),toast=$('#dtoast'),mm=$('#dmap'),mx2=mm.getContext('2d'),spd=$('#dspeed'),chap=$('#dchap'),prompt=$('#dprompt'),viewer=$('#dview'),bigmap=$('#dbig'),bmc=$('#dbigc'),cine=$('#dcine'),mob=$('#dmob'),mute=$('#dmute'),liftEl=$('#dlift');
+  const sec=$('#dstage'),wrapSec=$('#drive'),cv=$('#dc'),hud=$('#dhud'),seenEl=$('#dseen'),hint=$('#dhint'),toast=$('#dtoast'),mm=$('#dmap'),mx2=mm.getContext('2d'),spd=$('#dspeed'),chap=$('#dchap'),prompt=$('#dprompt'),viewer=$('#dview'),bigmap=$('#dbig'),bmc=$('#dbigc'),cine=$('#dcine'),mob=$('#dmob'),mute=$('#dmute');
   /* a menu row is <span>label</span><kbd>key</kbd>: only the label ever changes */
   const lab=(b,t)=>{if(b)b.firstElementChild.textContent=t};
   const ICO={next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
@@ -1117,7 +983,7 @@ window.__buildWorld=async function(onStage){
       bar.position.y=f+.225+lift;for(let i=0;i<a.length;i+=3){const q=T(p0[i],p0[i+1],p0[i+2]);a[i]=q[0];a[i+1]=q[1]}sm.attributes.position.needsUpdate=true;
       ends.forEach(({g,s})=>{g.position.set(s*SHOULDER,-b,0);g.rotation.z=-s*th})};
     set(0);return {root,set}}
-  const plateList=[];let platesGot=0,plateKg=20;
+  const plateList=[];let platesGot=0;
   const roadPM=coatM.clone();roadPM.color.setScalar(.80);roadPM.specular.setHex(0x1a1b1d);
   (function(){const PD=[[25],[20],[15],[10]],NP=24,geo={};
     for(let i=0;i<NP;i++){let u=(i+.5)/NP;if(JOURNEY.some(J=>Math.abs(J.u-u)<.014))u+=.02;if(u>.97)u=.94;
@@ -1376,7 +1242,7 @@ window.__buildWorld=async function(onStage){
   function label(txt,sub,w=1024,h=256,dark=false){const [c,x]=signCtx(w,h);x.fillStyle=dark?'#ffffff':'#0f1013';x.fillRect(0,0,w,h);
     x.fillStyle=dark?'#0f1013':'#ffffff';x.textAlign='center';const fs=sub?h*.42:h*.54;track(x,-fs*.045);x.font=FONT(700,fs);x.fillText(txt,w/2,sub?h*.38:h*.53,w*.92);
     if(sub){track(x,-.5);x.font=FONT(500,h*.155);x.fillStyle=dark?'#5e6169':'#b9bdc6';x.fillText(sub,w/2,h*.76,w*.92)}track(x,0);return signTex(c)}
-  function signPost(x,z,y,txt,sub,dark,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.2,8),steelM);post.position.y=1.6;g.add(post);const b=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.8,.2),dark?paper:ink);b.position.y=3.8;g.add(b);const pl=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.6),printM(label(txt,sub,1024,264,dark)));pl.position.set(0,3.8,.12);g.add(pl);const p2=pl.clone();p2.rotation.y=Math.PI;p2.position.z=-.12;g.add(p2);staticBox(x,y+1.6,z,.15,1.6,.15);return g}
+  const SIGNS=[];function signPost(x,z,y,txt,sub,dark,ry){const g=new THREE.Group();SIGNS.push(g);g.position.set(x,y,z);g.rotation.y=ry;S.add(g);const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.2,8),steelM);post.position.y=1.6;g.add(post);const b=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.8,.2),dark?paper:ink);b.position.y=3.8;g.add(b);const pl=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.6),printM(label(txt,sub,1024,264,dark)));pl.position.set(0,3.8,.12);g.add(pl);const p2=pl.clone();p2.rotation.y=Math.PI;p2.position.z=-.12;g.add(p2);staticBox(x,y+1.6,z,.15,1.6,.15);return g}
   signPost(POND.x+POND.r+2,POND.z,0,'The pond','Drive in, you can swim',false,-Math.PI/2);
   signPost(PG.x,PG.z+15,0,'Playground','Ramps, crates, cones',false,0);
   signPost(RAMPYARD.x,RAMPYARD.z+13,BR_H,'Ramp yard','Launch off all three',false,0);
@@ -1432,14 +1298,6 @@ window.__buildWorld=async function(onStage){
      over a hill at any moment. A cheap distance check every eighth frame keeps only the ones
      you could actually be looking at in the render list. */
   const CULL=[];
-  /* A loaded bar seen from the side, for the boards that carry a real weight: 20 kg of bar and
-     the biggest plates that fit, the way it is loaded on a platform. The only colour a board has. */
-  const PCOL={25:['#d01f2d',1,1],20:['#1d4fc4',1,.86],15:['#f4b400',1,.7],10:['#1c8748',1,.56],5:['#e4e6ea',.52,.46],2.5:['#2a2c31',.42,.4],1.25:['#b7bbc3',.34,.32]};
-  function drawBar(x,x0,yc,h,kg){const P=[];let left=(kg-20)/2,cx=x0+h*.42;
-    [25,20,15,10,5,2.5,1.25].forEach(p=>{while(left>=p-.01){left-=p;const [col,k,w]=PCOL[p];P.push([cx,h*.23*w,h*k,col]);cx+=h*.23*w+h*.02}});
-    x.fillStyle='#b7bbc3';x.fillRect(x0,yc-h*.045,cx-x0+h*.26,h*.09);x.fillRect(x0+h*.32,yc-h*.12,h*.07,h*.24);
-    P.forEach(([X,ww,hh,col])=>{const r=h*.035;x.fillStyle=col;x.beginPath();x.moveTo(X+r,yc-hh/2);x.arcTo(X+ww,yc-hh/2,X+ww,yc+hh/2,r);x.arcTo(X+ww,yc+hh/2,X,yc+hh/2,r);x.arcTo(X,yc+hh/2,X,yc-hh/2,r);x.arcTo(X,yc-hh/2,X+ww,yc-hh/2,r);x.fill()});
-    return cx+h*.26}
   /* ---------- the boards ----------
      An outdoor exhibition, not a hoarding: charcoal steel sheet with white lettering for the chapter, and
      his photographs as full-height matte prints on boards you can see the thickness of. Slim steel frames,
@@ -1453,13 +1311,9 @@ window.__buildWorld=async function(onStage){
     x.textBaseline='alphabetic';x.fillStyle='#17191d';x.fillRect(0,0,w,h);
     /* brushed sheet: hardly there, enough to stop it looking like a flat fill */
     let sd=J.chapter*77+3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){x.fillStyle=rnd()<.5?'rgba(255,255,255,.014)':'rgba(0,0,0,.05)';x.fillRect(rnd()*w,rnd()*h,40+rnd()*320,1)}
-    x.fillStyle='#b9bdc6';x.font=BF(500,62);track(x,-1.5);x.fillText(J.final?'Chapter 13':'Chapter '+(+J.chapter),P,132);
     let fs=310,ln;for(;;fs-=6){x.font=BF(700,fs);track(x,-fs*.045);ln=[];let cur='';J.name.split(' ').forEach(q=>{const n=cur?cur+' '+q:q;if(cur&&x.measureText(n).width>w-P*2){ln.push(cur);cur=q}else cur=n});ln.push(cur);
-      if((ln.length<=3||fs<150)&&ln.length*fs*.98<h-(J.row.low?300:470)&&ln.every(l=>x.measureText(l).width<=w-P*2+8))break;if(fs<90)break}
-    x.fillStyle='#ffffff';ln.forEach((l,i)=>x.fillText(l,P-fs*.05,170+fs*.82+i*fs*.98));
-    const N=J.num;if(N&&!R.low){const yb=h-150;x.font=BF(700,132);track(x,-6);
-      let tx=P-4;if(N.kg)tx=drawBar(x,P,yb-20,190,N.kg)+30;x.fillStyle='#ffffff';const v=N.kg||N.body||N.big,u=N.unit||'kg';x.fillText(v,tx,yb+26);tx+=x.measureText(v).width+22;x.font=BF(600,52);track(x,-1.5);x.fillStyle='#b9bdc6';x.fillText(u,tx,yb+26);
-      x.font=BF(500,54);track(x,-1);const t=N.sub.split(',')[0].split('.')[0];x.fillText(t,P,h-56,w-P*2)}
+      if((ln.length<=3||fs<150)&&ln.length*fs*.98<h-P*2&&ln.every(l=>x.measureText(l).width<=w-P*2+8))break;if(fs<90)break}
+    x.fillStyle='#ffffff';ln.forEach((l,i)=>x.fillText(l,P-fs*.05,h-P-fs*.12-(ln.length-1-i)*fs*.98));
     track(x,0);const t=signTex(c);t.anisotropy=16;return t}
   const footTex=(function(){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.scale(64,32);x.translate(1,1);const g=x.createRadialGradient(0,0,.05,0,0,1);g.addColorStop(0,'rgba(8,9,7,.62)');g.addColorStop(.5,'rgba(8,9,7,.34)');g.addColorStop(1,'rgba(8,9,7,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);return new THREE.CanvasTexture(c)})();
   const shoeM=new THREE.MeshBasicMaterial({map:footTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
@@ -1484,7 +1338,7 @@ window.__buildWorld=async function(onStage){
       const m=new THREE.Mesh(new THREE.PlaneGeometry(w-fr*2,h-fr*2),matte(q.t?titleTex(J):gameTex(q.p.src,q.p.ar),q.t?.5:.6));m.position.set(cx+(T/2-.015)*sa,yc,(T/2-.015)*ca);m.rotation.y=fold;g.add(m)});
     const G=gearAt(J);let gx=0,gz=0;if(G){gx=J.side*(R.low?-R.w/2+4.9:R.it.find(q=>q.rack).x);gz=R.low?3.7:.4}
     if(J.kind==='trophy'){/* three white lights over the photograph: a good lift */
-      const cx=J.side*R.it[1].x,ty=R.y0+R.h;K.box(0,STEELC,cx,ty+.42,0,3.1,.7,.16,.02);[-1,1].forEach(s=>K.box(0,STEELC,cx+s*1.2,ty+.04,0,.09,.14,.09,.01));
+      const cx=J.side*R.it.find(q=>q.p).x,ty=R.y0+R.h;K.box(0,STEELC,cx,ty+.42,0,3.1,.7,.16,.02);[-1,1].forEach(s=>K.box(0,STEELC,cx+s*1.2,ty+.04,0,.09,.14,.09,.01));
       [-1,0,1].forEach(s=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.24,28),glow);l.position.set(cx+s*.95,ty+.42,.09);g.add(l)})}
     const st=K.build();st.children.forEach(m=>{m.material=frameM});g.add(st);
     {const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(F.u,2));q.setIndex(F.i);const m=new THREE.Mesh(q,shoeM);m.renderOrder=1;g.add(m)}
@@ -1581,7 +1435,7 @@ window.__buildWorld=async function(onStage){
      const nx=-tz/l*3,nz=tx/l*3,[x,z]=pts[i];pos.push(x+nx,HF.h(x+nx,z+nz)+.09,z+nz,x-nx,HF.h(x-nx,z-nz)+.09,z-nz);uv.push(0,i*.6,1,i*.6);if(i)idx.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
      const m=new THREE.Mesh(g,dirtM);m.receiveShadow=true;S.add(m)});
-   const SIGN=[['Stunt park','Mega ramp, giant pins, trampolines'],['The UFO','Drive under the light'],['The 230','A barbell the size of a bridge'],['The volcano','Hot. Do not swim.']];
+   const SIGN=[['Stunt park','Mega ramp, giant pins, trampolines'],['The UFO','Drive under the light'],['The big bar','A barbell the size of a bridge'],['The volcano','Hot. Do not swim.']];
    SPURS.forEach((pts,i)=>{if(pts.length<8)return;const [x,z]=pts[5],[x2,z2]=pts[6],dx=x2-x,dz=z2-z,l=Math.hypot(dx,dz)||1,sx=x-dz/l*5.5,sz=z+dx/l*5.5;
      signPost(sx,sz,HF.h(sx,sz),SIGN[i][0],SIGN[i][1],i%2===1,Math.atan2(-dx,-dz))})}
   /* --- stunt park ---
@@ -1698,7 +1552,7 @@ window.__buildWorld=async function(onStage){
     {const b=new CANNON.Body({mass:0,material:oM});b.addShape(new CANNON.Sphere(6.5));b.position.set(q.x-34,gy+6.4,q.z+22);world.addBody(b)}
     /* plate steel left to rust, like any big piece that lives outdoors */
     {const rust=(m0,k)=>wornM(0x46291b,0x241812,.60,{specular:0x120c08,shininess:8});const cm=rust();g.traverse(o=>{if(o.isMesh&&o!==nm&&o.material&&!Array.isArray(o.material))o.material=cm});nm.material=nm.material.clone();nm.material.color.setScalar(.30)}
-    signPost(q.x,q.z+16,gy,'The 230','Drive under the bar',true,0)})();
+    signPost(q.x,q.z+16,gy,'The big bar','Drive under it',true,0)})();
   /* --- the volcano: basalt cone, a lava lake, three flows and a smoke column --- */
   const VOLC=(function(){const v=VZ.volc,fy=HF.h(v.x,v.z),lavaM=new THREE.MeshBasicMaterial({color:0xff5a1f,side:THREE.DoubleSide});
     const disc=new THREE.Mesh(new THREE.CircleGeometry(v.cr*.85,32).rotateX(-Math.PI/2),lavaM);disc.position.set(v.x,fy+.5,v.z);S.add(disc);
@@ -1870,7 +1724,7 @@ window.__buildWorld=async function(onStage){
   const LAP_TARGET=Math.round(80000*MK/1000)*1000;
   const MISSIONS=[
     {id:'rings',name:'Ring run',hint:'Drive through all six gold rings',goal:6},
-    {id:'plates',name:'Load the bar',hint:'Drive through all 24 weight plates on the road',goal:24},
+    {id:'plates',name:'Load the bar',hint:'Drive through all 24 plates on the road',goal:24},
     {id:'cones',name:'Cone slalom',hint:'Knock over seven cones at the playground',goal:7},
     {id:'swim',name:'Take it swimming',hint:'Drive into the pond and wade through',goal:1},
     {id:'air',name:'Send it',hint:'Catch a full second of air off a ramp',goal:1},
@@ -1890,6 +1744,7 @@ window.__buildWorld=async function(onStage){
     missC.textContent=n+' of '+MISSIONS.length;
     if(!m){missH.textContent='All missions cleared';missS.textContent='You ate. No crumbs left.';missP.textContent=''}
     else{missH.textContent=m.name;missS.textContent=m.hint;missP.textContent=m.goal>1?Math.min(m.prog,m.goal)+' of '+m.goal:''}
+    plateList.forEach(P=>{P.g.visible=missOn&&!P.got}); // the road belongs to the story until somebody asks for missions
     missEl.classList.add('fresh');clearTimeout(missEl._t);missEl._t=setTimeout(()=>missEl.classList.remove('fresh'),6500);
     rings.forEach((r,i)=>{r.g.visible=missOn&&!!m&&m.id==='rings'&&i===ringIdx&&!r.done})}
   function missSet(id,v){const m=MISSIONS.find(x=>x.id===id);if(!m||m.done)return;
@@ -1991,7 +1846,7 @@ window.__buildWorld=async function(onStage){
      to stop — this is a story road, not a driving test — but the traffic behaves. */
   const LIGHTS=[{u:.185,off:0},{u:.545,off:9.5}];
   const L_CYCLE=20,L_GREEN=11,L_AMBER=2;
-  const lightPhase=(L,ts)=>{if(rideOn)return 0;const t=((ts+L.off)%L_CYCLE+L_CYCLE)%L_CYCLE;
+  const lightPhase=(L,ts)=>{if(auto())return 0;const t=((ts+L.off)%L_CYCLE+L_CYCLE)%L_CYCLE;
     return t<L_GREEN?0:t<L_GREEN+L_AMBER?1:2};   // 0 green, 1 amber, 2 red
   (function(){
     const housing=M(0x17181c);
@@ -2046,7 +1901,7 @@ window.__buildWorld=async function(onStage){
   const carRed=()=>carShade(new THREE.MeshStandardMaterial({color:new THREE.Color(0x5a0508).convertSRGBToLinear(),metalness:0,roughness:.05,transparent:true,opacity:.62,depthWrite:false,emissive:new THREE.Color(1,.004,.012),emissiveIntensity:0}));
   const carPlateTex=txt=>{const c=document.createElement('canvas');c.width=512;c.height=112;const x=c.getContext('2d');x.fillStyle='#f3f3ef';x.fillRect(0,0,512,112);x.strokeStyle='#15161a';x.lineWidth=5;x.strokeRect(7,7,498,98);x.fillStyle='#15161a';x.font='700 84px Arial,Helvetica,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,60);
     const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return carShade(new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:0}))};
-  const carPlates=['230  KG','SQUAT','BENCH','PULL'].map(carPlateTex);
+  const carPlates=['SWASTIK','NATURAL','MUJ','JAIPUR'].map(carPlateTex);
   const carEm=(hex,k)=>{const c=new THREE.Color(hex).convertSRGBToLinear();return new THREE.MeshStandardMaterial({color:0x111111,emissive:c,emissiveIntensity:k,roughness:.3})};
   function carBody(name,M){const g=new THREE.Group(),P=CARS[name],mt={paint:M.paint,gloss:carPartM,glass:carGlaM,lens:carLensM,redlens:carRed(),drl:M.head,tail:M.tail,rev:M.rev,plate:M.plate||carPlates[0],mirror:carPartM};
     Object.keys(P).forEach(k=>{const m=new THREE.Mesh(P[k],mt[k]);m.castShadow=!LOW&&(k==='paint'||k==='gloss');m.receiveShadow=!LOW&&(k==='paint'||k==='gloss');m.renderOrder=k==='glass'?3:k==='lens'||k==='redlens'?2:1;
@@ -2152,7 +2007,7 @@ window.__buildWorld=async function(onStage){
         const d2=Math.hypot(dx,dz);
         const OV=(progU>.100&&progU<.178)||(progU>.252&&progU<.338);
         if(ahead>0&&ahead<13&&off<2.6)want=Math.max(1.2,t.base*(ahead/13));
-        else if(!rideOn&&OV&&ahead>-7&&ahead<36&&off<9)want=t.base*2.4;
+        else if(!auto()&&OV&&ahead>-7&&ahead<36&&off<9)want=t.base*2.4;
         if(d2>150)want=t.base}
       /* A light that is not green brings them down to a stop about four metres short
          of it. The ramp is on distance rather than a hard brake, so they roll up to the
@@ -2250,8 +2105,9 @@ window.__buildWorld=async function(onStage){
   const wxCopy=w=>({id:w.id,bg:w.bg,fog:[w.fog[0],w.fog[1]],hemi:w.hemi,sun:w.sun,sunI:w.sunI,ground:w.ground,leaf:w.leaf,
     part:w.part,slip:w.slip,skyTop:w.skyTop,skyBottom:w.skyBottom,star:w.star,sunA:w.sunA,water:w.water,el:w.el,cl:w.cl,ph:w.ph,gr:w.gr,st:w.st,
     terr:[w.terr[0],w.terr[1],w.terr[2]],ridge:[w.ridge[0],w.ridge[1],w.ridge[2]],dust:DUSTA[w.id]||0});
-  /* the meet is overcast, the illness is rain, the record opens into low sun, the last stretch is dusk */
-  const CHMOOD=['day','day','day','day','grey','grey','day','autumn','rain','dusk','grey','dusk','dusk'];
+  /* clear, then the clouds of the meet, then sun on the arms; rain and night for the illness, floodlights for the
+     record, grey before dawn for the back, and full gold for now. Scenes change it again as they go. */
+  const CHMOOD=['day','day','day','day','grey','grey','day','gold','rain','night','grey','gold','gold'];
   let wx=wxCopy(wxOf(CHMOOD[0])),wxA=wxCopy(wx),wxB=wxCopy(wx),wxT=1,wxDur=1,partA=wx.part?1:0;
   const _cA=new THREE.Color(),_cB=new THREE.Color();
   const mixHex=(a,b,t)=>_cA.setHex(a).lerp(_cB.setHex(b),t).getHex();
@@ -2422,7 +2278,7 @@ window.__buildWorld=async function(onStage){
     const sG=G(0),s1=F('bandpass',1050,11),s2=F('bandpass',2200,13),s2g=G(.55),sn=L(wh);
     sn.connect(s1);sn.connect(s2);s1.connect(sG);s2.connect(s2g);s2g.connect(sG);sG.connect(bus);
     SND={bus,tone,pk,wh,mG,mF,m1,m2,m3,g3,rG,rF,gG,wG,wF,sG,s1,s2,ld:0};
-    document.addEventListener('visibilitychange',()=>{try{document.hidden?AC.suspend():AC.resume()}catch(e){}})}catch(e){SND=null}}
+    document.addEventListener('visibilitychange',()=>{try{document.hidden?AC.suspend():AC.resume();active&&SND2.freeze(document.hidden)}catch(e){}})}catch(e){SND=null}}
   function blip(freq=880,dur=.12,vol=.08){if(!AC||muted)return;try{const T=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=freq;
     g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(vol,T+.008);g.gain.exponentialRampToValueAtTime(.0001,T+dur);o.connect(g);g.connect(SND?SND.bus:AC.destination);o.start(T);o.stop(T+dur+.02)}catch(e){}}
   // impacts: a low body thud, plus a short panel clank on the hard ones
@@ -2502,7 +2358,7 @@ window.__buildWorld=async function(onStage){
         if(k>.8)box.style.opacity=String((1-k)/.2);
         requestAnimationFrame(j)})();
     }catch(e){}}
-  mute.onclick=()=>{muted=!muted;lab(mute,muted?'Turn sound on':'Turn sound off')};
+  mute.onclick=()=>{muted=!muted;SND2.setMuted(muted);lab(mute,muted?'Turn sound on':'Turn sound off')};
   {const nb=$('#dnight');if(nb)nb.onclick=()=>toggleNight()}
   /* ---------- input ---------- */
   /* The bible's "ON THE TRACK" notes, made physical. Each band is a stretch of the loop
@@ -2530,7 +2386,7 @@ window.__buildWorld=async function(onStage){
     return {drag:d,fog:f,tint:[t0,t1,t2]}}
   const key={};
   const KMAP={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h',ShiftLeft:'boost',ShiftRight:'boost',KeyH:'horn'};
-  addEventListener('keydown',e=>{if(!active)return;if(e.code==='Escape'){if(boardEl.classList.contains('on'))closeBoard();else if(extPanel.classList.contains('on'))closeExternal();else if(fin.classList.contains('on'))$('#dfinkeep').click();else if(viewer.classList.contains('on'))closeViewer();else if(recapEl&&recapEl.el.style.display!=='none')closeSummitRecap();else if(bigmap.classList.contains('on'))toggleMap();else exitDrive();return}if(cineOn){if(goEl.classList.contains('on')){if(e.code==='KeyG'){e.preventDefault();endCine();setRide(true)}else if(KMAP[e.code]&&e.code!=='Space'){e.preventDefault();endCine();key[KMAP[e.code]]=1}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();showGo()}return}if(viewer.classList.contains('on')&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){$(e.code==='ArrowLeft'?'#dvp':'#dvnx').click();return}if(!driving||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='KeyM'){toggleMap();return}if(e.code==='KeyT'){eg();return}if(e.code==='KeyG'){setRide(!rideOn);return}if(e.code==='KeyN'){toggleNight();return}if(e.code==='KeyR'){resetCar();return}if(e.code==='KeyC'){cycleCam();return}if(e.code==='KeyE'||(e.code==='Enter'&&e.target.tagName!=='BUTTON')){interact();return}if(e.code==='KeyL'){startRace();return}if(e.code==='KeyB'){boardEl.classList.contains('on')?closeBoard():openBoard();return}const k=KMAP[e.code];if(!k)return;key[k]=1;e.preventDefault()});
+  addEventListener('keydown',e=>{if(!active)return;if(e.code==='Escape'){if(boardEl.classList.contains('on'))closeBoard();else if(extPanel.classList.contains('on'))closeExternal();else if(fin.classList.contains('on'))$('#dfinkeep').click();else if(viewer.classList.contains('on'))closeViewer();else if(recapEl&&recapEl.el.style.display!=='none')closeSummitRecap();else if(bigmap.classList.contains('on'))toggleMap();else exitDrive();return}if(cineOn){if(goEl.classList.contains('on')){if(e.code==='KeyG'){e.preventDefault();endCine();setRide(true)}else if(KMAP[e.code]&&e.code!=='Space'){e.preventDefault();endCine();key[KMAP[e.code]]=1}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();showGo()}return}if(viewer.classList.contains('on')&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){$(e.code==='ArrowLeft'?'#dvp':'#dvnx').click();return}if(!driving||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'&&auto()){e.preventDefault();if(!e.repeat)sceneSkip();return}if(cutOn&&KMAP[e.code]){e.preventDefault();return}if(e.code==='KeyM'){toggleMap();return}if(e.code==='KeyT'){eg();return}if(e.code==='KeyG'){setRide(!rideOn);return}if(e.code==='KeyN'){toggleNight();return}if(e.code==='KeyR'){resetCar();return}if(e.code==='KeyC'){cycleCam();return}if(e.code==='KeyE'||(e.code==='Enter'&&e.target.tagName!=='BUTTON')){interact();return}if(e.code==='KeyL'){startRace();return}if(e.code==='KeyB'){boardEl.classList.contains('on')?closeBoard():openBoard();return}const k=KMAP[e.code];if(!k)return;key[k]=1;e.preventDefault()});
   addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)key[k]=0});
   function hold(el,k){const on=e=>{e.preventDefault();key[k]=1;el.classList.add('dn');try{el.setPointerCapture(e.pointerId)}catch(_){}if(navigator.vibrate)navigator.vibrate(8)};const off=()=>{key[k]=0;el.classList.remove('dn')};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off));el.addEventListener('contextmenu',e=>e.preventDefault())}
   hold($('#dL'),'l');hold($('#dR'),'r');hold($('#dgas'),'f');hold($('#dbrk'),'b');hold($('#dboost'),'boost');
@@ -2610,17 +2466,16 @@ window.__buildWorld=async function(onStage){
       toast._t=setTimeout(()=>gsap.to(toast,{opacity:0,y:-8,duration:.35,ease:'power2.in'}),1700)}
     else{toast.classList.add('show');toast._t=setTimeout(()=>toast.classList.remove('show'),1700)}}
   /* ---------- interaction / viewer ---------- */
-  let near=null,vi=0;const seen=new Set(SAVE.seen||[]);const photosOnly=JOURNEY.filter(j=>j.photo);
+  let near=null,vi=0;const seen=new Set(SAVE.seen||[]);const photosOnly=JOURNEY.filter(j=>j.photo&&!j.final);
   let atSummit=false,summitMoodBack=null;
   function interact(){if(atSummit){summitRecap();return}if(!near||!driving)return;if(near.final){finale();return}openViewer(near)}
   /* "Look closer": the chapter as a full page. Photographs large, the whole telling, the number, and the way on. */
   function openViewer(s){viewer.classList.add('on');driving=false;for(const k in key)key[k]=0;blip(660,.15);renderViewer(s)}
   const vfig=$('#dvfigs');
-  function renderViewer(s){vi=photosOnly.indexOf(s);viewer.classList.toggle('ink',!!s.ink);
+  function renderViewer(s){vi=photosOnly.indexOf(s);viewer.classList.add('ink');
     vfig.className='n'+s.photos.length+(s.photos[0].ar>1.2?' land':'');
-    vfig.innerHTML=s.photos.map(p=>'<figure style="--ar:'+p.ar+'"><img alt="'+p.cap+'" src="'+p.hi+'"><figcaption>'+p.cap+'</figcaption></figure>').join('');
-    $('#dvc').textContent='Chapter '+(+s.chapter);$('#dvt').textContent=s.name;$('#dvl').textContent=s.line;$('#dvb').textContent=curl(s.full);
-    $('#dvnum').innerHTML=numHTML(s.num);numIn($('#dvnum'));$('#dvn').textContent=(vi+1)+' of 13';
+    vfig.innerHTML=s.photos.map(p=>'<figure style="--ar:'+p.ar+'"><img alt="" src="'+p.src+'"></figure>').join('');const CP=FILM.CHAPTERS[+s.chapter-1];
+    $('#dvt').textContent=s.name;$('#dvl').textContent='\u201c'+curl(CP.quote)+'\u201d';$('#dvb').textContent=curl(CP.story);$('#dvn').textContent=(vi+1)+' of '+photosOnly.length;
     const pg=$('#dvpage');pg.scrollTop=0;vfig.scrollLeft=0;
     if(window.gsap&&!CALM){gsap.fromTo([...vfig.children],{autoAlpha:0,y:26},{autoAlpha:1,y:0,duration:.6,stagger:.07,ease:'power3.out',overwrite:true});gsap.fromTo('#dview .vtx>*',{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.5,stagger:.045,ease:'power3.out',overwrite:true})}}
   function stepViewer(d){const n=vi+d;if(n<0)return;if(n>=photosOnly.length){closeViewer();finale();return}renderViewer(photosOnly[n])}
@@ -2633,12 +2488,12 @@ window.__buildWorld=async function(onStage){
     if(recapEl)return recapEl;
     const el=document.createElement('div');el.className='rcp';el.style.display='none';
     el.innerHTML='<div class="rcp-bar"></div><figure class="rcp-fig"><img alt=""></figure>'+
-      '<div class="rcp-cap"><div class="rcp-ch"></div><div class="rcp-nm"></div></div><div class="rcp-bw"></div>'+
+      '<div class="rcp-cap"><div class="rcp-nm"></div></div>'+
       '<div class="rcp-q"><span>I did it.</span><span>You can too.</span><em>Swastik</em></div><button type="button" class="dbtn rcp-skip">Skip</button>';
     el.addEventListener('click',()=>closeSummitRecap());
     sec.appendChild(el);   // inside the stage, or it would vanish behind a fullscreen game
     const q=s=>el.querySelector(s);
-    recapEl={el,img:q('.rcp-fig img'),ch:q('.rcp-ch'),nm:q('.rcp-nm'),bw:q('.rcp-bw'),bar:q('.rcp-bar')};return recapEl}
+    recapEl={el,img:q('.rcp-fig img'),nm:q('.rcp-nm'),bar:q('.rcp-bar')};return recapEl}
   function closeSummitRecap(){
     if(recapTimer){recapTimer.forEach(id=>clearTimeout(id));recapTimer=null}
     if(recapEl){recapEl.el.style.opacity='0';setTimeout(()=>{if(recapEl){recapEl.el.style.display='none';recapEl.el.classList.remove('quote')}},450)}
@@ -2648,7 +2503,7 @@ window.__buildWorld=async function(onStage){
     // opening sting: a short rising arpeggio
     [440,554,659,880].forEach((f,k)=>setTimeout(()=>blip(f,.22,.09),k*90));
     const r=buildRecap();
-    const chapters=JOURNEY.filter(J=>J.photo).map(J=>({src:J.photo,ch:'Chapter '+(+J.chapter),nm:J.name,bw:J.bw}));
+    const chapters=photosOnly.map(J=>({src:J.photo,nm:J.name}));
     if(!chapters.length){closeSummitRecap();return}
     const CH_STEP=720,QUOTE_HOLD=4600;
     r.bar.innerHTML=chapters.map(()=>'<i><b></b></i>').join('');const segs=[...r.bar.children];
@@ -2657,7 +2512,7 @@ window.__buildWorld=async function(onStage){
       r.img.style.opacity='0';
       setTimeout(()=>{if(!recapEl)return;r.img.src=s.src;
         r.img.classList.remove('kb');r.img.offsetWidth;r.img.classList.add('kb');
-        r.ch.textContent=s.ch;r.nm.textContent=s.nm;r.bw.innerHTML=s.bw?(s.bw+'<small>kg</small>'):'';r.img.style.opacity='1'},140)};
+        r.nm.textContent=s.nm;r.img.style.opacity='1'},140)};
     paint(chapters[0],0);
     const timers=[];
     chapters.forEach((s,idx)=>{if(idx===0)return;timers.push(setTimeout(()=>paint(s,idx),idx*CH_STEP))});
@@ -2672,76 +2527,151 @@ window.__buildWorld=async function(onStage){
   const storyEl=$('#dstory'),objEl=$('#dobj'),objArrow=$('#dobjarrow'),objTxt=$('#dobjtxt'),objM=$('#dobjm');
   const ask=t=>{prompt.innerHTML=(TOUCH?'':'<kbd>E</kbd>')+'<span>'+t+'</span>'};
   const nextStation=()=>stations.find(s=>!seen.has(s.id)&&s.u>=progU-.03)||stations.find(s=>!seen.has(s.id))||null;
-  function bodyweight(){let bw=68;stations.forEach(s=>{if(seen.has(s.id))bw=Math.max(bw,s.bw)});return bw}
-  function updBW(){kgEl.innerHTML=bodyweight()+'<small>kg</small>';$('#dkgn').textContent=seen.size?seen.size+' of 13':'';seenEl.innerHTML=JOURNEY.map(j=>'<i'+(seen.has(j.id)?' class="on"':'')+'></i>').join('')}
-  /* ---------- the telling ----------
-     Each chapter owns a stretch of road that starts well before its boards. On that stretch the story runs in
-     one calm spot at the lower left, one thought at a time, each held long enough to read. Driving yourself, a
-     thought that no longer fits before the next chapter is dropped (narration first; the title, his own words
-     and the number last). In ride along nothing is dropped: the car takes exactly as long as the telling. */
+  function updBW(){const P=act<0?0:JOURNEY[act].part;$('#dpart').textContent=FILM.PARTS[P].name;seenEl.innerHTML=FILM.PARTS.map((_,i)=>'<i'+(i<=P?' class="on"':'')+'></i>').join('')}
+  /* ---------- the film on the road ----------
+     Each chapter owns a stretch of road that starts well before its boards, and a short list of scenes. A scene
+     is either W, words over the living road with a camera of its own, or P, a photograph from the film that takes
+     the whole screen. In ride along every scene plays and the car takes exactly as long as the telling. Driving
+     yourself you keep the car and the view: photographs come up small beside the words, except at the four turns of
+     the story, where the car holds the road for a few seconds and the picture takes over. Space moves on. */
   const curl=t=>String(t).replace(/(^|\s)'/g,'$1\u2018').replace(/'/g,'\u2019');
   const CHU=JOURNEY.map((J,i)=>{if(!i)return 0;const gap=(J.u-JOURNEY[i-1].u)*TLEN;return J.u-Math.min(42,gap*.76)/TLEN});
-  const TALE={on:false,ch:-1,seq:[],k:-1,t:0,dur:0,clock:0,now:'',duck:0,over:false};
-  const readT=t=>1.35+String(t).length*.043;
-  /* side view of a loaded bar, or his bodyweight on the line from 68 to 102 */
-  function numHTML(N){if(!N)return '';let art='';
-    if(N.kg){const P=[],G=[];let left=(N.kg-20)/2;const put=(L,out)=>[25,20,15,10,5,2.5,1.25].forEach(p=>{while(L.v>=p-.01){L.v-=p;out.push(p)}});
-      const L={v:left};put(L,P);if(N.goal){const Q={v:(N.goal-N.kg)/2};put(Q,G)}
-      const half=s=>{let x=0,o='<i class="cl"></i>';P.forEach(p=>{const [c,h,w]=PCOL[p];o+='<i class="pl" style="--c:'+c+';--h:'+h+';--w:'+w+'"></i>'});G.forEach(p=>{const [c,h,w]=PCOL[p];o+='<i class="pl gh" style="--h:'+h+';--w:'+w+'"></i>'});return '<span class="sd s'+s+'">'+o+'</span>'};
-      art='<div class="nb" aria-hidden="true">'+half(0)+'<i class="sh"></i>'+half(1)+'</div>'}
-    else if(N.body){const f=v=>((v-68)/34*100).toFixed(1)+'%';art='<div class="nw" aria-hidden="true"><i class="ln"></i><i class="fl" style="--a:'+f(68)+';--b:'+f(N.body)+'"></i><i class="mk" style="left:'+f(N.body)+'"></i><span>68</span><span>102</span></div>'}
-    else if(N.seg)art='<div class="nq" aria-hidden="true">'+N.seg.map(([m,t])=>'<span style="flex:'+m+'"><i></i>'+t+', '+m+' months</span>').join('')+'</div>';
-    return '<div class="nv"><b>'+(N.kg||N.body||N.big)+'</b><small>'+(N.unit||'kg')+'</small></div>'+art+'<p class="ns">'+N.sub+'</p>'}
-  /* the plates go on one pair at a time, the weight counts up with them */
-  function numIn(el){if(!window.gsap||CALM)return;const b=el.querySelector('.nv b');if(!b)return;const v=parseFloat(b.textContent),dec=v%1?1:0,o={v:0};
-    [0,1].forEach(s=>{const P=el.querySelectorAll('.s'+s+' .pl');if(P.length)gsap.fromTo(P,{x:s?90:-90,autoAlpha:0},{x:0,autoAlpha:1,duration:.5,stagger:.09,ease:'power3.out',delay:.1})});
-    const fl=el.querySelector('.fl');if(fl)gsap.fromTo([fl],{scaleX:0},{scaleX:1,duration:1.1,ease:'power2.out',delay:.1});
-    if(v>20)gsap.to(o,{v,duration:1,ease:'power2.out',onUpdate:()=>{b.textContent=o.v.toFixed(dec)},onComplete:()=>{b.textContent=v}})}
-  const tellBox=$('#dtell');
-  function tellShow(it,J){const old=tellBox.firstElementChild,d=document.createElement('div');d.className='ti '+it.k;
-    if(it.k==='title')d.innerHTML='<span class="te">Chapter '+(+J.chapter)+'</span><b>'+J.name+'</b>';
-    else if(it.k==='num')d.innerHTML=numHTML(J.num);
-    else d.textContent=it.t;
-    tellBox.appendChild(d);storyEl.classList.add('on');TALE.now=it.k==='title'?'['+J.name+']':it.k==='num'?'#'+(J.num.kg||J.num.body||J.num.big):it.t;
-    if(window.gsap){if(old)gsap.to(old,{autoAlpha:0,duration:.22,overwrite:true,onComplete:()=>old.remove()});gsap.fromTo(d,{autoAlpha:0,y:CALM?0:it.k==='title'?26:12},{autoAlpha:1,y:0,duration:it.k==='title'?.8:.45,delay:old?.2:0,ease:'power3.out'})}
-    else if(old)old.remove();
+  const SH=FILM.SHOTS,SND2=FILM.sound,FL=t=>({k:'L',t}),FQ=t=>({k:'Q',t}),of=(i,k)=>SH[i].say.filter(q=>!k||q.k===k);
+  const W_=(cam,say,o)=>Object.assign({cam,say},o),P_=(p,o)=>Object.assign({p,say:SH[p].say||[]},o),T_=(p,cam,o)=>Object.assign({title:FILM.PARTS[SH[p].part].name,at:p,cam,say:[]},o);
+  const SCENES=[
+    [T_(0,'low'),W_('side',of(1)),P_(2),P_(3),W_('away',of(4),{lv:.6,w:2.2})],
+    [W_('front',of(5)),P_(5,{say:[],dur:1.7}),P_(6,{say:of(6)}),P_(7)],
+    [P_(8),P_(9),W_('wheel',[],{dur:2.2})],
+    [T_(10,'high'),P_(11),W_('front',of(12,'L'),{w:1.35}),P_(12,{say:of(12,'Q')})],
+    [P_(13),P_(14)],
+    [W_('low',of(15),{w:.7}),P_(15,{say:[],dur:1.9}),P_(16),W_('far',of(17))],
+    [T_(18,'low',{sky:'gold'}),P_(19),P_(20),P_(21),P_(22)],
+    [W_('front',of(23),{w:1.3}),P_(23,{say:[],dur:1.8}),P_(24)],
+    [T_(25,'far'),P_(26),P_(27),W_('far',[SH[28].say[0]],{sky:'night',skyT:3,lv:.12,w:.5}),W_('wheel',[SH[28].say[1]],{w:.45}),W_('side',of(29),{at:29,sky:'dawn',skyT:9,w:.6}),W_('front',of(30),{w:1.2})],
+    [T_(31,'high',{sky:'night',skyT:4,heart:1}),W_('board',of(32),{at:32,heart:1}),P_(33,{say:[],dur:5.8,rec:1}),P_(34),P_(35)],
+    [T_(36,'low',{sky:'grey',skyT:5}),W_('side',of(37),{w:.55}),W_('wheel',of(38),{w:.16}),P_(39),W_('far',of(40),{sky:'dawn',skyT:6,w:.8}),W_('front',of(41),{sky:'gold',skyT:5,w:1.2})],
+    [T_(42,'high'),W_('front',of(43),{w:1.2}),P_(44),P_(45,{say:[]}),P_(46)],
+    [W_('far',[],{dur:2.4})],
+  ];
+  /* the four turns: the insult, the answer, the record, the arms now */
+  const TURN={0:1,6:1,9:1,11:1};
+  const MUS=(()=>{let last=null;return SH.map((s,i)=>last=s.music||(!i||SH[i-1].part!==s.part)&&s.music!==null?Object.assign({fade:1.6},s.music||{id:FILM.PARTS[s.part].id}):last)})();
+  const TALE={on:false,ch:-1,seq:[],k:-1,t:0,dur:0,clock:0,now:'',duck:0,over:false,sc:-1};
+  let cutOn=false,filmFull=false;const auto=()=>rideOn||cutOn;
+  const scLen=c=>c.dur||(c.title?2.7:c.say.length?c.say.reduce((n,q)=>n+FILM.sayLen(q)+.12,.3):c.p!==undefined?FILM.shotLen(SH[c.p]):2);
+  /* scenes laid out as a line of items, one thought each */
+  function items(ch){const out=[];SCENES[ch].forEach((c,n)=>{const w=c.w||(c.p!==undefined?.4:1);if(c.title||!c.say.length)out.push({n,c,w,first:1,dur:scLen(c),t:c.title||'',k:c.title?'title':'',must:c.title||c.p!==undefined&&TURN[ch]});
+      else c.say.forEach((q,i)=>out.push({n,c,w,first:!i,dur:FILM.sayLen(q)+(i?.12:.42),t:q.t,k:q.k.toLowerCase(),must:q.k!=='L'}))});return out}
+  const tellBox=$('#dtell'),shotEl=$('#dshot'),insEl=$('#dins');
+  function tellShow(it){const old=tellBox.lastElementChild;TALE.now=it.t;if(old)(window.gsap?gsap.to(old,{autoAlpha:0,duration:.18,overwrite:true,onComplete:()=>old.remove()}):old.remove());
     while(tellBox.children.length>2)tellBox.firstElementChild.remove();
-    if(it.k==='num')numIn(d)}
-  function tellStop(){TALE.on=false;TALE.seq=[];TALE.k=-1;TALE.now='';storyEl.classList.remove('on');tellBox.innerHTML=''}
-  function tellChapter(i){if(raceMode||cineOn){tellStop();return}const J=JOURNEY[i];
-    TALE.seq=[{k:'title',dur:2.7,must:1}].concat(J.b.map(([k,t,own])=>k==='q'?{k:'q',t:J.line,dur:readT(J.line),must:1}:k==='num'?{k,dur:3.3,must:1}:{k:own?'q':k,t:own?'\u201c'+t+'\u201d':t,dur:readT(t)}));
-    TALE.ch=i;TALE.k=-1;TALE.t=0;TALE.dur=0;TALE.on=true;TALE.duck=2.6;TALE.over=false;tellBox.innerHTML='';tellNext()}
+    storyEl.classList.toggle('on',!!it.t);if(!it.t)return;const d=document.createElement('div');d.className='ti '+it.k;d.textContent=it.t;tellBox.appendChild(d);
+    if(!window.gsap||CALM)return;
+    /* each line of type rises out of its own edge */
+    const w=[];const ws=it.t.split(' ');d.textContent='';ws.forEach((q,i)=>{const s=document.createElement('span');s.textContent=q;d.append(s,i<ws.length-1?' ':'');w.push(s)});
+    const L=[];let y=null;w.forEach(s=>{const o=s.offsetTop;if(y===null||Math.abs(o-y)>6){L.push([]);y=o}L[L.length-1].push(s.textContent)});
+    d.innerHTML='';const rows=L.map(q=>{const m=document.createElement('span'),i=document.createElement('span');m.className='ln';i.textContent=q.join(' ');m.append(i);d.append(m);return i});
+    gsap.fromTo(rows,{yPercent:120},{yPercent:0,duration:it.k==='title'?.95:.65,ease:'expo.out',stagger:.07,delay:it.first?.12:.04})}
+  /* ---- a photograph fills the screen, moved exactly the way the film moves it ---- */
+  let shotTl=null;const PICS=new Map(),pic=n=>{let im=PICS.get(n);if(!im){im=new Image();im.decoding='async';im.src=FILM.srcOf(n);PICS.set(n,im);im.decode&&im.decode().catch(()=>{})}return im};
+  function warmPics(ch){for(let i=ch;i<=ch+1&&i<13;i++)SCENES[i].forEach(c=>{if(c.p!==undefined)(SH[c.p].cuts||[]).forEach(q=>pic(q.pic))})}
+  function shotShow(c,dur){const s=SH[c.p],G=window.gsap,L=FILM.layout(W,H),el=document.createElement('div'),old=shotEl.lastElementChild,mont=s.kind==='montage';el.className='ds';
+    const box=document.createElement('div');box.className='dsb'+(L.wide?' wide':'');el.append(box);
+    if(shotTl){shotTl.kill();shotTl=null}
+    const t=shotTl=G?G.timeline():null;
+    (s.cuts||[]).forEach((q,k)=>{const f=document.createElement('div'),im=pic(q.pic).cloneNode();f.className='dsc';const big=FILM.PIC[q.pic][0]>FILM.PIC[q.pic][1];
+      if(L.wide&&!big){f.style.left=L.box.x+'px';f.style.width=L.box.w+'px';f.classList.add('tall')}const ox=L.wide&&!big?L.box.x:0,m=FILM.melt(q.pic,L);if(m){im.style.webkitMaskImage=im.style.maskImage=m;im.style.webkitMaskComposite='source-in';im.style.maskComposite='intersect'}
+      f.append(im);box.append(f);const at=mont?k*FILM.BEAT:q.at||0,n=mont?at+FILM.BEAT:(s.cuts[k+1]?s.cuts[k+1].at:dur),fr=mont?Object.assign({},q.from,{z:q.from.z*1.07}):q.from,to=q.to||q.from,a=FILM.place(q.pic,fr,L),b=FILM.place(q.pic,to,L),w=Math.max(a.w,b.w);
+      Object.assign(im.style,{width:w+'px',height:Math.max(a.h,b.h)+'px',transformOrigin:'0 0'});
+      if(k)f.style.visibility='hidden';const put=o=>im.style.transform='translate3d('+(o.x-ox)+'px,'+o.y+'px,0) scale('+o.w/w+')';
+      if(!t||CALM){put(b);if(k&&t)t.set(f,{visibility:'visible'},at);else if(k)f.style.visibility='visible';return}
+      const o={x:a.x,y:a.y,w:a.w};put(o);if(k)t.set(f,{visibility:'visible'},at);t.to(o,{x:b.x,y:b.y,w:b.w,duration:mont?.42:Math.max(.3,n-at),ease:mont?'power3.out':'none',onUpdate:()=>put(o)},at);if(mont&&k)t.call(()=>SND2.hit('cut',.5),null,at)});
+    el.style.setProperty('--gr',s.grade||FILM.PARTS[s.part].grade);
+    if(c.rec){const d=document.createElement('div');d.className='dsr';d.innerHTML='<b>230 kg</b><span><i></i><i></i><i></i></span>';el.append(d);const dk=document.createElement('div');dk.className='dsk';el.insertBefore(dk,d);
+      if(t){const I=d.querySelectorAll('i');SND2.hit('swell',1,0);t.set(dk,{opacity:.9},0);[.7,1.25,1.8].forEach((q,i)=>{t.call(()=>{I[i].className='on';SND2.lamp()},null,q);t.to(dk,{opacity:[.55,.32,0][i],duration:.12},q)});
+        const b=d.querySelector('b');t.set(b,{autoAlpha:1},2.5);if(!CALM)t.fromTo(b,{scale:1.35},{scale:1,duration:.5,ease:'expo.out'},2.5);t.call(()=>{SND2.hit('hit');SND2.duck(1,.4)},null,2.5)}else{dk.style.opacity=0;d.classList.add('still')}}
+    else if(s.dark&&t){const dk=document.createElement('div');dk.className='dsk';el.append(dk);t.fromTo(dk,{opacity:s.dark[0]},{opacity:s.dark[1],duration:s.dark[2]||1,ease:'sine.inOut'},0)}
+    shotEl.append(el);const f=s.fade===undefined?.35:s.fade,done=()=>{if(old)old.remove();if(TALE.on&&el.isConnected)filmFull=shotEl.classList.contains('on')};
+    if(!shotEl.classList.contains('on')){shotEl.classList.add('on');if(G&&f)G.fromTo(shotEl,{opacity:0},{opacity:1,duration:f,ease:'none',onComplete:done});else{shotEl.style.opacity=1;done()}}
+    else if(G&&f&&old)G.fromTo(el,{opacity:0},{opacity:1,duration:f,ease:'none',onComplete:done});else done();
+    if(s.hit&&!c.rec)SND2.hit(s.hit);if(s.swell!==undefined)SND2.hit('swell',1,s.swell)}
+  function shotHide(slow){filmFull=false;if(!shotEl.classList.contains('on'))return;shotEl.classList.remove('on');const kill=()=>{if(shotEl.classList.contains('on'))return;shotEl.innerHTML='';if(shotTl){shotTl.kill();shotTl=null}};
+    if(window.gsap&&slow)gsap.to(shotEl,{opacity:0,duration:slow,ease:'none',onComplete:kill});else{shotEl.style.opacity=0;kill()}}
+  /* the small print beside the words while you drive */
+  function insShow(c){const q=c&&SH[c.p].cuts&&SH[c.p].cuts[0];if(!q){insEl.classList.remove('on');return}const [w,h]=FILM.PIC[q.pic];insEl.style.setProperty('--ar',w/h);insEl.style.backgroundImage='url('+FILM.srcOf(q.pic)+')';insEl.classList.add('on')}
+  /* ---- what the road looks like while words are up: a cut to another camera on the moving car ---- */
+  const SHOTCAM={on:'',t:0,fov:40,side:1,p:new THREE.Vector3(),l:new THREE.Vector3(),b:null};
+  function camCut(id){if(SHOTCAM.on&&!id){C.fov=CAMS[camMode].fov;C.updateProjectionMatrix();camK.on=false}SHOTCAM.on=id||'';SHOTCAM.t=0;SHOTCAM.a=null;const J=JOURNEY[Math.max(0,TALE.ch)];SHOTCAM.side=-1;
+    if(id==='board'){const o=J.row,A=rowPt(J,J.side*(-o.w*.18),17),B=rowPt(J,J.side*o.w*.12,0);SHOTCAM.p.set(A.x,HF.h(A.x,A.z)+1.5,A.z);SHOTCAM.b=new THREE.Vector3(B.x,B.y+3.2,B.z)}}
+  function hideBacks(P){stations.forEach(J=>{const g=J.group,a=g.rotation.y,x=P.x-g.position.x,z=P.z-g.position.z;if(x*Math.sin(a)+z*Math.cos(a)<0&&x*x+z*z<19000)g.visible=false;else if(x*x+z*z<19000)g.visible=true});}
+  function filmCam(dt){const Q=SHOTCAM;Q.t+=dt;const t=Q.t,q=chassisB.quaternion,yw=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.z*q.z));
+    if(Q.yaw===undefined||t<=dt*1.5)Q.yaw=yw;let e=yw-Q.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));Q.yaw+=e*(1-Math.exp(-dt*3));
+    const fx=Math.sin(Q.yaw),fz=Math.cos(Q.yaw),rx=-fz,rz=fx,c=car.position,pt=W<H,put=(f,r,u,lf,lr,lu,fov)=>{Q.p.set(c.x+fx*f+rx*r,c.y+u,c.z+fz*f+rz*r);Q.l.set(c.x+fx*lf+rx*lr,c.y+lu,c.z+fz*lf+rz*lr);Q.fov=fov},s=Q.side;
+    /* the car keeps to the right two thirds of the frame, the words live lower left */
+    if(Q.on==='front')put(8.6-t*.32,s*3.1,.78+t*.03,0,-s*(pt?0:2.1),.86,pt?52:36);
+    else if(Q.on==='side')put(1.7-t*.42,s*6.6,.85,1.5-t*.3,0,.78,pt?58:38);
+    else if(Q.on==='wheel')put(-4.6+t*.12,s*2.5,.5,9,s*.5,.8,pt?66:44);
+    else if(Q.on==='low')put(-10+t*.35,s*1.0,.62,6,s*(pt?0:2.6),2.5,pt?60:42);
+    else if(Q.on==='far')put(-19-t*1.1,s*7,7+t*.55,9,s*3.2,.4,pt?60:42);
+    else if(Q.on==='high')put(-15-t*.9,s*3,4.2+t*1.15,16,0,1.2,pt?62:46);
+    else if(Q.on==='away'){if(!Q.a){const k=pt?1.4:2.4;Q.a=new THREE.Vector3(c.x-fx*3+rx*s*k,0,c.z-fz*3+rz*s*k);Q.a.y=c.y+.95}Q.p.copy(Q.a);Q.l.set(c.x-(pt?0:rx*1.6),c.y+.9,c.z-(pt?0:rz*1.6));Q.fov=pt?58:40}
+    else if(Q.on==='board'){Q.p.y+=dt*.05;Q.l.copy(Q.b);Q.fov=(pt?64:44)-t*1.1}
+    /* nobody films the back of a board */
+    hideBacks(Q.p);
+    Q.p.y=Math.max(Q.p.y,HF.h(Q.p.x,Q.p.z)+.5);C.position.copy(Q.p);C.lookAt(Q.l);if(!CALM){const n=now2()/1000;C.rotateX((Math.sin(n*1.3)+Math.sin(n*2.1+1))*.0011);C.rotateY((Math.sin(n*1.1+2)+Math.sin(n*1.9))*.0013)}
+    if(Math.abs(C.fov-Q.fov)>.01){C.fov=Q.fov;C.updateProjectionMatrix()}}
+  const now2=()=>performance.now();
+  /* ---- one scene begins ---- */
+  let mNow='',hearT=0,heartOn=false;
+  function music(c){const i=c.at!==undefined?c.at:c.p;const lv=c.lv!==undefined?c.lv:i!==undefined&&SH[i].level!==undefined?SH[i].level:1;
+    if(i!==undefined){const m=MUS[i],id=m.id+(m.cue||'');if(id!==mNow){mNow=id;SND2.part(m.id,m.fade,lv,m.cue);const nx=MUS.slice(i).find(q=>q.id!==m.id);if(nx)SND2.warm(nx.id);return}}
+    SND2.duck(lv,lv<.4?.5:1.4)}
+  function sceneStart(it){const c=it.c,photo=c.p!==undefined,film=auto();heartOn=!!c.heart;hearT=.3;
+    if(photo&&!film&&TURN[TALE.ch]&&canCut()){cutStart()}
+    if(cutOn&&!photo)cutEnd();const F=auto();
+    if(c.sky&&!nightOn)mood(c.sky,c.skyT||5);
+    if(F||!photo)music(c);
+    if(photo&&F){shotShow(c,scLen(c));insShow(null);camCut('')}
+    else{shotHide(photo?0:.25);camCut(F?c.cam:'');insShow(photo?c:null)}
+    SIGNS.forEach(g=>{g.visible=!F}); // the side attractions keep quiet while the story plays
+    storyEl.classList.toggle('full',photo&&F)}
+  function sceneSkip(){if(!TALE.on)return;const n=TALE.seq[TALE.k]?TALE.seq[TALE.k].n:-1;while(TALE.k+1<TALE.seq.length&&TALE.seq[TALE.k+1].n===n)TALE.k++;tellNext()}
+  const canCut=()=>{const rn=roadNear(chassisB.position.x,chassisB.position.z);return driving&&!raceMode&&!viewer.classList.contains('on')&&rn.d<7&&!rn.branch&&!rn.ring&&!(sub>0)};
+  function cutStart(){cutOn=true;sec.classList.add('cut');for(const k in key)key[k]=0;RD.u=runUp?U0:progU;RD.v=Math.max(2,Math.min(9,chassisB.velocity.length()));prompt.classList.remove('on');if(TOUCH)mob.classList.remove('on')}
+  function cutEnd(){if(!cutOn)return;cutOn=false;if(!rideOn)SIGNS.forEach(g=>{g.visible=true});sec.classList.remove('cut');camK.on=false;for(const k in key)key[k]=0;if(TOUCH&&!rideOn)mob.classList.add('on')}
+  function tellStop(){TALE.on=false;TALE.seq=[];TALE.k=-1;TALE.now='';heartOn=false;storyEl.classList.remove('on','full');tellBox.innerHTML='';shotHide(0);insShow(null);camCut('');cutEnd()}
+  function tellChapter(i){if(raceMode||cineOn){tellStop();return}
+    TALE.seq=items(i);TALE.ch=i;TALE.k=-1;TALE.t=0;TALE.dur=0;TALE.on=true;TALE.over=false;warmPics(i);tellNext()}
   const tellLeft=()=>TALE.on?Math.max(0,TALE.dur-TALE.t)+TALE.seq.slice(TALE.k+1).reduce((a,q)=>a+q.dur,0):0;
   /* metres of road left on this chapter's stretch */
   const chEnd=i=>i<12?CHU[i+1]:1.0;
   function tellNext(){const J=JOURNEY[TALE.ch];let k=TALE.k+1;
-    if(!rideOn){const avail=Math.max(0,chEnd(TALE.ch)-progU)*TLEN/Math.max(3.5,chassisB.velocity.length());
+    if(!auto()){const avail=Math.max(0,chEnd(TALE.ch)-progU)*TLEN/Math.max(3.5,chassisB.velocity.length());
       while(k<TALE.seq.length&&!TALE.seq[k].must&&TALE.seq.slice(k).reduce((a,q)=>a+q.dur,0)>avail)k++}
-    if(k>=TALE.seq.length){TALE.over=true;TALE.on=false;TALE.now='';storyEl.classList.remove('on');const d=tellBox.firstElementChild;if(d)(window.gsap?gsap.to(d,{autoAlpha:0,duration:.4,onComplete:()=>d.remove()}):d.remove());
-      if(J.final&&!raceMode&&progU>.9)setTimeout(()=>{if(active&&driving&&!raceMode)finale()},500);return}
-    TALE.k=k;TALE.t=0;TALE.dur=TALE.seq[k].dur;tellShow(TALE.seq[k],J)}
-  function storyTick(dt){TALE.clock+=dt;TALE.duck=Math.max(0,TALE.duck-dt);if(!TALE.on)return;if(raceMode){tellStop();return}TALE.t+=dt;if(TALE.t>=TALE.dur)tellNext()}
+    if(k>=TALE.seq.length){TALE.over=true;TALE.on=false;TALE.now='';heartOn=false;storyEl.classList.remove('on','full');shotHide(.5);insShow(null);camCut('');cutEnd();const d=tellBox.lastElementChild;if(d)(window.gsap?gsap.to(d,{autoAlpha:0,duration:.3,onComplete:()=>d.remove()}):d.remove());
+      if(J.final&&!raceMode&&progU>.9)setTimeout(()=>{if(active&&driving&&!raceMode)finale()},150);return}
+    const it=TALE.seq[k],pv=TALE.seq[TALE.k];TALE.k=k;TALE.t=0;TALE.dur=it.dur;if(it.first||!pv||pv.n!==it.n)sceneStart(it);tellShow(it)}
+  function storyTick(dt){TALE.clock+=dt;if(heartOn&&auto()&&(hearT-=dt)<=0){hearT=1.05;SND2.hit('heart')}if(!TALE.on)return;if(raceMode){tellStop();return}TALE.t+=dt;if(TALE.t>=TALE.dur)tellNext()}
   /* ---------- ride along ----------
      The car drives itself: on the left lane, along the same curve the traffic follows. Its speed is worked out
      from the road and the words left on this chapter, quick on the way in and out, near walking pace while the
      boards are in front of it. Any driving key, pedal or tilt hands it straight back at the speed it has. */
-  const RD={v:0,want:0,u:0,lane:-1.45,t:0},rideCam={w:0,side:0,x:0,z:0,off:0},rideB=$('#dride'),rideB2=$('#dride2');
+  const RD={v:0,want:0,u:0,lane:-1.45,t:0},rideB=$('#dride'),rideB2=$('#dride2');
   function setRide(on,byKey){on=!!on;if(rideOn===on)return;rideOn=on;sec.classList.toggle('ride',on);
-    rideB.firstElementChild.textContent=on?'Take the wheel':'Ride along';lab(rideB2,on?'Take the wheel':'Ride along');
+    rideB.firstElementChild.textContent=on?'Take the wheel':'Watch';lab(rideB2,on?'Take the wheel':'Watch the story');if(cutOn)cutEnd();
     if(on){for(const k in key)key[k]=0;tiltSteer=0;if(raceMode)stopRace();hint.classList.remove('on');toast._t&&clearTimeout(toast._t);toast.style.opacity=0;
       const rn=roadNear(chassisB.position.x,chassisB.position.z);if(rn.d>7||rn.branch||rn.ring||sub>0)resetCar();
-      RD.u=runUp?U0:progU;RD.v=Math.max(0,Math.min(9,chassisB.velocity.length()));if(act>=0&&!TALE.on&&!TALE.over)tellChapter(act);
+      RD.u=runUp?U0:progU;RD.v=Math.max(0,Math.min(9,chassisB.velocity.length()));if(act>=0&&!TALE.over)tellChapter(act);
       if(TOUCH)mob.classList.remove('on')}
-    else if(active&&!cineOn){if(TOUCH)mob.classList.add('on');if(byKey)toastMsg('You have the wheel')}
+    else if(active&&!cineOn){SIGNS.forEach(g=>{g.visible=true});camCut('');shotHide(.2);storyEl.classList.remove('full');camK.on=false;if(TOUCH)mob.classList.add('on');if(byKey)toastMsg('You have the wheel')}
     checkRot()}
   rideB.onclick=()=>{setRide(!rideOn);rideB.blur()};rideB2.onclick=()=>setRide(!rideOn);
-  const rideW=d=>{const s=SM((33-d)/12)*SM((d-1.5)/7);return 1+5.2*(1-s)}; // d: metres still to go to the boards
   function rideDrive(dt){const cp=chassisB.position;
     for(let i=0;i<2;i++){const {p,tg}=at(RD.u);RD.u+=((cp.x-p.x)*tg.x+(cp.z-p.z)*tg.z)/TLEN}
-    RD.u=((RD.u%1)+1)%1;const here=runUp&&RD.u>.9?RD.u-1:RD.u,ch=Math.max(0,act),J=JOURNEY[ch],end=ch===12?.992:chEnd(ch)+.001;
-    /* the integral of 1/speed over what is left of the stretch says how fast the slow part may be */
-    if((RD.t-=dt)<=0){RD.t=.12;let I=0;const n=36,D=Math.max(0,end-here)*TLEN;for(let i=0;i<n;i++){const u=here+(end-here)*(i+.5)/n;I+=D/n/rideW((J.u-u)*TLEN)}
-      const left=tellLeft();RD.want=left>.4?Math.max(.45,Math.min(11,I/left*rideW((J.u-here)*TLEN))):ch===12?Math.min(5,D*.5):7.5}
+    RD.u=((RD.u%1)+1)%1;const here=runUp&&RD.u>.9?RD.u-1:RD.u,ch=Math.max(0,act),end=ch===12?.992:chEnd(ch)+.001;
+    /* every scene has its own pace, a crawl or a run; together they take the car exactly to the end of the stretch */
+    if((RD.t-=dt)<=0){RD.t=.12;const D=Math.max(0,end-here)*TLEN,q=TALE.seq[TALE.k];let sum=0;if(TALE.on&&q){sum=q.w*Math.max(.05,TALE.dur-TALE.t);for(let i=TALE.k+1;i<TALE.seq.length;i++)sum+=TALE.seq[i].w*TALE.seq[i].dur}
+      RD.want=sum>.1?Math.max(.35,Math.min(cutOn&&!rideOn?9:14,D/sum*q.w)):ch===12?Math.min(5,D*.5):9;if(cutOn&&!rideOn)RD.want=Math.min(RD.want,Math.max(1.5,D*.8/Math.max(1,tellLeft())))}
     RD.v+=Math.max(-4.5*dt,Math.min(2.4*dt,RD.want-RD.v));
     const L=at(RD.u+(4.2+RD.v*.55)/TLEN),tx=L.p.x+L.n.x*RD.lane-cp.x,tz=L.p.z+L.n.z*RD.lane-cp.z,f=fwdScratch;f.set(0,0,1);chassisB.quaternion.vmult(f,f);
     let e=Math.atan2(tx,tz)-Math.atan2(f.x,f.z);e=Math.atan2(Math.sin(e),Math.cos(e));
@@ -2750,24 +2680,17 @@ window.__buildWorld=async function(onStage){
     const st=Math.max(-.42,Math.min(.42,Math.atan2(2.7*w,Math.max(1.2,RD.v))));steerActual+=(st-steerActual)*Math.min(1,dt*7);veh.setSteeringValue(steerActual,0);veh.setSteeringValue(steerActual,1);
     for(let i=0;i<4;i++){veh.applyEngineForce(0,i);veh.setBrake(0,i)}
     if(RD.v-RD.want>.7)tailM.emissiveIntensity=5}
-  /* the window seat: while the boards come up, the shot drifts towards them */
-  function rideLook(dt){const k=rideCam.w,s=JOURNEY[Math.max(0,act)].side,pt=W<H,rx=-Math.cos(camK.yaw),rz=Math.sin(camK.yaw);rideCam.off+=(s*(pt?1:.0)-rideCam.off)*(1-Math.exp(-dt*1.2));
-    rideCam.side+=(s-rideCam.side)*(1-Math.exp(-dt*1.4));const a=rideCam.side*k;
-    const cx=-a*(pt?.9:1.5);C.position.x+=rx*cx;C.position.z+=rz*cx;C.position.y+=k*(pt?.5:.25);
-    const lx=a*(pt?2.6:1.15);lookT.x+=rx*lx;lookT.z+=rz*lx;lookT.y+=k*(pt?.35:.18)}
   /* traffic keeps to the other lane while the car drives itself, and nobody runs into anybody */
   function rideTraffic(dt){for(let i=0;i<traffic.length;i++){const t=traffic[i];if(t.l0===undefined){t.l0=t.lane;t.b0=t.base}
-      const want=rideOn?2.05:t.l0;t.lane+=(want-t.lane)*(1-Math.exp(-dt*.9));let b=t.b0;
-      if(rideOn||Math.abs(t.lane-t.l0)>.2)for(let j=0;j<traffic.length;j++){if(j===i)continue;const o=traffic[j];let g=(o.u-t.u)*TLEN;if(g<0)g+=TLEN;if(g<16)b=Math.min(b,Math.max(.4,o.spd*(g-6)/8))}
+      const want=auto()?2.05:t.l0;t.lane+=(want-t.lane)*(1-Math.exp(-dt*.9));let b=t.b0;
+      if(auto()||Math.abs(t.lane-t.l0)>.2)for(let j=0;j<traffic.length;j++){if(j===i)continue;const o=traffic[j];let g=(o.u-t.u)*TLEN;if(g<0)g+=TLEN;if(g<16)b=Math.min(b,Math.max(.4,o.spd*(g-6)/8))}
       t.base=b}
-    const J=JOURNEY[Math.max(0,act)],d=(J.u-progU)*TLEN,on=rideOn&&TALE.on?SM((42-d)/14)*SM((d-1)/8):0;rideCam.w+=(on-rideCam.w)*(1-Math.exp(-dt*1.3))}
+    }
   /* ---------- the end ---------- */
   const fin=$('#dfin');
-  [['#dfinA',68,{body:102,sub:'Bodyweight'}],['#dfinB',120,{kg:230,sub:'Deadlift, first PR to the record'}]].forEach(([q,a,N])=>{$(q).innerHTML=numHTML(N).replace('<b>','<em>'+a+' to </em><b>')});
-  {const f=$('#dfinp');f.innerHTML=[['bImg-900','68 kg','.55'],['aImg-900','102 kg','.4615']].map(([n,c,a])=>'<figure style="--ar:'+a+'"><img alt="Swastik at '+c+'" data-src="/assets/img/'+n+'.webp"><figcaption>'+c+'</figcaption></figure>').join('')}
-  function finale(){if(fin.classList.contains('on'))return;setRide(false);tellStop();fin.classList.add('on');driving=false;for(const k in key)key[k]=0;if(TOUCH)mob.classList.remove('on');chassisB.velocity.set(0,0,0);blip(392,.5,.1);setTimeout(()=>blip(523,.6,.1),180);
-    fin.scrollTop=0;$$('#dfinp img').forEach(i=>{if(!i.src)i.src=i.dataset.src});numIn($('#dfinA'));numIn($('#dfinB'));if(window.gsap&&!CALM)gsap.fromTo('#dfin .fin-in>*',{autoAlpha:0,y:22},{autoAlpha:1,y:0,duration:.6,stagger:.08,ease:'power3.out',overwrite:true})}
-  function driveAgain(){progU=0;runUp=true;act=-1;tellStop();resetCar();C.position.set(chassisB.position.x,chassisB.position.y+4,chassisB.position.z);camK.on=false;if(TOUCH)mob.classList.add('on')}
+  function finale(){if(fin.classList.contains('on'))return;setRide(false);tellStop();fin.classList.add('on');driving=false;for(const k in key)key[k]=0;if(TOUCH)mob.classList.remove('on');chassisB.velocity.set(0,0,0);
+    fin.scrollTop=0;$$('#dfinp img').forEach(i=>{if(!i.src)i.src=i.dataset.src});if(window.gsap&&!CALM){const a=$$('#dfinp img'),g=gsap.timeline({defaults:{ease:'expo.out'}});g.fromTo(a[0],{autoAlpha:0,yPercent:5},{autoAlpha:1,yPercent:0,duration:1},.05).fromTo(a[1],{autoAlpha:0,yPercent:5},{autoAlpha:1,yPercent:0,duration:1},.5).fromTo('#dfin .fin-in>*',{autoAlpha:0,y:26},{autoAlpha:1,y:0,duration:.8,stagger:.1},.95)}}
+  function driveAgain(){mNow='';progU=0;runUp=true;act=-1;tellStop();resetCar();C.position.set(chassisB.position.x,chassisB.position.y+4,chassisB.position.z);camK.on=false;if(TOUCH)mob.classList.add('on')}
   $('#dfintrial').onclick=()=>{fin.classList.remove('on');exitDrive();const el=$('#apply');el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),120)};
   $('#dfinkeep').onclick=()=>{fin.classList.remove('on');driving=true;driveAgain()};
   $('#dfinx').onclick=()=>{fin.classList.remove('on');driving=true};
@@ -2819,7 +2742,7 @@ window.__buildWorld=async function(onStage){
     {const mC=curMission();
      if(missOn&&mC&&mC.id==='rings'){const qA=rings[ringIdx];if(qA&&!qA.done){mark(qA.pos.x,qA.pos.z,big?6:4,'#f4b400','#0f1013');if(big)text('Ring '+(ringIdx+1)+' of 6',qA.pos.x,qA.pos.z,12)}}}
     mark(PEAK.x,PEAK.z,(big?6:4)+(atSummit?Math.sin(t):0),'#ffffff','#5e6169');
-    if(big){[['Stunt park',VZ.stunt],['UFO',VZ.ufo],['The 230',VZ.monu],['Pond',POND],['Playground',PG]].forEach(([s,q])=>text(s,q.x,q.z,0,0,500,MC.mute));
+    if(big){[['Stunt park',VZ.stunt],['UFO',VZ.ufo],['The big bar',VZ.monu],['Pond',POND],['Playground',PG]].forEach(([s,q])=>text(s,q.x,q.z,0,0,500,MC.mute));
       text('Volcano',VZ.volc.x,VZ.volc.z,0,28,500,MC.mute);text('Summit',PEAK.x,PEAK.z,PEAK.x>0?-6:6,18,500,MC.mute)}
     c.translate(chassisB.position.x*sc,chassisB.position.z*sc);c.rotate(Math.PI-yaw);c.scale(px*(big?1.5:1.25),px*(big?1.5:1.25));c.fillStyle='#d01f2d';c.strokeStyle='#ffffff';c.lineWidth=1.6;c.beginPath();c.moveTo(0,-8);c.lineTo(5.6,6);c.lineTo(0,3);c.lineTo(-5.6,6);c.closePath();c.fill();c.stroke();c.restore()}
   function toggleMap(){const on=!bigmap.classList.contains('on');bigmap.classList.toggle('on',on);driving=!on;for(const k in key)key[k]=0;if(on)drawMap(bmc.getContext('2d'),bmc.width,true)}
@@ -2827,7 +2750,7 @@ window.__buildWorld=async function(onStage){
   /* ---------- loop ---------- */
   const camT=new THREE.Vector3(),look=new THREE.Vector3(),fwd=new THREE.Vector3(),tmp=new THREE.Vector3(),lastV=new THREE.Vector3();
   let leanVf=0,leanA=0;const leanF=new CANNON.Vec3(),skUp=new THREE.Vector3(0,1,0),skN=new THREE.Vector3(),skQ=new THREE.Quaternion(),skQ2=new THREE.Quaternion(),skM=new THREE.Matrix4(),skP=new THREE.Vector3(),skS=new THREE.Vector3(1,1,1);
-  let last=performance.now(),flipT=0,frameN=0,spdS=0,shake=0,idleT=0,cineOn=false,inPond=false,sub=0,pondToast=0,liftShown=false,missHint=false,airT=0;
+  let last=performance.now(),flipT=0,frameN=0,spdS=0,shake=0,idleT=0,cineOn=false,inPond=false,sub=0,pondToast=0,missHint=false,airT=0;
   let act=-1,chapEase=0,camRoll=0;const lookT=new THREE.Vector3();
   /* ---------- per-step chassis forces (runs inside every physics step) ---------- */
   let gradeNow=0,physAcc=0;const PSTEP=1/60;
@@ -2974,12 +2897,12 @@ window.__buildWorld=async function(onStage){
       /* Fixed 60 Hz physics with a real accumulator. cannon's own step(dt,t,n) spreads steps
          unevenly on 90-240 Hz screens, which reads as judder, so the car is stepped here and
          drawn interpolated between the last two physics states. */
-      if(rideOn)rideDrive(dt);
+      if(auto())rideDrive(dt);
       physAcc+=dt;{let n=0;while(physAcc>=PSTEP&&n<4){world.step(PSTEP);physAcc-=PSTEP;n++}if(n>=4)physAcc=0}
       const dv=tmp.set(chassisB.velocity.x,chassisB.velocity.y,chassisB.velocity.z).sub(lastV).length();lastV.set(chassisB.velocity.x,chassisB.velocity.y,chassisB.velocity.z);if(dv>7){shake=Math.min(1,dv/25);thud(Math.min(1,(dv-5)/18))}
       if(chassisB.position.y<-9||!isFinite(chassisB.position.y)||!isFinite(chassisB.velocity.x)){resetCar();toastMsg('Pulled you back onto the road')}
       UPV.set(0,1,0);const up=bodyUp;chassisB.quaternion.vmult(UPV,up);if(up.y<.25){flipT+=dt;if(flipT>1.8){resetCar();flipT=0;toastMsg('Back on the road, lock in')}}else flipT=0;
-      if(rideOn||f||b||l||rr||Math.abs(tiltSteer)>.12)idleT=0;else{idleT+=dt;if(idleT>10){idleT=-999;toastMsg(TOUCH?'Hold Gas on the right, or tap Ride along':'W to drive, or G to ride along')}}
+      if(auto()||f||b||l||rr||Math.abs(tiltSteer)>.12)idleT=0;else{idleT+=dt;if(idleT>10){idleT=-999;toastMsg(TOUCH?'Hold Gas on the right, or tap Watch the story':'W to drive, or G to watch the story')}}
       if(frameN%4===0){let best=1e9,bi=0;for(let i=0;i<=N;i+=2){const d=(SAMP[i].x-chassisB.position.x)**2+(SAMP[i].z-chassisB.position.z)**2;if(d<best){best=d;bi=i}}let u=bi/N;if(runUp){if(u>.9)u=0;else if(u>.01)runUp=false}if(best<60&&(u>progU||u<progU-.5))progU=u;prog.geometry.setDrawRange(0,Math.floor(progU*N)*6);if(frameN%16===0)lampLit(progU);
         const summitD=Math.hypot(car.position.x-PEAK.x,car.position.z-PEAK.z);
         const wasSummit=atSummit;atSummit=summitD<12;recapCam=atSummit;
@@ -2993,17 +2916,15 @@ window.__buildWorld=async function(onStage){
            you happen to be parked next to, so the indicator, the sky and the little camera
            settle all change as you drive into a section rather than when you stop at it. */
         {let a=0;for(let k=0;k<JOURNEY.length;k++)if(progU>=CHU[k])a=k;
-         if(a!==act){act=a;const JA=JOURNEY[a];
+         if(a!==act&&!cutOn){act=a;updBW();const JA=JOURNEY[a];
            chap.textContent='Chapter '+(+JA.chapter)+', '+JA.name;
            chap.classList.remove('mark');void chap.offsetWidth;chap.classList.add('mark');
-           if(!nightOn)mood(CHMOOD[a],6);chapEase=1;if(a>0)blip(360,.18,.05);tellChapter(a)}}
+           if(!nightOn)mood(CHMOOD[a],6);chapEase=auto()?0:1;tellChapter(a)}}
         if(near!==wasNear||atSummit!==wasSummit){
           const show=atSummit||!!near;prompt.classList.toggle('on',show);
           if(atSummit)ask('Park for the view');
           else if(near)ask(near.final?'Finish the story':'Look closer')}
-        // deadlift climb counter
-        const onHill=best<60&&u>HILL.a&&u<HILL.c+.02&&chassisB.position.y>hAt(u)-.5+.3;
-        if(onHill){const kgv=Math.round((60+(242.5-60)*Math.min(1,hAt(u)/HILL.H))/2.5)*2.5;liftEl.querySelector('b').textContent=kgv%1?kgv.toFixed(1):kgv;liftEl.querySelector('.dls').textContent=kgv>=230?'Top of the hill':'Keep climbing';if(!liftShown){liftShown=true}liftEl.classList.toggle('on',missOn&&!TALE.on&&!rideOn&&!raceMode)}else if(liftShown&&(u<HILL.a-.01||u>HILL.d)){liftShown=false;liftEl.classList.remove('on')}}
+        }
       // a gate is the end of the story, not something to trip over every lap
       if(!raceMode)gates.forEach(g=>{g.cool=Math.max(0,g.cool-dt);
         if(g.used||g.cool>0)return;
@@ -3043,7 +2964,7 @@ window.__buildWorld=async function(onStage){
       if(AC&&SND){const S=SND,T=AC.currentTime,vv=chassisB.velocity,spq=isFinite(sp)?sp:0,
           vf=vv.x*fwdScratch.x+vv.y*fwdScratch.y+vv.z*fwdScratch.z,r=Math.min(1.35,Math.abs(vf)/V.max),rev=vf<-.5,
           regen=b&&vf>1.5,load=f?1:regen?.55:(rev&&b)?.8:.1;let air=true;for(let i=0;i<4;i++)if(veh.wheelInfos[i].isInContact)air=false;
-        S.bus.gain.setTargetAtTime(muted?0:.9*(TALE.duck>0?.5:1),T,TALE.duck>0?.25:.6);
+        S.bus.gain.setTargetAtTime(muted?0:.9*(filmFull?.06:auto()?.34:TALE.on?.62:1),T,.3);
         S.tone.frequency.setTargetAtTime(sub>.05?420:18000,T,.12);
         /* motor: one smooth whine, no gear shifts. Pitch follows wheel speed (spins up a
            little in the air), level follows load, so lifting off goes quiet like a real EV */
@@ -3102,13 +3023,13 @@ window.__buildWorld=async function(onStage){
         skP.set(hp.x+skN.x*.035,hp.y+skN.y*.035,hp.z+skN.z*.035);skM.compose(skP,skQ,skS);
         skid.setMatrixAt(skI,skM);skI=(skI+1)%SKN;skid.count=Math.min(SKN,skid.count+1);skid.instanceMatrix.needsUpdate=true}}
     if(active&&driving){const cp=car.position;
-      for(let i=0;i<plateList.length;i++){const P=plateList[i];if(P.got)continue;
+      if(missOn)for(let i=0;i<plateList.length;i++){const P=plateList[i];if(P.got)continue;
         const dx=P.g.position.x-cp.x,dz=P.g.position.z-cp.z;
-        if(dx*dx+dz*dz<3.3*3.3&&Math.abs(P.g.position.y-cp.y)<3){P.got=true;P.g.visible=false;platesGot++;plateKg+=P.kg*2;
-          if(rideOn){missSet('plates',platesGot);continue}blip(640+P.kg*14,.14,.1);if(missOn)toastMsg('+'+P.kg+' kg a side, '+plateKg+' kg on the bar');missSet('plates',platesGot);
-          if(platesGot===plateList.length)setTimeout(()=>toastMsg('Every plate loaded. '+plateKg+' kg. Lift it.'),1800)}}
+        if(dx*dx+dz*dz<3.3*3.3&&Math.abs(P.g.position.y-cp.y)<3){P.got=true;P.g.visible=false;platesGot++;
+          if(auto()){missSet('plates',platesGot);continue}blip(640+P.kg*14,.14,.1);if(missOn)toastMsg(platesGot+' of '+plateList.length+' on the bar');missSet('plates',platesGot);
+          if(platesGot===plateList.length)setTimeout(()=>missOn&&toastMsg('Every plate loaded. Lift it.'),1800)}}
       padCool=Math.max(0,padCool-dt);
-      if(padCool<=0&&!rideOn)for(let i=0;i<padList.length;i++){const Q=padList[i],dx=Q.x-cp.x,dz=Q.z-cp.z;
+      if(padCool<=0&&!auto())for(let i=0;i<padList.length;i++){const Q=padList[i],dx=Q.x-cp.x,dz=Q.z-cp.z;
         if(dx*dx+dz*dz<2.7*2.7&&Math.abs(Q.y-cp.y)<2.5){padT=1.6;padCool=1.2;
           leanF.set(0,0,1);chassisB.quaternion.vmult(leanF,leanF);chassisB.velocity.x+=leanF.x*5;chassisB.velocity.z+=leanF.z*5;
           shake=Math.max(shake,.3);blip(980,.16,.1);setTimeout(()=>blip(1320,.2,.08),90);break}}}
@@ -3198,7 +3119,6 @@ window.__buildWorld=async function(onStage){
         K.card+=((cardOn?1:0)-K.card)*(1-Math.exp(-dt*2.6));if(cardOn&&frameN%12===0)K.top=storyEl.offsetTop/Math.max(1,H);
         if(K.fresh){K.fresh=false;K.off.sub(camT);if(K.off.length()>60)K.off.setLength(60)}K.off.multiplyScalar(Math.exp(-dt*(active?3.4:2)));C.position.copy(camT).add(K.off);
         lookT.set(car.position.x+Math.sin(K.yaw)*CM.ahead,K.y+CM.ly+K.park*1.5,car.position.z+Math.cos(K.yaw)*CM.ahead)}
-      if(rideCam.w>.002&&!CM.fp)rideLook(dt);
       if(shake>.01){lookT.x+=(Math.random()-.5)*shake*.3;lookT.y+=(Math.random()-.5)*shake*.3;shake*=Math.pow(.08,dt)}
       if(CM.fp||camK.off.lengthSq()<.04)look.copy(lookT);else look.lerp(lookT,1-Math.exp(-dt*9));
       C.lookAt(look);
@@ -3209,9 +3129,10 @@ window.__buildWorld=async function(onStage){
       /* a breath of vibration that grows with speed, more of it off the road */
       if(!CALM){const a=Math.pow(Math.min(1,sp/30),2)*(offD>7?.0034:.0011),t=now/1000;C.rotateX((Math.sin(t*31)+Math.sin(t*47.3+1)*.7)*a);C.rotateY((Math.sin(t*27.1+2)+Math.sin(t*39.7)*.6)*a*.7)}
       if(Math.abs(camRoll)>.0005)C.rotateZ(camRoll);
-      const tf=CAMS[camMode].fov+rideCam.w*(W<H?14:-6)+Math.pow(Math.min(1.1,sp/30),1.4)*8.5-ce*2.6;
+      const tf=CAMS[camMode].fov+Math.pow(Math.min(1.1,sp/30),1.4)*8.5-ce*2.6;
       if(Math.abs(C.fov-tf)>.02){C.fov+=(tf-C.fov)*(1-Math.exp(-dt*3.2));C.updateProjectionMatrix()}}
     else camK.on=false;
+    if(!cineOn&&SHOTCAM.on&&auto()&&!recapCam){const keep=C.fov;filmCam(dt);SHOTCAM.keep=keep}
     if(!cineOn&&recapCam){camK.on=false;
       // parked at the summit: swing the camera round behind the car so the low sun stays in frame
       camT.copy(car.position).addScaledVector(SUN_DIR_LOW,-15).add(tmp.set(0,6.5,0));
@@ -3262,7 +3183,7 @@ window.__buildWorld=async function(onStage){
      hemi.intensity+=(hemi0*lt-hemi.intensity)*e;sun.intensity+=(sunI0*Math.min(1.25,lt)-sun.intensity)*e}
     if(R.shadowMap.enabled){const se=ULTRA.shEvery;if(se&&frameN%se===0)sun.shadow.needsUpdate=true}
     worldLook(false,dt);
-    spNow=active&&!CAMS[camMode].fp?sp:0;draw();if(active&&frameN%6===0)drawMap(mx2,mm.width,false);
+    spNow=active&&!CAMS[camMode].fp&&!SHOTCAM.on?sp:0;if(cineOn)hideBacks(C.position);if(!filmFull)draw();if(active&&frameN%6===0)drawMap(mx2,mm.width,false);
   }
   {const an=Math.min(8,R.capabilities&&R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
    if(an>1)S.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
@@ -3276,6 +3197,8 @@ window.__buildWorld=async function(onStage){
     const rf=()=>{if(!cineOn)return;const q=(performance.now()-t0)/TT,k=q<1?q:1+.35*(1-Math.exp(-(q-1)*.5)),a=Math.atan2(f0.set(0,0,1).applyQuaternion(car.quaternion).x,f0.z)-1.28+k*.8;cineA=k;C.position.set(p0.x+Math.sin(a)*RR,p0.y+.75+k*1.1,p0.z+Math.cos(a)*RR);look.set(p0.x,p0.y+.35,p0.z);C.lookAt(look);requestAnimationFrame(rf)};rf()}
   function endCine(){if(!cineOn)return;cineOn=false;missEl.classList.toggle('on',missOn);clearTimeout(cine._t);cine.classList.remove('on');goEl.classList.remove('on');driving=true;missUI();hud.classList.add('on');if(TOUCH)mob.classList.add('on');checkRot();hint.classList.add('on');clearTimeout(hint._t);hint._t=setTimeout(()=>hint.classList.remove('on'),7000);blip(440,.3,.08);objEl.classList.add('on');updBW()}
   /* two ways to go, offered over the opening shot */
+  let stillT=0;const wake=()=>{sec.classList.remove('still');clearTimeout(stillT);stillT=setTimeout(()=>sec.classList.add('still'),2600)};['pointermove','pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(active)wake()},{passive:true}));
+  $('#dskip').onclick=e=>{sceneSkip();e.currentTarget.blur()};
   const goEl=$('#dgo');
   function showGo(){if(!cineOn||goEl.classList.contains('on'))return;clearTimeout(cine._t);$$('#dcine span').forEach(l=>l.classList.remove('on'));cine.classList.add('go');goEl.classList.add('on');
     if(window.gsap&&!CALM)gsap.fromTo([...goEl.children],{autoAlpha:0,y:24},{autoAlpha:1,y:0,duration:.55,stagger:.08,ease:'power3.out',overwrite:true});setTimeout(()=>{try{$('#dgoride').focus({preventScroll:true})}catch(e){}},60)}
@@ -3284,11 +3207,11 @@ window.__buildWorld=async function(onStage){
   function resize(){if(!sec.clientWidth)return;W=sec.clientWidth;H=sec.clientHeight;applyQ();C.aspect=W/H;C.updateProjectionMatrix();if(sun.shadow)sun.shadow.needsUpdate=true}addEventListener('resize',resize);
   function enterDrive(){if(active)return;active=true;sec.classList.add('active');wrapSec.classList.add('active');document.documentElement.classList.add('driving');document.body.classList.add('locked');
     if(TOUCH){sec.classList.add('touch');try{const fs=sec.requestFullscreen||sec.webkitRequestFullscreen;if(fs){const pr=fs.call(sec);if(pr&&pr.then)pr.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}}catch(_){}}
-    resize();audioInit();last=performance.now();if(!raf)raf=requestAnimationFrame(loop);cinematic();cine.focus&&cine.focus({preventScroll:true})}
+    resize();audioInit();SND2.armSound();muted=SND2.isMuted();lab(mute,muted?'Turn sound on':'Turn sound off');last=performance.now();if(!raf)raf=requestAnimationFrame(loop);cinematic();cine.focus&&cine.focus({preventScroll:true})}
   function exitDrive(){if(!active)return;stopRace();closeBoard();missEl.classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
-    document.documentElement.classList.remove('driving');[goEl,fin,extPanel,objEl,storyEl,liftEl,rot,cine,hud,mob,viewer,bigmap,prompt,hint].forEach(e=>e.classList.remove('on'));liftShown=false;
+    document.documentElement.classList.remove('driving');[goEl,fin,extPanel,objEl,storyEl,rot,cine,hud,mob,viewer,bigmap,prompt,hint].forEach(e=>e.classList.remove('on'));
     if(recapEl){if(recapTimer)recapTimer.forEach(clearTimeout);recapTimer=null;recapEl.el.style.display='none'}
-    setRide(false);tellStop();act=-1;
+    setRide(false);tellStop();act=-1;mNow='';SND2.endSound();
     active=false;driving=false;cineOn=false;clearTimeout(cine._t);honk(false);if(AC)try{AC.suspend()}catch(e){}
     sec.classList.remove('active');wrapSec.classList.remove('active');document.body.classList.remove('locked');for(const k in key)key[k]=0;
     window.dispatchEvent(new CustomEvent('sl:drive-exit'))}
@@ -3301,7 +3224,7 @@ window.__buildWorld=async function(onStage){
   try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();draw();if(POST&&!POST.ok())POST.on=false,POST.free(),draw();firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
-  window.__dbg={R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
+  window.__dbg={filmT:t=>{TALE.t=-60;if(shotTl){shotTl.pause();shotTl.time(t)}},scene:(ch,n,t)=>{act=ch;TALE.over=false;if(!rideOn)setRide(true);progU=CHU[ch]+(chEnd(ch)-CHU[ch])*Math.min(.9,(n+.5)/SCENES[ch].length);runUp=false;__dbg.tp(progU);RD.u=progU;tellStop();setRide(true);tellChapter(ch);while(TALE.on&&TALE.seq[TALE.k].n<n)tellNext();if(t)SHOTCAM.t=t;if(shotTl)shotTl.time(t||0);wxT=.999;updBW()},SCENES,R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
   return window.__drive;
 };
 })();

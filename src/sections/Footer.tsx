@@ -120,7 +120,10 @@ export default function Footer() {
         {/* the platform: the word comes up from behind it */}
         <div className="relative flex shrink-0 flex-wrap items-center justify-between gap-x-6 border-t border-line-ink bg-ink-2 px-[var(--pad)] py-2 text-[15px] text-fog">
           <p className="py-2">swastikk.m, powerbuilding coaching</p>
-          <p className="-mx-3 flex">
+          <p className="-mx-3 flex flex-wrap">
+            <a href="/assets/drive/CREDITS.txt" target="_blank" rel="noopener" className="flex min-h-11 items-center px-3 hover:text-tile">
+              Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0
+            </a>
             <a href={IG_URL} target="_blank" rel="noopener" className="flex h-11 items-center px-3 font-medium text-tile underline decoration-white/25 underline-offset-4 hover:decoration-white">
               Instagram
             </a>

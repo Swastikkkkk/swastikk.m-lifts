@@ -2,3 +2,6 @@ Player's car: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group 
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Source: https://github.com/KhronosGroup/glTF-Sample-Assets (based on a CC0 model by Unity Fan).
 Changed for this site: simplified, merged, resized, new tyres, plates and tail light, logos removed.
+
+Music: written for this site. Piano: "Salamander Grand Piano" by Alexander Holm, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Source: https://github.com/sfzinstruments/SalamanderGrandPiano (notes picked out, layered, filtered and mixed with reverb). Strings, horn and drums: VSCO 2 Community Edition by Versilian Studios, CC0.

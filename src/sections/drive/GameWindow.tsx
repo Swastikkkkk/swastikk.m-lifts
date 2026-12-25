@@ -16,10 +16,10 @@ const SHOTS = [1, 2, 3];
 
 const TouchWays = () => (
   <>
-    <Button size="lg" icon="none" className="h-[60px] flex-1 px-3 md:flex-none md:px-8 md:text-[18px]" onClick={watch} onPointerDown={preloadStory}>
+    <Button size="lg" tone="tile" icon="none" className="h-[60px] flex-1 px-3 md:flex-none md:px-8 md:text-[18px]" onClick={watch} onPointerDown={preloadStory}>
       Watch the story
     </Button>
-    <Button size="lg" tone="tile" icon="none" className="h-[60px] px-5 md:px-8 md:text-[18px]" onClick={read} onPointerDown={preloadStory}>
+    <Button size="lg" tone="line-ink" icon="none" className="h-[60px] px-5 md:px-8 md:text-[18px]" onClick={read} onPointerDown={preloadStory}>
       Read it
     </Button>
   </>
@@ -52,13 +52,13 @@ export function GameWindow() {
 
   /* on a wide screen the module always fits under the nav, so the ways in are never cut off */
   return (
-    <div ref={root} className="relative flex h-[max(620px,min(92svh,1040px))] lg:h-[max(516px,min(100svh-100px,1040px))] flex-col justify-between overflow-clip rounded-tile bg-[#4d7bb0] text-ink max-md:h-[max(690px,min(90svh,800px))] max-md:bg-[#4a78b0]">
+    <div ref={root} className="relative flex h-[max(620px,min(92svh,1040px))] lg:h-[max(516px,min(100svh-100px,1040px))] flex-col justify-between overflow-clip rounded-tile bg-[#2b2a28] text-ink max-md:h-[max(690px,min(90svh,800px))] max-md:bg-[#08090b]">
       <div data-shots className="drive-shots absolute inset-x-0 -inset-y-[4%]" aria-hidden="true">
         {SHOTS.map((n) => (
           <div key={n} data-shot className="absolute inset-0 overflow-clip" style={n > 1 ? { opacity: 0 } : undefined}>
             <picture className="contents">
-              <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp?v=3`} />
-              <img src={`/assets/img/drive-${n}.webp?v=3`} width={1600} height={900} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_66%] max-md:object-[60%_100%]" />
+              <source media="(max-width: 767px)" srcSet={`/assets/img/drive-${n}m.webp?v=4`} />
+              <img src={`/assets/img/drive-${n}.webp?v=4`} width={1600} height={900} loading="lazy" decoding="async" alt="" className="size-full object-cover object-[72%_66%] max-md:object-[50%_0%]" />
             </picture>
           </div>
         ))}

@@ -39,6 +39,8 @@ export async function startEngine() {
   document.documentElement.classList.add("driving");
   document.body.classList.add("locked");
   try {
+    /* the same tap that starts the engine lets the music play */
+    (await import("./film/bridge")).default.sound.armSound();
     if (!(await bootEngines()) || !window.__bootDrive) throw new Error("engines did not start");
     const world = await window.__bootDrive(async (n) => {
       if (!cancelled) launch.set({ phase: "loading", done: n });
