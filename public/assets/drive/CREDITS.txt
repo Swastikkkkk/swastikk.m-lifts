@@ -1,0 +1,4 @@
+Player's car: "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH,
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets (based on a CC0 model by Unity Fan).
+Changed for this site: simplified, merged, resized, new tyres, plates and tail light, logos removed.
