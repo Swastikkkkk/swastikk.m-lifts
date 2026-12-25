@@ -1858,9 +1858,9 @@ window.__buildWorld=async function(onStage){
      model, mirrored here. Each vertex carries its baked ambient occlusion and a material id, so
      everything that is not paint, glass or a lamp is a single mesh and a car is a handful of draws. */
   /*      gloss      satin      gap       metal     inner     seat      liner     mirror    tyre      rim       disc      caliper   bolt */
-  const CARLUT={2:[.012,.22,0],3:[.026,.62,0],4:[.003,.9,0],10:[.62,.16,1],12:[.018,.75,0],13:[.03,.6,0],15:[.010,.92,0],14:[.75,.04,1],20:[.014,.80,0],21:[.028,.30,.6],22:[.60,.22,1],23:[.012,.35,0],24:[.34,.30,1],25:[.03,.4,0],
+  const CARLUT={2:[.012,.22,0],3:[.026,.62,0],4:[.003,.9,0],10:[.62,.16,1],12:[.018,.75,0],13:[.03,.6,0],15:[.010,.92,0],14:[.75,.04,1],20:[.014,.80,0],21:[.028,.30,.6],22:[.66,.20,1],23:[.012,.35,0],24:[.34,.30,1],25:[.03,.4,0],
     /* the concept: black panel, black plastic, machinery, cabin, handles, dark rim, cut rim */
-    30:[.010,.13,0],31:[.012,.50,0],32:[.05,.55,.5],33:[.016,.62,0],34:[.27,.40,1],36:[.055,.30,1]};
+    30:[.010,.13,0],31:[.012,.50,0],32:[.05,.55,.5],33:[.016,.62,0],34:[.27,.40,1],36:[.12,.27,1]};
   function carBin(buf){const n=new Uint32Array(buf,0,1)[0],head=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),B=4+n,out={};
     head.forEach(m=>{const parts=out[m.n]={};m.p.forEach(([g,nv,ni,off])=>{let o=B+off;const q=new Uint16Array(buf,o,nv*3);o+=nv*6;const oc=new Int16Array(buf,o,nv*2);o+=nv*4;const id=new Uint16Array(buf,o,ni);o+=ni*2;
         const ao=new Uint8Array(buf,o,nv),mt=g==='gloss'?new Uint8Array(buf,o+nv,nv):null,k=m.w?1:2,P=new Float32Array(nv*3*k),N=new Float32Array(nv*3*k),A=new Float32Array(nv*k),V=new Float32Array(nv*3*k),I=new Uint32Array(ni*k),U=g==='plate'?new Float32Array(nv*2*k):null;
@@ -1896,18 +1896,32 @@ window.__buildWorld=async function(onStage){
   /* w turns with the steering, spin with the road; the caliper stays put */
   function carWheel(M,sx,r,low){const Q=low?'L':'';const w=new THREE.Group();w.rotation.order='YXZ';const spin=new THREE.Group();w.add(spin);const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.scale.setScalar(r/.375);if(sx<0)o.rotation.y=Math.PI;to.add(o);return o};
     put(CARS['wheel'+Q].gloss,carPartM,spin);if(M)put(CARS['cal'+Q].paint,M.paint,w).rotation.x=Math.PI*(sx<0?.08:.92);return {w,spin}}
-  const CARS=carBin(await CARBUF),CARMATS=[];
+  const CARS=carBin(await CARBUF);
   const npcHeadM=carEm(0xffffff,1);npcHeadM.emissive.multiplyScalar(2.4);
   /* what the rest of the game sees: a body that can lean, wheels that turn, and lamps */
   /* ---------- the player's car ----------
      "Car Concept" by Eric Chadwick (CC-BY 4.0), rebuilt by scripts/car-concept: see docs/LICENSES.md.
      Two weights of the same car: the full one, and a light one for phones and the lowest tier. */
+  /* what a polished car sees around it. The sky comes from the scene's own environment; the ground, the car's
+     own shadow and a line of trees that slides past as you drive are worked out per pixel, so the reflections
+     move with the road on every machine and nothing is rendered twice. */
+  const CCU={ccP:{value:new THREE.Vector3()},ccR:{value:new THREE.Vector2(1,0)},ccTr:{value:new THREE.Color()},ccAs:{value:new THREE.Color()},ccGr:{value:new THREE.Color()}},_ccS=new THREE.Color(),_ccF=new THREE.Vector3();
+  const CC_ENV=THREE.ShaderChunk.envmap_physical_pars_fragment.replace('return envMapColor.rgb * envMapIntensity;','return ccWorld(reflectVec,envMapColor.rgb,roughness)*envMapIntensity;');
+  const CC_WORLD=`varying vec3 vCW;uniform vec3 ccP,ccTr,ccAs,ccGr;uniform vec2 ccR;uniform sampler2D ccN;
+    vec3 ccWorld(vec3 d,vec3 c,float r){float l=max(length(d.xz),.02),el=d.y/l;vec2 az=d.xz/l,q=(ccP.xz+az*30.)*.012;
+      if(el<.5){float n=texture2D(ccN,q).g*.55+texture2D(ccN,q*4.7+.3).g*.45,h=.03+max(0.,n-.42)*.62,s=.010+r*.9;vec3 t=ccTr*(.55+.9*texture2D(ccN,q*11.).g);c=mix(t,c,smoothstep(h-s,h+s,el));}
+      if(el<.05+r){float t=min((max(vCW.y-ccP.y,0.)+.02)/max(-d.y,.012),90.);vec2 p=vCW.xz+d.xz*t-ccP.xz;float x=abs(dot(p,ccR)),z=abs(p.x*ccR.y-p.y*ccR.x),k=length(max(vec2(x,z)-vec2(.80,1.95),0.));
+        vec3 g=mix(ccGr,ccAs,1.-smoothstep(2.9,3.3,x));g=mix(g,ccAs*5.,(1.-smoothstep(.05,.09,abs(x-2.72)))*.8);g*=mix(.10,1.,smoothstep(0.,1.1,k));c=mix(g,c,smoothstep(-.03-r*.5,.012+r*.5,el));}
+      return c;}`;
+  lookHooks.push({frame:()=>{const p=CCU.ccP.value;p.copy(car.position);p.y+=vis.car.position.y+CGY;_ccF.set(1,0,0).applyQuaternion(car.quaternion);CCU.ccR.value.set(_ccF.x,_ccF.z).normalize();
+    const c=Math.max(.12,SUN_DIR.y)*sun.intensity;_ccS.copy(sun.color).multiplyScalar(c).add(hemi.color.clone().multiplyScalar(hemi.intensity));
+    CCU.ccAs.value.setRGB(.058,.058,.060).multiply(_ccS);CCU.ccGr.value.setRGB(.085,.088,.034).multiply(_ccS);CCU.ccTr.value.setRGB(.030,.040,.022).multiply(_ccS)}});
   /* paint is three layers: red metal, flakes that each lean their own way, and a clear coat over the top */
-  function ccShade(m,o){const {flake,glass,multi}=o||{};m.onBeforeCompile=s=>{
-      s.vertexShader='attribute float cAO;varying float vAO;varying vec3 vOP;'+(multi?'attribute vec3 cMat;varying vec3 vMat;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAO=cAO;vOP=position;'+(multi?'vMat=cMat;':''));
-      let f='varying float vAO;varying vec3 vOP;'+(multi?'varying vec3 vMat;':'')+'\nvec3 fkH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)-.5;}\n'+s.fragmentShader;
+  function ccShade(m,o){const {flake,glass,multi}=o||{};m.onBeforeCompile=s=>{Object.assign(s.uniforms,CCU,{ccN:WU.tN});
+      s.vertexShader='attribute float cAO;varying float vAO;varying vec3 vOP,vCW;'+(multi?'attribute vec3 cMat;varying vec3 vMat;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAO=cAO;vOP=position;vCW=(modelMatrix*vec4(position,1.)).xyz;'+(multi?'vMat=cMat;':''));
+      let f='varying float vAO;varying vec3 vOP;'+(multi?'varying vec3 vMat;':'')+'\nvec3 fkH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)-.5;}\n'+CC_WORLD+'\n'+s.fragmentShader.replace('#include <envmap_physical_pars_fragment>',CC_ENV);
       f=f.replace('#include <aomap_fragment>','{float aD=vAO*vAO*.35+vAO*.65,aS=smoothstep(.10,.80,vAO);reflectedLight.indirectDiffuse*=aD;reflectedLight.indirectSpecular*=mix(.04,1.,aS);reflectedLight.directDiffuse*=smoothstep(-.1,.4,vAO);reflectedLight.directSpecular*=smoothstep(.05,.5,vAO);\n#ifdef CLEARCOAT\nclearcoatRadiance*=mix(.04,1.,aS);\n#endif\n}');
-      if(flake)f=f.replace('#include <normal_fragment_maps>','{vec3 q=vOP*900.;float w=max(length(dFdx(q)),length(dFdy(q)));vec3 a=fkH(floor(q)),b=fkH(floor(q*.31)+7.);normal=normalize(normal+(a*'+flake+'*(1.-smoothstep(.7,2.2,w))+b*'+flake+'*.55*(1.-smoothstep(2.,7.,w))));}');
+      if(flake)f=f.replace('#include <normal_fragment_maps>','{vec3 q=vOP*900.;float w=max(length(dFdx(q)),length(dFdy(q)));vec3 a=fkH(floor(q)),b=fkH(floor(q*.31)+7.);normal=normalize(normal+(a*'+flake+'*(1.-smoothstep(.5,1.6,w))+b*'+flake+'*.55*(1.-smoothstep(1.5,5.,w))));}');
       if(multi)f=f.replace('#include <color_fragment>','diffuseColor.rgb*=vMat.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMat.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMat.z;');
       /* a pane is dark straight on and a mirror at a glance: what it reflects is never thinned by how clear it is */
       if(glass)f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','{vec3 rf=reflectedLight.directSpecular+reflectedLight.indirectSpecular;float ra=clamp(max(rf.r,max(rf.g,rf.b))*1.1,0.,1.),al=diffuseColor.a+(1.-diffuseColor.a)*ra;gl_FragColor=vec4((outgoingLight-rf)*diffuseColor.a/al+rf/al,al);}');
@@ -1934,7 +1948,7 @@ window.__buildWorld=async function(onStage){
     const put=(g,m,to)=>{const o=new THREE.Mesh(g,m);o.castShadow=!LOW;o.receiveShadow=!LOW;if(sx<0)o.rotation.y=Math.PI;to.add(o);return o};
     put(ccTyres[seg]||(ccTyres[seg]=ccTyreGeo(seg)),ccTyreM,spin);put(CC.conceptW.gloss,mt.gloss,spin).castShadow=false;const c=put(CC.conceptC.paint,mt.paint,w);c.castShadow=false;return {w,spin,cal:c}}
   function buildEV(o){const g=new THREE.Group(),body=new THREE.Group(),rev=carEm(0xffffff,0);rev.emissive.multiplyScalar(2);g.add(body);
-    const paint=ccShade(new THREE.MeshPhysicalMaterial({color:ccLin(...o.paint),metalness:.92,roughness:.30,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1}),{flake:LOW?0:.16});
+    const paint=ccShade(new THREE.MeshPhysicalMaterial({color:ccLin(...o.paint),metalness:.92,roughness:.30,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1}),{flake:LOW?0:.11});
     return {g,body,wheels:[],tail:o.tail,paint,rev,M:{paint,head:o.head,tail:o.tail,rev}}}
   function buildCar(o){const g=new THREE.Group(),body=new THREE.Group(),kind=o.kind,r=kind==='suv'?.385:.345,tail=carEm(0xff0510,.8);g.add(body);
     const M={paint:carPaint(o.paint),head:npcHeadM,tail,rev:tail,plate:carPlates[o.plate]};body.add(carBody(kind,M));
@@ -2140,11 +2154,35 @@ window.__buildWorld=async function(onStage){
   const skid=new THREE.InstancedMesh(new THREE.PlaneGeometry(.27,.74).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x080808,map:skidTex,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),SKN);
   skid.count=0;skid.frustumCulled=false;if(skid.instanceMatrix.setUsage)skid.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(skid);
   const add=(g,geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;g.add(o);return o};
-  const headM=carEm(0xfdfcff,1),tailM=carEm(0xff0510,.9);headM.emissive.multiplyScalar(2.6);
-  const PCAR=buildEV({paint:[.42,.004,.007],head:headM,tail:tailM});
+  const headM=carEm(0xfdfcff,1),tailM=new THREE.MeshStandardMaterial({color:ccLin(.05,.001,.002),emissive:ccLin(1,.012,.010),emissiveIntensity:.5,roughness:.18,toneMapped:false}); // the lamp keeps its own red: film toning would turn it salmon
+  headM.emissive.multiplyScalar(2.6);
+  const PCAR=buildEV({paint:[.54,.005,.009],head:headM,tail:tailM});
   /* the drawn car stands where the physics wheels do: same axles, same contact patch, 1 mm of nothing in between */
   const CWR=.385,CWX=[.906,.906],CWY=.05-(VEHS.car.rest-.07)-VEHS.car.r+CWR,CGY=CWY-CWR;
   PCAR.g.position.y=CGY;vis.bodyIn.add(PCAR.g);
+  /* where the road is really drawn. The physics drives on a coarse grid a hand below the tarmac, so every frame each
+     tyre is set on the surface you can see: the road's own triangles where there is one, the land where there isn't. */
+  const TOPS=(()=>{const Q=5,cell=new Map(),v=new THREE.Vector3(),T=[];
+    S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!(o.material===roadM||(o.material===terrainM&&o!==HF.mesh&&o.geometry.index&&o.geometry.index.count<2e5&&o.geometry.attributes.aW)))return;
+      const p=o.geometry.attributes.position,I=o.geometry.index;if(!I)return;const at=i=>{v.fromBufferAttribute(p,I.getX(i)).applyMatrix4(o.matrixWorld);return [v.x,v.y,v.z]};
+      for(let i=0;i<I.count;i+=3){const a=at(i),b=at(i+1),c=at(i+2),x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0]),z0=Math.min(a[2],b[2],c[2]),z1=Math.max(a[2],b[2],c[2]);if((x1-x0)*(z1-z0)>900)continue;
+        const k=T.length;T.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+        for(let X=Math.floor(x0/Q);X<=Math.floor(x1/Q);X++)for(let Z=Math.floor(z0/Q);Z<=Math.floor(z1/Q);Z++){const h=X*4096+Z;let L=cell.get(h);if(!L)cell.set(h,L=[]);L.push(k)}}});
+    const A=new Float32Array(T);
+    return (x,z,near)=>{let y=-1e9;const L=cell.get(Math.floor(x/Q)*4096+Math.floor(z/Q));
+      if(L)for(let q=0;q<L.length;q++){const k=L[q],ax=A[k],az=A[k+2],bx=A[k+3]-ax,bz=A[k+5]-az,cx=A[k+6]-ax,cz=A[k+8]-az,d=bx*cz-cx*bz;if(Math.abs(d)<1e-7)continue;
+        const px=x-ax,pz=z-az,u=(px*cz-cx*pz)/d,w=(bx*pz-px*bz)/d;if(u<-.001||w<-.001||u+w>1.001)continue;const h=A[k+1]+(A[k+4]-A[k+1])*u+(A[k+7]-A[k+1])*w;if(h>y&&h<near+.7)y=h}
+      return y>-1e8?y:HF.h(x,z)-.02}})();
+  const seatV=new THREE.Vector3(),seatL=[0,0,0,0];
+  function seatCar(dt,wl,wi){const sg=vis.sg||{gp:0,gr:0},ease=dt>0?1-Math.exp(-dt*16):1,p=vis.car.position;let m=0,n=0;
+    for(let i=0;i<4;i++){const tr=Math.max(-.12,Math.min(.14,V.rest-.07-wi[i].suspensionLength));seatV.set((i%2?-1:1)*CWX[i<2?0:1],CGY+tr,i<2?V.zf:V.zb).applyQuaternion(car.quaternion).add(car.position);
+      const dy=TOPS(seatV.x,seatV.z,seatV.y+.15)-seatV.y-.006;if(dy>-.16&&dy<.42&&sub<.2){seatL[i]=dy;m+=dy;n++}else seatL[i]=null;wl[i].tr=tr}
+    /* the shell follows the four of them softly, each wheel follows its own bit of road exactly */
+    const goal=n>2?m/n:.02;p.y+=(goal-p.y)*(vis.fresh?1:ease);
+    let lo=0;for(let i=0;i<4;i++){const k=wl[i];k.w.position.set((i%2?-1:1)*CWX[i<2?0:1],CWY+Math.max(-.12,Math.min(.15,k.tr+(seatL[i]===null?0:seatL[i]-p.y))),i<2?V.zf:V.zb);lo+=k.w.position.y}
+    if(carSh){const o=carSh.material,a=n>2?1:0;o.opacity+=(a-o.opacity)*(vis.fresh?1:1-Math.exp(-dt*14));carSh.position.y=lo/4-CWR+.012;carSh.rotation.set(sg.gp,0,sg.gr)}
+    if(n>2)vis.fresh=false}
+  vis.fresh=true;
   const wv={car:[0,1,2,3].map(i=>{const w=new THREE.Group(),spin=new THREE.Group();w.rotation.order='YXZ';vis.car.add(w);return {w,spin,sets:[]}})};
   const CCMT=ccMats(PCAR.M),ccSets=[];
   function ccAdd(CC,far){const body=buildCC(CC.concept,CCMT);PCAR.body.add(body);const parts=[body];
@@ -2155,28 +2193,20 @@ window.__buildWorld=async function(onStage){
   /* soft contact shadow: the floor's own footprint, darkest at the four tyres; it goes when the car leaves the ground */
   let carSh=null;
   {const w=96,h=192,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.abs((i+.5)/w-.5)*3.2,Z=((j+.5)/h-.5)*6.4,ax=Math.max(0,X-.62),az=Math.max(0,Math.abs(Z)-1.85),e=Math.max(0,1-Math.hypot(ax,az)/.78);let a=.9*e*e*(3-2*e);
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=Math.abs((i+.5)/w-.5)*3.2,Z=((j+.5)/h-.5)*6.4,ax=Math.max(0,X-.62),az=Math.max(0,Math.abs(Z)-1.85),e=Math.max(0,1-Math.hypot(ax,az)/.78);let a=.95*e*e*(3-2*e);
      for(const zz of [1.4,-1.4]){const q=((X-.906)/.21)**2+((Z-zz)/.26)**2;a=1-(1-a)*(1-.72*Math.exp(-q))}d.data[(j*w+i)*4+3]=a*255}
    x.putImageData(d,0,0);carSh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
    carSh.position.y=CWY-CWR+.02;carSh.renderOrder=1;vis.car.add(carSh)}
   /* real headlights once the light drops: one spot on the road ahead, no shadow */
-  let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,70,.52,.7,1.1);carHL.color.multiplyScalar(2.6);carHL.position.set(0,.1,2.3);carHL.target.position.set(0,-1.4,16);vis.car.add(carHL);vis.car.add(carHL.target)}
+  let carHL=null;if(!LOW){carHL=new THREE.SpotLight(0xfff1d6,0,70,.52,.7,1.1);carHL.color.multiplyScalar(2.6);carHL.position.set(0,CGY+.66,2.15);carHL.target.position.set(0,CGY-.25,16);vis.car.add(carHL);vis.car.add(carHL.target)}
   /* light you can see: two soft beams in front of the car after dark */
   let beams=null;if(!LOW){
     const bm=new THREE.ShaderMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{o:{value:0}},
       vertexShader:'varying vec3 vN,vP;varying float vL;void main(){vL=position.z/15.;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vP=p.xyz;gl_Position=projectionMatrix*p;}',
       fragmentShader:'uniform float o;varying vec3 vN,vP;varying float vL;void main(){float f=abs(dot(normalize(vN),normalize(vP)));gl_FragColor=vec4(1.,.95,.84,o*.42*pow(f,2.6)*pow(max(0.,1.-vL),2.2));}'});
     const bg=new THREE.ConeGeometry(2.8,15,32,1,true);bg.rotateX(-Math.PI/2);bg.translate(0,0,7.5);
-    beams={m:bm,list:[1,-1].map(sd=>{const b=new THREE.Mesh(bg,bm);b.position.set(sd*.74,-.08,2.02);b.rotation.x=.08;b.visible=false;b.onBeforeRender=()=>{bm.uniforms.o.value=bm.opacity};vis.car.add(b);return b})}}
-  /* real reflections: a small cube map rendered from the car, one face every few frames, so the
-     paint and glass pick up the actual trees, sky and road around you */
-  let cubeCam=null,cubeRT=null,cubeFace=0,cubeInit=false,cubeSun=0,cubeX=0,cubeZ=0;
-  /* nothing that wears the reflection may be drawn into it, or the GPU reads and writes one texture at once */
-  const hideCars=v=>{car.visible=v;for(let i=0;i<traffic.length;i++)traffic[i].car.g.visible=v;if(SCN.grass)SCN.grass.visible=v};
-  if(!LOW){try{cubeRT=new THREE.WebGLCubeRenderTarget(128,{format:THREE.RGBFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});cubeCam=new THREE.CubeCamera(1,2600,cubeRT);S.add(cubeCam);
-    CARMATS.forEach(m=>{m.envMap=cubeRT.texture;m.needsUpdate=true})}catch(e){cubeCam=null}}
+    beams={m:bm,list:[1,-1].map(sd=>{const b=new THREE.Mesh(bg,bm);b.position.set(sd*.60,CGY+.655,2.06);b.rotation.x=.08;b.visible=false;b.onBeforeRender=()=>{bm.uniforms.o.value=bm.opacity};vis.car.add(b);return b})}}
   const V=VEHS.car;
-  if(!CARMATS.length)cubeCam=null; // the paint reflects the scene's own environment
   /* where the springs settle under the car's own weight, so it starts on its wheels and not in the air */
   const SIT=.27,SITY=()=>V.r+SIT-.05;
   function applyVehicle(){veh.wheelInfos.forEach((w,i)=>{const sx=i%2?-1:1;w.chassisConnectionPointLocal.set(sx*V.xw,.05,i<2?V.zf:V.zb);w.radius=V.r;w.suspensionRestLength=V.rest;w.frictionSlip=V.slip*wx.slip;w.rollInfluence=V.roll;if(!w.suspensionLength)w.suspensionLength=SIT});chassisB.angularDamping=.4}
@@ -2385,7 +2415,7 @@ window.__buildWorld=async function(onStage){
   $('#dcam').onclick=()=>cycleCam();
   /* a laptop with a touch screen starts on the keys and gets the pedals the moment it is touched */
   sec.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TOUCH){TOUCH=true;sec.classList.add('touch');if(active&&!cineOn)mob.classList.add('on')}},true);
-  function resetCar(){const {p,tg}=at(progU);PREV.ok=false;physAcc=0;leanVf=0;leanA=0;if(vis.body)vis.body.rotation.set(0,0,0);
+  function resetCar(){const {p,tg}=at(progU);PREV.ok=false;vis.fresh=true;physAcc=0;leanVf=0;leanA=0;if(vis.body)vis.body.rotation.set(0,0,0);
     chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);
     chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0);chassisB.linearDamping=.01;chassisB.angularDamping=.4;
     chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));
@@ -2664,7 +2694,7 @@ window.__buildWorld=async function(onStage){
       let steerIn=l-rr;
       if(tiltOn&&steerIn===0)steerIn=tiltSteer;
       const st=steerIn*V.steer*Math.max(.35,1-sp/46);steerActual+=(st-steerActual)*Math.min(1,dt*8);veh.setSteeringValue(steerActual,0);veh.setSteeringValue(steerActual,1);
-      tailM.emissiveIntensity=(b||key.h)?7:.9+Math.max(0,Math.min(1.4,(.48-hemi.intensity)*6));
+      tailM.emissiveIntensity=(b||key.h)?6:.32+Math.max(0,Math.min(.7,(.48-hemi.intensity)*4));
       // cannon integrates damping as pow(1-damping,dt), so anything at or above 1 turns the whole
       // body into NaN on the next step. That was the real cause of the car "flying" over the pond.
       chassisB.linearDamping=.01+sub*.82;
@@ -2786,9 +2816,7 @@ window.__buildWorld=async function(onStage){
        const gy=(t0+t1+t2+t3)/4,gp=-Math.atan((t0+t1-t2-t3)/2/2.8),gr=Math.atan((t0+t2-t1-t3)/2/2.1),pT=pitchT+gp*.8,rT=rollT+gr*.8;
        for(let q=0;q<3;q++){sv.r+=((rT-br.z)*85-sv.r*11)*h;br.z+=sv.r*h;sv.p+=((pT-br.x)*95-sv.p*11.5)*h;br.x+=sv.p*h}
        sv.h+=(gy*.92-sv.h)*(1-Math.exp(-dt*11));sv.y+=dt*(9+sp*.9);vis.bodyIn.position.y=-.55+sv.h+(Math.sin(sv.y*1.7)+Math.sin(sv.y*2.9+1.3)*.6)*rough;
-       /* the asphalt is drawn 9 cm above the surface the physics drives on, so the car is drawn up there with it */
-       vis.car.position.y+=((offD<3.6?.088:.02)-vis.car.position.y)*(1-Math.exp(-dt*12));
-       if(carSh){const o=carSh.material,t=grounded/4;o.opacity+=(t-o.opacity)*(1-Math.exp(-dt*14));carSh.position.y=CWY-CWR+gy+.025;carSh.rotation.set(gp,0,gr)}}
+vis.sg={gp,gr}}
       /* skid marks from the rear tyres when they let go, or on the handbrake */
       if(sp>3&&sub<.05)for(let i=2;i<4;i++){const w=veh.wheelInfos[i],rr=w.raycastResult;
         if(!w.isInContact||!rr||!rr.hitPointWorld)continue;
@@ -2868,9 +2896,7 @@ window.__buildWorld=async function(onStage){
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
       if(frameN%6===0){objTxt.textContent=nx?nx.name:'Trial gate';objM.textContent=Math.round(dist)+' m'}
 }
-    /* the wheels as drawn: tucked into the arches, travelling with the suspension between its stops */
-    wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.10,Math.min(.14,V.rest-.07-wi[i].suspensionLength))}); // never through the arches
-    if(carSh)carSh.position.y=(wl[0].w.position.y+wl[1].w.position.y+wl[2].w.position.y+wl[3].w.position.y)/4-CWR+.03;
+    seatCar(dt,wl,wi);
     stepWx(Math.min(.05,dt));
     fwd.set(0,0,1).applyQuaternion(car.quaternion);fwd.y=0;fwd.normalize();
     /* Camera. Every smoothing constant here is an exponential on dt rather than a fixed
@@ -2962,11 +2988,6 @@ window.__buildWorld=async function(onStage){
      const lt=(z.tint[0]+z.tint[1]+z.tint[2])/3;
      hemi.intensity+=(hemi0*lt-hemi.intensity)*e;sun.intensity+=(sunI0*Math.min(1.25,lt)-sun.intensity)*e}
     if(R.shadowMap.enabled){const se=ULTRA.shEvery;if(se&&frameN%se===0)sun.shadow.needsUpdate=true}
-    /* reflections are captured whole, only when the light changes or you have driven somewhere new:
-       no per-frame cost, and no half-updated cube that flickers as you move */
-    if(cubeCam&&active&&(!cubeInit||(frameN%90===0&&(Math.abs(sun.intensity-cubeSun)>.12||Math.hypot(car.position.x-cubeX,car.position.z-cubeZ)>140)))){
-      cubeCam.position.set(car.position.x,car.position.y+1.6,car.position.z);cubeCam.updateMatrixWorld();hideCars(false);cubeCam.update(R,S);hideCars(true);
-      cubeInit=true;cubeSun=sun.intensity;cubeX=car.position.x;cubeZ=car.position.z}
     worldLook(false,dt);
     R.render(S,C);if(active&&frameN%6===0)drawMap(mx2,mm.width,false);
   }
@@ -3001,7 +3022,7 @@ window.__buildWorld=async function(onStage){
   try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();R.render(S,C);firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
-  window.__dbg={R,S,at,quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
+  window.__dbg={R,S,at,quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
   return window.__drive;
 };
 })();

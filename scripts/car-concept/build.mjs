@@ -20,8 +20,8 @@ const MAT=m=>/^Paint 1/.test(m)?['paint']:/^Paint 2/.test(m)?['gloss',ID.paint2]
 /* never seen from outside, or carrying a maker's mark */
 const DROP=/Pedal|Floormats|Emblem|^License|DoorR0[56]|DoorL0[56]|^Engine|^Axles|SteeringHandle|SteeringDash$|HoodInterior02/;
 /* how much of each part's detail to keep: [near, far], as a share of its triangles, with the largest error allowed in metres */
-const KEEP=n=>/Wipers$/.test(n)?[.035,.004]:/^Interior(Seats|Cage|Pillar)/.test(n)?[.30,.05]:/^Interior/.test(n)?[.28,.05]:/^BodyPanelsColor2/.test(n)?[.42,.05]:/HoodInterior|Gasket|TaillightsPanels|WipersBase/.test(n)?[.35,.08]:/Window|Windshield|Rearwindow/.test(n)?[.45,.10]:
-  /RoofPanel/.test(n)?[.35,.08]:/Topgrill/.test(n)?[.6,.12]:/Rim$/.test(n)?[.40,.075]:/BrakePad/.test(n)?[.22,.03]:/Disc/.test(n)?[.5,.12]:/^Body/.test(n)?[.74,.11]:[.5,.1];
+const KEEP=n=>/Wipers$/.test(n)?[.035,.004]:/^Interior(Seats|Cage|Pillar)/.test(n)?[.17,.04]:/^Interior/.test(n)?[.14,.035]:/^BodyPanelsColor2/.test(n)?[.36,.05]:/HoodInterior|Gasket|TaillightsPanels|WipersBase/.test(n)?[.35,.08]:/Window|Windshield|Rearwindow/.test(n)?[.45,.10]:
+  /RoofPanel/.test(n)?[.35,.08]:/Topgrill/.test(n)?[.6,.12]:/Rim$/.test(n)?[.30,.075]:/BrakePad/.test(n)?[.22,.03]:/Disc/.test(n)?[.5,.12]:/^Body/.test(n)?[.74,.11]:[.5,.1];
 
 const parts=[];   // {body,g,id,name,P,N,I}
 const mat4=n=>new THREE.Matrix4().fromArray(n.getWorldMatrix());
@@ -46,8 +46,9 @@ function weld(p){const map=new Map(),P=[],N=[],R=new Uint32Array(p.P.length/3);
   const I=[];for(let i=0;i<p.I.length;i+=3){const a=R[p.I[i]],b=R[p.I[i+1]],c=R[p.I[i+2]];if(a!==b&&b!==c&&a!==c)I.push(a,b,c)}
   return {...p,P:new Float32Array(P),N:new Float32Array(N),I:new Uint32Array(I)}}
 function compact(p){const map=new Int32Array(p.P.length/3).fill(-1),P=[],N=[],I=new Uint32Array(p.I.length);p.I.forEach((v,k)=>{if(map[v]<0){map[v]=P.length/3;P.push(p.P[v*3],p.P[v*3+1],p.P[v*3+2]);N.push(p.N[v*3],p.N[v*3+1],p.N[v*3+2])}I[k]=map[v]});return {...p,P:new Float32Array(P),N:new Float32Array(N),I}}
-function thin(p,lod){const k=KEEP(p.name)[lod],want=Math.max(36,Math.floor(p.I.length/3*k)*3),err=lod?.03:.006,w=lod?.12:.35;
-  let [I]=MS.simplifyWithAttributes(p.I,p.P,3,p.N,3,[w,w,w],null,want,err,['ErrorAbsolute']);
+function thin(p,lod){const wp=/Wipers$/.test(p.name),shell=p.g==='paint'&&p.body==='car',k=KEEP(p.name)[lod],want=Math.max(36,Math.floor(p.I.length/3*k)*3),err=lod?.03:wp?.02:.006,w=lod?.12:wp?.02:.35;
+  let [I]=MS.simplifyWithAttributes(p.I,p.P,3,p.N,3,[w,w,w],null,want,err,shell&&!lod?['ErrorAbsolute','LockBorder']:['ErrorAbsolute']);
+  if(wp&&!lod&&I.length>want*1.5)[I]=MS.simplifySloppy(I,p.P,3,null,want,.05,[]);
   if(lod&&I.length>want*1.5){try{[I]=MS.simplifySloppy(I,p.P,3,null,want,.05,[])}catch(e){[I]=MS.simplify(p.I,p.P,3,want,.08,['ErrorAbsolute'])}}
   return compact({...p,I})}
 
@@ -56,6 +57,20 @@ function plate(y,z,tilt,s){const P=[],N=[],I=[],m=new THREE.Matrix4().makeRotati
   for(let i=0;i<=X;i++)for(let j=0;j<2;j++){v.set(-W+2*W*i/X,j?H:-H,0).applyMatrix4(m);P.push(v.x,v.y,v.z);v.set(0,0,s).transformDirection(m);N.push(v.x,v.y,v.z);if(i<X&&!j){const a=i*2;s>0?I.push(a,a+2,a+1,a+1,a+2,a+3):I.push(a,a+1,a+2,a+1,a+3,a+2)}}
   return {body:'car',g:'plate',id:0,name:'plate',P:new Float32Array(P),N:new Float32Array(N),I:new Uint32Array(I)}}
 const PLATES=[plate(+process.env.RY||.335,+process.env.RZ||-1.945-ZC,+process.env.RT||-.10,-1),plate(+process.env.FY||.30,+process.env.FZ||2.425-ZC,+process.env.FT||-.05,1)];
+
+/* the concept has no lamps you can see from straight behind, so it gets a light bar: a black glass strip laid on the
+   tail exactly where its own surface runs, with one red line inside it that thickens towards the corners */
+function lightBar(src){const L=src.filter(p=>p.g==='paint'&&p.body==='car'),n=L.reduce((s,p)=>s+p.I.length,0),pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
+  L.forEach(p=>p.I.forEach(v=>{for(let c=0;c<3;c++){pos[o]=p.P[v*3+c];nor[o++]=p.N[v*3+c]}}));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const bvh=new MeshBVH(g),ray=new THREE.Ray(),T=new THREE.Triangle(),B=new THREE.Vector3(),A=[0,1,2].map(()=>new THREE.Vector3());
+  const hit=(x,y)=>{ray.origin.set(x,y,-4);ray.direction.set(0,0,1);const h=bvh.raycastFirst(ray,THREE.DoubleSide);if(!h)return null;const I=g.index.array,k=h.faceIndex*3,v=new THREE.Vector3();A.forEach((q,i)=>q.fromArray(pos,I[k+i]*3));T.set(...A).getBarycoord(h.point,B);
+    [B.x,B.y,B.z].forEach((w,i)=>v.addScaledVector(new THREE.Vector3().fromArray(nor,I[k+i]*3),w));v.normalize();if(v.z>0)v.negate();return [h.point.clone(),v]};
+  const strip=(half,rows,off,grp,id,name,W)=>{const X=64,P=[],N=[],I=[];let k=0,ok=[];for(let i=0;i<=X;i++){const x=-W+2*W*i/X,q=[];for(let j=0;j<=rows;j++){const y=BARY(x)+half(x)*(j/rows*2-1);q.push(hit(x,y))}
+      const good=q.every(Boolean);ok.push(good);q.forEach(h=>{const p=good?h[0].clone().addScaledVector(h[1],off):new THREE.Vector3(),m=good?h[1]:new THREE.Vector3(0,0,-1);P.push(p.x,p.y,p.z);N.push(m.x,m.y,m.z)});
+      if(i&&ok[i]&&ok[i-1])for(let j=0;j<rows;j++){const a=(i-1)*(rows+1)+j,b=a+rows+1;I.push(a,a+1,b,a+1,b+1,b)}}
+    return {body:'car',g:grp,id,name,P:new Float32Array(P),N:new Float32Array(N),I:new Uint32Array(I)}};
+  const BARY=x=>.775+.018*(x/.9)**2,e=x=>Math.min(1,Math.sqrt(Math.max(0,1-Math.abs(x)/.901))*3.2);
+  return [strip(x=>(.030+.010*Math.abs(x/.9)**3)*Math.max(.12,e(x)),3,.0025,'gloss',ID.paint2,'BarGlass',.90),strip(x=>.0055+.0085*Math.abs(x/.86)**4,1,.0045,'tail',0,'BarLamp',.862)]}
 
 /* occlusion: how much open sky a point sees past the rest of the car and the road under it */
 function occlude(list,ground){const src=list.filter(p=>p.g!=='glass'),n=src.reduce((s,p)=>s+p.I.length,0),pos=new Float32Array(n*3+(ground?18:0));let o=0;
@@ -84,7 +99,7 @@ function pack(bodies,file){const head=[],bufs=[];let off=0;const put=b=>{bufs.pu
   let js=JSON.stringify(head);while((4+js.length)%4)js+=' ';const l=Buffer.alloc(4);l.writeUInt32LE(js.length);fs.writeFileSync(file,Buffer.concat([l,Buffer.from(js),...bufs]))}
 
 const W=parts.map(weld);
-[[0,'car.bin'],[1,'car-lo.bin']].forEach(([lod,f])=>{const L=W.map(p=>thin(p,lod)),car=L.filter(p=>p.body==='car').concat(PLATES.map(p=>({...p}))),wheel=L.filter(p=>p.body==='wheel'),cal=L.filter(p=>p.body==='cal');
+[[0,'car.bin'],[1,'car-lo.bin']].forEach(([lod,f])=>{const L=W.map(p=>thin(p,lod)),car=L.filter(p=>p.body==='car').concat(PLATES.map(p=>({...p})),lightBar(W).map(p=>compact(weld(p)))),wheel=L.filter(p=>p.body==='wheel'),cal=L.filter(p=>p.body==='cal');
   /* the wheels stand in the arches while the body is measured */
   const tyre=new THREE.CylinderGeometry(.385,.385,.26,40,1).rotateZ(Math.PI/2),holes=[];[[1,1.4],[-1,1.4],[1,-1.4],[-1,-1.4]].forEach(([s,z])=>{const g=tyre.clone().translate(s*.98*SX,.385,z);holes.push({g:'tyre',P:g.attributes.position.array,N:g.attributes.normal.array,I:g.index.array})});
   occlude(car.concat(holes),true);
