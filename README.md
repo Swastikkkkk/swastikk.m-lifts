@@ -38,8 +38,9 @@ docs/                    DEPLOY.md, ANALYTICS.md
 
 ## The story, three ways
 
-- **Start engine:** a 3D road with his 13 chapters on roadside boards. Desktop only,
-  and only built when someone presses the button.
+- **Start engine:** a 3D road with his 13 chapters on roadside boards, told line by line
+  as you pass. Drive it yourself, or ride along: the car drives and the whole story takes
+  a little over four minutes. Desktop only, and only built when someone presses the button.
 - **Lift through it:** press and hold to pull each chapter off the floor. Works
   everywhere, made for phones.
 - **Read it:** one chapter per screen.
