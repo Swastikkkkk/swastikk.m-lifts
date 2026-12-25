@@ -7,8 +7,9 @@ def go(n,out,ex,sat,q,gain=1.0):
     # soft shoulder that keeps hue: tone the luminance, then ease to white
     L=np.maximum(l,1e-5);Lt=L*(1+L/9.)/(1+L);c=t*(Lt/L)[...,None];over=np.clip((c.max(2)-.8)/.6,0,1)[...,None];c=c*(1-over)+np.clip(Lt[...,None],0,1)*over
     s=np.clip(c,0,1)**(1/2.2)
-    big=cv2.resize(np.concatenate([s[:,-8:],s,s[:,:8]],1),None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4)[:,16:-16]
+    big=cv2.resize(np.concatenate([s[:,-24:],s,s[:,:24]],1),None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4)
     big=big+(big-cv2.GaussianBlur(big,(0,0),2.2))*.55
+    big=big[:,48:-48]
     im=(np.clip(big,0,1)*255+np.random.rand(*big.shape)*.7).astype(np.uint8)[...,::-1]
     cv2.imwrite(out,im,[cv2.IMWRITE_WEBP_QUALITY,q]);print(out,im.shape)
     y=int(im.shape[0]*88/97);row=im[y-20:y,:,::-1].mean(0);

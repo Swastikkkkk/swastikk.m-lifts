@@ -295,7 +295,7 @@ window.__buildWorld=async function(onStage){
       quad.material.uniforms.t.value=t;quad.material.uniforms.k.value=str;quad.material.uniforms.p.value=1/s;const a=R.getRenderTarget();R.setRenderTarget(rt);R.render(qs,qc);R.setRenderTarget(a);t.dispose();WU[k].value=rt.texture});
     const plain=(k,n,wrap)=>img(n).then(i=>{if(i)WU[k].value=tex(i,wrap)});
     /* the photographed skies: no mips, they are always magnified */
-    const skyTex=(n,u)=>img(n).then(i=>{if(!i)return;const t=tex(i,1);t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;u.value=t;SKYU.uHas.value=1});
+    const skyTex=(n,u)=>img(n).then(i=>{if(!i)return;const t=tex(i,1);t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.anisotropy=1;u.value=t;SKYU.uHas.value=1});
     return Promise.race([Promise.all([pack('tG','grass',1.7),pack('tF','field',1.4),pack('tS','straw',2),pack('tM','hill',2.2),pack('tD','gravel',2.2),pack('tR','rock',2.6),pack('tA','asphalt',1.4),pack('tB','bark',2),plain('tL','leaves'),plain('tT','blades'),plain('tN','noise',1),plain('tP','road',1),plain('tW','water',1),skyTex('sky-late',SKYU.tS0),skyTex('sky-grey',SKYU.tS1)]).catch(()=>{}),new Promise(r=>setTimeout(r,9000))])})();
   /* sky: thin blue air overhead thickening to haze at the horizon, forward glare round the sun, and two
      decks of lit cloud. It is written in screen colours, so the haze below can meet it without a seam. */
@@ -345,8 +345,51 @@ window.__buildWorld=async function(onStage){
   function worldLook(all,dt){WU.uT.value+=dt||0;C.getWorldDirection(_sd);_sd.y=0;_sd.normalize();
     if(all){const f=shadowFocus();sun.target.position.copy(f);sun.position.copy(f).add(SUN_OFF_DEFAULT);SKYU.sunDir.value.copy(SUN_DIR);sky.position.copy(C.position);sunSprite.position.copy(C.position).addScaledVector(SUN_DIR,1800);stars.position.copy(C.position);moon.position.copy(C.position).addScaledVector(MOON_DIR,1700);sun.target.updateMatrixWorld();sun.updateMatrixWorld();C.getWorldDirection(_sd);_sd.y=0;_sd.normalize()}
     lookHooks.forEach(h=>h.frame&&h.frame(all,dt||0,_sd))}
+  /* ---------- the finishing pass ----------
+     The scene is drawn into a 4x smoothed target with its depth, then finished once on the way to the
+     screen: contact shading where things meet, highlights that spill a little, a touch of clarity, a film
+     curve, and at speed the edges of the picture stream. The lowest step and phones skip all of it. */
+  const POST=(function(){
+    if(LOW||!R.capabilities.isWebGL2)return null;
+    const VS='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
+    const U={t:{value:null},d:{value:null},a:{value:null},px:{value:new THREE.Vector2()},pr:{value:new THREE.Vector4()},nf:{value:new THREE.Vector2()},ao:{value:1},sp:{value:0},gr:{value:0},nt:{value:0}};
+    const Z='uniform sampler2D d;uniform vec4 pr;uniform vec2 nf;float vz(vec2 u){float z=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);return vec3((u*2.-1.)*pr.xy*z,-z);}';
+    const mk=fs=>new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:fs,depthTest:false,depthWrite:false,toneMapped:false,fog:false,extensions:{derivatives:true}});
+    const aoM=mk(Z+`uniform vec2 px;varying vec2 v;
+      void main(){vec3 p=vp(v);float z=-p.z;if(z>90.){gl_FragColor=vec4(1.,1.,0.,1.);return;}
+        vec3 n=normalize(cross(dFdx(p),dFdy(p)));float R=mix(.55,1.5,smoothstep(4.,40.,z)),r=clamp(R/(z*pr.y*2.),.0015,.11);
+        float g=6.2831853*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),o=0.;
+        for(int i=0;i<9;i++){float f=(float(i)+.6)/9.,a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)*pr.y/pr.x,sin(a))*r*sqrt(f);vec3 h=vp(q)-p;float l=length(h);o+=max(dot(h/max(l,1e-4),n)-.16-.10*smoothstep(3.,30.,z),0.)*smoothstep(R*1.6,R*.25,l);}
+        float k=clamp(1.-o/9.*2.6,0.,1.);gl_FragColor=vec4(mix(k,1.,smoothstep(55.,90.,z)),1.,min(z/90.,1.),1.);}`);
+    const outM=mk(Z+`uniform sampler2D t,a;uniform vec2 px;uniform float ao,sp,gr,nt;varying vec2 v;
+      vec3 soft(float l){vec2 o=px*exp2(l)*.5;return(textureLod(t,v+o,l).rgb+textureLod(t,v-o,l).rgb+textureLod(t,v+vec2(o.x,-o.y),l).rgb+textureLod(t,v+vec2(-o.x,o.y),l).rgb)*.25;}
+      vec3 hot(vec3 c){return c*smoothstep(.74,1.02,dot(c,vec3(.3,.55,.15)));}
+      void main(){vec3 c=texture2D(t,v).rgb;vec2 e=v-vec2(.5,.52);float rr=length(e*vec2(1.,.8));
+        float m=sp*smoothstep(.30,.62,rr);if(m>.02){vec2 s=e*m*-.030;c=(c+texture2D(t,v+s).rgb+texture2D(t,v+s*2.).rgb+texture2D(t,v+s*3.).rgb+texture2D(t,v+s*4.).rgb)*.2;}
+        else c+=(c-textureLod(t,v,1.6).rgb)*.15;
+        if(ao>0.){float z=min(vz(v)/90.,1.),w=0.,o=0.;for(int i=0;i<4;i++){vec2 q=v+(vec2(float(i==1||i==3),float(i>1))*2.-1.)*px;vec3 s=texture2D(a,q).rgb;float k=1./(.0008+abs(s.z-z)*14./(z+.02));o+=s.x*k;w+=k;}c*=mix(1.,o/w,ao);}
+        vec3 b=hot(soft(3.))*.34+hot(soft(4.6))*.33+hot(soft(6.2))*.33;c+=b*(.20+.25*nt)*(1.-c*.7);
+        float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);
+        vec3 q=clamp(c,0.,1.);c=mix(c,q*q*(3.-2.*q),.16);
+        c*=mix(vec3(.965,.995,1.035),vec3(1.022,1.,.965),smoothstep(.12,.75,l));
+        c*=1.-.26*smoothstep(.36,.86,rr);c+=(fract(sin(dot(gl_FragCoord.xy+gr,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;
+        gl_FragColor=vec4(c,1.);}`);
+    const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),outM),qs=new THREE.Scene(),qc=new THREE.Camera(),sz=new THREE.Vector2();quad.frustumCulled=false;qs.add(quad);
+    let rt=null,ra=null,w=0,h=0;
+    function size(){R.getDrawingBufferSize(sz);if(rt&&w===sz.x&&h===sz.y)return;w=sz.x;h=sz.y;if(rt){rt.depthTexture.dispose();rt.dispose();ra.dispose()}
+      rt=new THREE.WebGLMultisampleRenderTarget(w,h,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,stencilBuffer:false});rt.samples=4;rt.texture.encoding=THREE.sRGBEncoding;
+      rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter;
+      ra=new THREE.WebGLRenderTarget(Math.ceil(w/2),Math.ceil(h/2),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
+      U.t.value=rt.texture;U.d.value=rt.depthTexture;U.a.value=ra.texture;U.px.value.set(1/w,1/h)}
+    return {on:true,free(){if(rt){rt.depthTexture.dispose();rt.dispose();ra.dispose();rt=null}},draw(sp){size();const th=Math.tan(C.fov*Math.PI/360);U.pr.value.set(th*C.aspect,th,0,0);U.nf.value.set(C.near,C.far);U.sp.value=CALM?0:sp;U.gr.value=(U.gr.value+7.13)%97;U.nt.value=1-WU.uDay.value;
+      R.setRenderTarget(rt);R.render(S,C);
+      /* this three.js makes the small copies before it resolves the frame, so they would lag one behind: make them here */
+      const gl=R.getContext(),tx=R.properties.get(rt.texture).__webglTexture;R.state.bindTexture(gl.TEXTURE_2D,tx);gl.generateMipmap(gl.TEXTURE_2D);R.state.bindTexture(gl.TEXTURE_2D,null);const sh=R.shadowMap.autoUpdate;
+      quad.material=aoM;R.setRenderTarget(ra);R.render(qs,qc);quad.material=outM;R.setRenderTarget(null);R.render(qs,qc);R.shadowMap.autoUpdate=sh}}})();
+  const draw=()=>{if(POST&&POST.on&&qTier<2)POST.draw(typeof spNow==='number'?Math.pow(Math.max(0,Math.min(1,(spNow-9)/22)),1.5):0);else R.render(S,C)};
+  let spNow=0;
   /* the first tier is measured, not guessed: two finished frames, timed */
-  function firstTier(){if(LOW)return;const gl=R.getContext(),px=new Uint8Array(4),go=()=>{const a=performance.now();sun.shadow.needsUpdate=true;R.render(S,C);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
+  function firstTier(){if(LOW)return;const gl=R.getContext(),px=new Uint8Array(4),go=()=>{const a=performance.now();sun.shadow.needsUpdate=true;draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
     go();let t=go();if(t<400)t=Math.min(t,go(),go());if(t>34)setTier(2);else if(t>16&&!qTier)setTier(1)}
   /* hand every shader to the driver at once and wait for them together, instead of one by one */
   async function warmShaders(){R.compile(S,C);const gl=R.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');if(!x)return;
@@ -1416,7 +1459,7 @@ window.__buildWorld=async function(onStage){
       x.font=BF(500,54);track(x,-1);const t=N.sub.split(',')[0].split('.')[0];x.fillText(t,P,h-56,w-P*2)}
     track(x,0);const t=signTex(c);t.anisotropy=16;return t}
   const footTex=(function(){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.scale(64,32);x.translate(1,1);const g=x.createRadialGradient(0,0,.05,0,0,1);g.addColorStop(0,'rgba(8,9,7,.62)');g.addColorStop(.5,'rgba(8,9,7,.34)');g.addColorStop(1,'rgba(8,9,7,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);return new THREE.CanvasTexture(c)})();
-  const footM=new THREE.MeshBasicMaterial({map:footTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
+  const shoeM=new THREE.MeshBasicMaterial({map:footTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
   JOURNEY.forEach(J=>{
     if(J.photos.length){J.photo=J.photos[0].src;J.ar=J.photos[0].ar}
     const R=J.row,o=rowPt(J,0,0),{x,y,z,ry}=o,cr=Math.cos(ry),sr=Math.sin(ry),gh=(lx,lz)=>HF.h(x+lx*cr+lz*sr,z-lx*sr+lz*cr)-y;
@@ -1441,7 +1484,7 @@ window.__buildWorld=async function(onStage){
       const cx=J.side*R.it[1].x,ty=R.y0+R.h;K.box(0,STEELC,cx,ty+.42,0,3.1,.7,.16,.02);[-1,1].forEach(s=>K.box(0,STEELC,cx+s*1.2,ty+.04,0,.09,.14,.09,.01));
       [-1,0,1].forEach(s=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.24,28),glow);l.position.set(cx+s*.95,ty+.42,.09);g.add(l)})}
     const st=K.build();st.children.forEach(m=>{m.material=frameM});g.add(st);
-    {const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(F.u,2));q.setIndex(F.i);const m=new THREE.Mesh(q,footM);m.renderOrder=1;g.add(m)}
+    {const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(F.u,2));q.setIndex(F.i);const m=new THREE.Mesh(q,shoeM);m.renderOrder=1;g.add(m)}
     staticBox(x,y+1.6,z,(R.it.filter(q=>!q.rack).reduce((a,q)=>a+q.w+.3,0))/2,1.6,.25,ry);
     if(G){const s2=new THREE.Group(),gy=gh(gx,gz);s2.position.set(gx,gy-.02,gz);g.add(s2);
       if(J.kind==='rack'){s2.scale.setScalar(1.7);s2.add(platform(2.84,2.3,[[-.8,.58,.3,.3,.35],[.8,.58,.3,.3,.35],[-.75,-.48,.3,.3,.5],[.75,-.48,.3,.3,.5],[0,0,.8,.75,.3]],1.1),rackGear([25,25,10]));staticBox(G.x,y+1.8,G.z,1.5,1.8,1.3,ry)}
@@ -3216,7 +3259,7 @@ window.__buildWorld=async function(onStage){
      hemi.intensity+=(hemi0*lt-hemi.intensity)*e;sun.intensity+=(sunI0*Math.min(1.25,lt)-sun.intensity)*e}
     if(R.shadowMap.enabled){const se=ULTRA.shEvery;if(se&&frameN%se===0)sun.shadow.needsUpdate=true}
     worldLook(false,dt);
-    R.render(S,C);if(active&&frameN%6===0)drawMap(mx2,mm.width,false);
+    spNow=active&&!CAMS[camMode].fp?sp:0;draw();if(active&&frameN%6===0)drawMap(mx2,mm.width,false);
   }
   {const an=Math.min(8,R.capabilities&&R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
    if(an>1)S.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
@@ -3252,10 +3295,10 @@ window.__buildWorld=async function(onStage){
   /* three.js compiles a program the first time a material is drawn, which would cost one enormous
      first frame. It is paid for here, while the last plates are still going on the bar. */
   await onStage(7);await texReady;
-  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();R.render(S,C);firstTier()}catch(e){}
+  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();draw();firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
-  window.__dbg={R,S,at,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
+  window.__dbg={R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
   return window.__drive;
 };
 })();

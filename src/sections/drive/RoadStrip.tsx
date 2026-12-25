@@ -113,10 +113,10 @@ export function RoadStrip() {
       </div>
       <div ref={car} className="pointer-events-none absolute bottom-[17px] left-0 z-20 w-[176px] lg:w-[214px]" aria-hidden="true">
         <div data-body>
-          <img src="/assets/img/drive-car.webp?v=2" width={856} height={244} alt="" className="block w-full" />
+          <img src="/assets/img/drive-car.webp?v=3" width={856} height={211} alt="" className="block w-full" />
         </div>
-        {[21.36, 79.43].map((l) => (
-          <img key={l} data-wheel src="/assets/img/drive-wheel.webp?v=2" width={180} height={180} alt="" className="absolute w-[16.1%]" style={{ left: `${l - 8.05}%`, bottom: 0 }} />
+        {[14.49, 78.75].map((l) => (
+          <img key={l} data-wheel src="/assets/img/drive-wheel.webp?v=3" width={180} height={180} alt="" className="absolute w-[17.4%]" style={{ left: `${l - 8.7}%`, bottom: 0 }} />
         ))}
       </div>
       <div className="absolute right-[186px] bottom-5 z-20 hidden gap-1.5 lg:flex">
