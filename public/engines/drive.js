@@ -1409,7 +1409,7 @@ window.__buildWorld=async function(onStage){
   function truss(len,s,bay){const L=[],bar=(a,b,t)=>{const v=b.clone().sub(a),g=new THREE.BoxGeometry(t,v.length(),t);g.translate(0,v.length()/2,0);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),v.clone().normalize())));g.translate(a.x,a.y,a.z);L.push(g)},h=s/2,Q=[[-h,-h],[h,-h],[h,h],[-h,h]],n=Math.max(2,Math.round(len/(bay||s*1.15)));
     Q.forEach(([x,z])=>bar(V3(x,0,z),V3(x,len,z),s*.13));for(let i=0;i<n;i++)Q.forEach(([x,z],k)=>{const [x2,z2]=Q[(k+1)%4],y0=len*i/n,y1=len*(i+1)/n;(i+k)%2?bar(V3(x,y0,z),V3(x2,y1,z2),s*.07):bar(V3(x2,y0,z2),V3(x,y1,z),s*.07);bar(V3(x,y1,z),V3(x2,y1,z2),s*.07)});return mergeG(L)}
   function gantry(g,half,h,s,bw){const m=new THREE.Mesh(mergeG([truss(h,s).translate(-half,0,0),truss(h,s).translate(half,0,0),truss(half*2+s,s).rotateZ(-Math.PI/2).translate(-half-s/2,h-s/2,0)].concat([-1,1].map(q=>new THREE.BoxGeometry(s*2,.12,s*2).translate(q*half,.06,0)))),darkSteel);m.castShadow=!LOW;m.receiveShadow=true;g.add(m);return m}
-  function gate(u,txt,fn,when){const {p,ry}=at(u);const g=new THREE.Group();g.position.set(p.x,p.y,p.z);g.rotation.y=ry;S.add(g);gantry(g,4.4,7.7,.5);[-1,1].forEach(s=>{staticBox(p.x+Math.cos(ry)*s*4.4,3,p.z-Math.sin(ry)*s*4.4,.3,3,.3)});const top=new THREE.Mesh(new THREE.BoxGeometry(9.5,1.3,.14),ink);top.position.set(0,6.9,.36);g.add(top);const t=new THREE.Mesh(new THREE.PlaneGeometry(9.4,1.2),printM(label(txt,'',1024,140,true)));t.position.set(0,6.9,.44);g.add(t);const t2=t.clone();t2.rotation.y=Math.PI;t2.position.z=.28;g.add(t2);return {pos:new THREE.Vector3(p.x,p.y,p.z),fn,when,cool:0,used:false}}
+  function gate(u,txt,fn,when){const {p,ry}=at(u);const g=new THREE.Group();g.position.set(p.x,p.y,p.z);g.rotation.y=ry;S.add(g);gantry(g,4.4,7.7,.5);[-1,1].forEach(s=>{staticBox(p.x+Math.cos(ry)*s*4.4,3,p.z-Math.sin(ry)*s*4.4,.3,3,.3)});const top=new THREE.Mesh(new THREE.BoxGeometry(9.5,1.3,.8),ink);top.position.set(0,6.9,0);g.add(top);const t=new THREE.Mesh(new THREE.PlaneGeometry(9.4,1.2),printM(label(txt,'',1024,140,true)));t.position.set(0,6.9,.41);g.add(t);const t2=t.clone();t2.rotation.y=Math.PI;t2.position.z=-.41;g.add(t2);return {pos:new THREE.Vector3(p.x,p.y,p.z),fn,when,cool:0,used:false}}
   /* Gates trigger on contact, so nothing that leaves the game is allowed to be one. The
      WhatsApp gate that used to sit here opened wa.me the moment a wheel crossed u=.96 —
      no click, no confirmation, and it re-armed on every lap. It is gone. The only way out
@@ -1431,12 +1431,12 @@ window.__buildWorld=async function(onStage){
   function crateMesh(s){const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),crateM);m.castShadow=true;m.receiveShadow=true;return m}
   for(let i=0;i<4;i++)for(let j=0;j<4-i;j++)dynBox(crateMesh(1.1),PG.x-8+(j-1.5+i*.5)*1.15,i*1.12+.6,PG.z-6,.55,.55,.55,6);
   const coneBodies=[];
-  const coneG=new THREE.LatheGeometry([[.0,.48],[.035,.48],[.05,.46],[.095,.30],[.155,.08],[.215,-.14],[.285,-.42],[.29,-.44]].map(p=>new THREE.Vector2(p[0],p[1])),18),coneB=new THREE.LatheGeometry([[.102,.29],[.162,.07]].map(p=>new THREE.Vector2(p[0],p[1])),18),coneM=wornM(0xa8482a,0x4a2a1c,.34),bandM=wornM(0xc9cbc8,0x6a6a66,.40),footM=wornM(0x1d1e20,0x4a463f,.45);
+  const coneG=new THREE.LatheGeometry([[.0,.48],[.035,.48],[.05,.46],[.095,.30],[.155,.08],[.215,-.14],[.285,-.42],[.29,-.44]].reverse().map(p=>new THREE.Vector2(p[0],p[1])),18),coneB=new THREE.LatheGeometry([[.166,.07],[.106,.29]].map(p=>new THREE.Vector2(p[0],p[1])),18),coneM=wornM(0xb4551f,0x4a2a1c,.34),bandM=wornM(0xc9cbc8,0x6a6a66,.40),footM=wornM(0x1d1e20,0x4a463f,.45);
   function cone(x,z){const g=new THREE.Group();const c=new THREE.Mesh(coneG,coneM);c.castShadow=true;g.add(c);g.add(new THREE.Mesh(coneB,bandM));const b=new THREE.Mesh(new THREE.BoxGeometry(.66,.07,.66),footM);b.position.y=-.46;g.add(b);coneBodies.push({b:dynBox(g,x,.5,z,.35,.5,.35,1),x,z})}
   for(let i=0;i<7;i++)cone(PG.x+8,PG.z-10+i*3.2);
   function tire(x,z){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(.5,.24,8,16),rubber);t.rotation.x=Math.PI/2;g.add(t);dynBox(g,x,.3,z,.75,.25,.75,4)}
   for(let i=0;i<5;i++)tire(PG.x-3+i*1.6,PG.z+6);
-  const rampM=wornM(0x5f2c26,0x7b7a75,.50);
+  const rampM=wornM(0x5c5e5c,0x5a3a28,.48);
   function ramp(x,z,ry,ang=.2,base=0){const y=base+.5;const RS=Math.sin(ang)*3.5,RC=Math.cos(ang)*3.5,up=Math.cos(ang)*.25,bk=Math.sin(ang)*.25,s=new THREE.Shape();s.moveTo(-RC-bk,.5-RS+up);s.lineTo(RC-bk,.5+RS+up);s.lineTo(RC-bk,-.6);s.lineTo(-RC-bk-.9,-.6);s.lineTo(-RC-bk-.9,.5-RS+up-.9*Math.tan(ang));
     const rg=new THREE.ExtrudeGeometry(s,{depth:4,bevelEnabled:false});rg.translate(0,0,-2);rg.rotateY(-Math.PI/2);const m=new THREE.Mesh(rg,rampM);m.position.set(x,base,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;S.add(m);const b=new CANNON.Body({mass:0,material:gM});b.addShape(new CANNON.Box(new CANNON.Vec3(2,.25,3.5)));b.position.set(x,y,z);const q1=new CANNON.Quaternion();q1.setFromAxisAngle(new CANNON.Vec3(0,1,0),ry);const q2=new CANNON.Quaternion();q2.setFromAxisAngle(new CANNON.Vec3(1,0,0),-ang);b.quaternion=q1.mult(q2);world.addBody(b)}
   ramp(PG.x,PG.z-2,0);ramp(PG.x-2,PG.z+12,Math.PI/2,.16);
@@ -1479,7 +1479,7 @@ window.__buildWorld=async function(onStage){
     const a=Math.atan2(rise,L),T=.6,hyp=Math.hypot(L,rise),yc=rise/2-Math.cos(a)*T/2,zc=Math.sin(a)*T/2;
     tiltBody(x+Math.sin(ry)*zc,y+yc,z+Math.cos(ry)*zc,w/2,T/2,hyp/2,ry,-a);
     staticBox(x+Math.sin(ry)*(L/2-.2),y+rise/2,z+Math.cos(ry)*(L/2-.2),w/2,rise/2,.2,ry);return m}
-  const concM=wornM(0x9b978e,0x6f6a60,.55,{shininess:6}),stuntRed=wornM(0x5a2b25,0x74736f,.50);
+  const concM=wornM(0x9b978e,0x6f6a60,.55,{shininess:6}),stuntRed=wornM(0x565958,0x5a3a28,.48);
   // dirt tracks from the loop out to each zone
   {const dirtM=surfMat('earth',Object.assign({transparent:true,depthWrite:false,side:THREE.DoubleSide},PO(-1,-1)));
    SPURS.forEach(pts=>{const pos=[],uv=[],idx=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;
@@ -1874,17 +1874,16 @@ window.__buildWorld=async function(onStage){
   /* ---------- start / finish gantry ---------- */
   (function(){const {p,ry,n}=at(0);
     // painted line
-    const lw=6.2,seg=10;const cg=document.createElement('canvas');cg.width=seg*2;cg.height=8;const cx=cg.getContext('2d');
-    for(let i=0;i<seg;i++)for(let j=0;j<2;j++){cx.fillStyle=(i+j)%2?'#ffffff':'#17181c';cx.fillRect(i*2,j*4,2,4)}
-    const lt=new THREE.CanvasTexture(cg);lt.magFilter=THREE.NearestFilter;
-    const line=new THREE.Mesh(new THREE.PlaneGeometry(lw,1.5),new THREE.MeshBasicMaterial({map:lt}));
-    line.rotation.set(-Math.PI/2,0,-ry);line.position.set(p.x,p.y+.115,p.z);S.add(line);
+    const lw=5.5,cg=document.createElement('canvas');cg.width=512;cg.height=128;const cx=cg.getContext('2d'),im=cx.createImageData(512,128);
+    for(let j=0;j<128;j++)for(let i=0;i<512;i++){const k=(j*512+i)*4,w=(Math.floor(i/64)+Math.floor(j/64))%2,n=noise2(i*.035,j*.035)*.55+noise2(i*.21+5,j*.21)*.45,tr=Math.exp(-((((i/512)%.5-.125)/.05)**2))+Math.exp(-((((i/512)%.5-.375)/.05)**2));im.data[k]=w?196:26;im.data[k+1]=w?191:26;im.data[k+2]=w?178:27;im.data[k+3]=255*Math.max(0,Math.min(1,(n-.22-.12*tr)*7))*.94}
+    cx.putImageData(im,0,0);const lt=new THREE.CanvasTexture(cg);lt.encoding=THREE.sRGBEncoding;lt.anisotropy=8;
+    const line=new THREE.Mesh(new THREE.PlaneGeometry(lw,1.4),new THREE.MeshLambertMaterial(Object.assign({map:lt,transparent:true,depthWrite:false},PO(-3,-5))));line.receiveShadow=true;
+    line.rotation.set(-Math.PI/2,0,-ry);line.position.set(p.x,p.y+.15,p.z);S.add(line);
     const g=new THREE.Group();g.position.set(p.x,p.y,p.z);g.rotation.y=ry;S.add(g);
-    [-1,1].forEach(s=>{const post=new THREE.Mesh(new THREE.BoxGeometry(.4,7,.4),paper);post.position.set(s*4.6,3.5,0);post.castShadow=!LOW;g.add(post);
-      staticBox(p.x+Math.cos(ry)*s*4.6,p.y+3,p.z-Math.sin(ry)*s*4.6,.26,3,.26)});
-    const top=new THREE.Mesh(new THREE.BoxGeometry(10,1.5,.45),ink);top.position.y=7.3;g.add(top);
+    [-1,1].forEach(s=>{      staticBox(p.x+Math.cos(ry)*s*4.6,p.y+3,p.z-Math.sin(ry)*s*4.6,.26,3,.26)});
+    gantry(g,4.6,8.1,.46);const top=new THREE.Mesh(new THREE.BoxGeometry(9.7,1.4,.7),ink);top.position.y=7.3;g.add(top);
     const lab=new THREE.Mesh(new THREE.PlaneGeometry(9.6,1.3),printM(label('Start and finish','',1024,150,false)));
-    lab.position.set(0,7.3,.26);g.add(lab);const l2=lab.clone();l2.rotation.y=Math.PI;l2.position.z=-.26;g.add(l2)})();
+    lab.position.set(0,7.3,.36);g.add(lab);const l2=lab.clone();l2.rotation.y=Math.PI;l2.position.z=-.36;g.add(l2)})();
   /* ---------- traffic lights ----------
      Placed between chapters and clear of the two overtaking stretches, so they never
      hold a car up in the middle of a story beat or fight the overtake logic. The AI
@@ -1900,7 +1899,7 @@ window.__buildWorld=async function(onStage){
     LIGHTS.forEach(L=>{
       const q=faceAt(L.u,1,7,14);
       const g=new THREE.Group();g.position.set(q.x,q.y,q.z);g.rotation.y=q.ry;S.add(g);
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.115,4.4,7),steel);pole.position.y=2.2;g.add(pole);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.10,4.4,12),steelM);pole.position.y=2.2;g.add(pole);
       const box=new THREE.Mesh(new THREE.BoxGeometry(.52,1.34,.34),housing);box.position.set(0,4.15,.1);g.add(box);
       const hood=new THREE.Mesh(new THREE.BoxGeometry(.6,.08,.42),housing);hood.position.set(0,4.86,.14);g.add(hood);
       // top to bottom: red, amber, green
