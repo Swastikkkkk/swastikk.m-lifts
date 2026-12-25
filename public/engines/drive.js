@@ -162,7 +162,7 @@ window.__buildWorld=async function(onStage){
       num:{kg:225,sub:'Deadlift PR. Squat 150, bench 100'},
       b:[['l','94 to 100 kg came fast and unfocused, with plenty of mistakes.'],['l','100 to 102 was informed, and the lifts showed it.'],['num'],['q'],['last','The number on the scale means nothing without the work behind it.']]},
     cp09:{ink:1,full:"For ten months he trained through an infection nobody saw. Surgery came in sixth semester, then five months of recovery. He was close to the record, and all of it went in one decision made for his health, not his goals.",
-      num:{big:'10',unit:'months',sub:'Trained through an infection'},
+      num:{big:'10',unit:'months',seg:[[10,'Infection'],[5,'Recovery']],sub:'Trained through all of it'},
       b:[['l','For ten months he trained through an infection nobody saw.'],['num'],['q'],['l','Surgery came in sixth semester, then five months of recovery.'],['last','One decision, made for his health, not his goals.']]},
     cp10:{ink:1,full:"Four months after surgery, rebuilt from close to nothing, he pulled 230 kg on the platform. A new record, with his name on it, and the heaviest conventional deadlift the place had seen.",
       num:{kg:230,sub:'All-time conventional deadlift record'},
@@ -1002,7 +1002,7 @@ window.__buildWorld=async function(onStage){
       x.fillStyle='#17181c';x.fillRect(x0-3,0,3,PH);x.fillRect(x0+W,0,3,PH)}
     dark.forEach(([X,Z,rx,rz,a])=>{x.save();x.translate(PW/2+X*k,PH/2+Z*k);x.scale(rx*k,rz*k);const g=x.createRadialGradient(0,0,.1,0,0,1);g.addColorStop(0,'rgba(8,9,11,'+a+')');g.addColorStop(.55,'rgba(8,9,11,'+a*.5+')');g.addColorStop(1,'rgba(8,9,11,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()});
     const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;
-    const g=new THREE.Group(),K=kit();K.box(0,INKC,0,-.17,0,w+.1,.5,d+.1,.012);g.add(K.build());
+    const g=new THREE.Group(),K=kit();K.box(0,INKC,0,-.17,0,w+.1,.5,d+.1,.012);{const b=K.build();b.children[0].material=new THREE.MeshLambertMaterial({vertexColors:true});g.add(b)}
     const top=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:t}));top.position.y=.0815;top.receiveShadow=true;g.add(top);return g}
   const FLOOR=.082;
   /* the squat: a power rack, the bar waiting on the hooks */
@@ -1354,6 +1354,7 @@ window.__buildWorld=async function(onStage){
      everything else out here; a little of the print's own light keeps them readable in the shade. */
   try{await Promise.race([Promise.all([document.fonts.load('700 120px Poppins'),document.fonts.load('500 40px Poppins')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const BF=(w,px)=>w+' '+px+'px Poppins,"SF Pro Display",-apple-system,"Segoe UI",Arial,sans-serif',STEELC=0x1d1f23,STEELL=0x31343a;
+  const steelM=new THREE.MeshLambertMaterial({vertexColors:true}); // powder coat: no shine for the low sun to blow out
   const matte=(map,k)=>new THREE.MeshLambertMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:k});
   function titleTex(J){const R=J.row,w=1024,h=Math.round(w*R.h/ROW.tw),P=74,[c,x]=(()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]})();
     x.textBaseline='alphabetic';x.fillStyle='#17191d';x.fillRect(0,0,w,h);
@@ -1387,12 +1388,12 @@ window.__buildWorld=async function(onStage){
         K.box(0,STEELC,lx,(gy-.4+top)/2,-.115,.11,top-gy+.4,.09,.012);K.box(0,STEELL,lx,gy+.035,-.1,.42,.07,.5,.014);shade(cx+lx,-.05,1.5,1.3)});
       shade(cx,.15,w*1.25,1.9);K.tf=null;
       if(q.void)return;
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(w-fr*2,h-fr*2),matte(q.t?titleTex(J):gameTex(q.p.src,q.p.ar),q.t?.5:.34));m.position.set(cx+(T/2-.015)*sa,yc,(T/2-.015)*ca);m.rotation.y=fold;g.add(m)});
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(w-fr*2,h-fr*2),matte(q.t?titleTex(J):gameTex(q.p.src,q.p.ar),q.t?.5:.6));m.position.set(cx+(T/2-.015)*sa,yc,(T/2-.015)*ca);m.rotation.y=fold;g.add(m)});
     const G=gearAt(J);let gx=0,gz=0;if(G){gx=J.side*(R.low?-R.w/2+4.9:R.it.find(q=>q.rack).x);gz=R.low?3.7:.4}
     if(J.kind==='trophy'){/* three white lights over the photograph: a good lift */
       const cx=J.side*R.it[1].x,ty=R.y0+R.h;K.box(0,STEELC,cx,ty+.42,0,3.1,.7,.16,.02);[-1,1].forEach(s=>K.box(0,STEELC,cx+s*1.2,ty+.04,0,.09,.14,.09,.01));
       [-1,0,1].forEach(s=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.24,28),glow);l.position.set(cx+s*.95,ty+.42,.09);g.add(l)})}
-    const st=K.build();g.add(st);
+    const st=K.build();st.children.forEach(m=>{m.material=steelM});g.add(st);
     {const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(F.p,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(F.u,2));q.setIndex(F.i);const m=new THREE.Mesh(q,footM);m.renderOrder=1;g.add(m)}
     staticBox(x,y+1.6,z,(R.it.filter(q=>!q.rack).reduce((a,q)=>a+q.w+.3,0))/2,1.6,.25,ry);
     if(G){const s2=new THREE.Group(),gy=gh(gx,gz);s2.position.set(gx,gy-.02,gz);g.add(s2);
@@ -2488,10 +2489,11 @@ window.__buildWorld=async function(onStage){
       const half=s=>{let x=0,o='<i class="cl"></i>';P.forEach(p=>{const [c,h,w]=PCOL[p];o+='<i class="pl" style="--c:'+c+';--h:'+h+';--w:'+w+'"></i>'});G.forEach(p=>{const [c,h,w]=PCOL[p];o+='<i class="pl gh" style="--h:'+h+';--w:'+w+'"></i>'});return '<span class="sd s'+s+'">'+o+'</span>'};
       art='<div class="nb" aria-hidden="true">'+half(0)+'<i class="sh"></i>'+half(1)+'</div>'}
     else if(N.body){const f=v=>((v-68)/34*100).toFixed(1)+'%';art='<div class="nw" aria-hidden="true"><i class="ln"></i><i class="fl" style="--a:'+f(68)+';--b:'+f(N.body)+'"></i><i class="mk" style="left:'+f(N.body)+'"></i><span>68</span><span>102</span></div>'}
+    else if(N.seg)art='<div class="nq" aria-hidden="true">'+N.seg.map(([m,t])=>'<span style="flex:'+m+'"><i></i>'+t+', '+m+' months</span>').join('')+'</div>';
     return '<div class="nv"><b>'+(N.kg||N.body||N.big)+'</b><small>'+(N.unit||'kg')+'</small></div>'+art+'<p class="ns">'+N.sub+'</p>'}
   /* the plates go on one pair at a time, the weight counts up with them */
   function numIn(el){if(!window.gsap||CALM)return;const b=el.querySelector('.nv b');if(!b)return;const v=parseFloat(b.textContent),dec=v%1?1:0,o={v:0};
-    [0,1].forEach(s=>gsap.fromTo(el.querySelectorAll('.s'+s+' .pl'),{x:s?90:-90,autoAlpha:0},{x:0,autoAlpha:1,duration:.5,stagger:.09,ease:'power3.out',delay:.1}));
+    [0,1].forEach(s=>{const P=el.querySelectorAll('.s'+s+' .pl');if(P.length)gsap.fromTo(P,{x:s?90:-90,autoAlpha:0},{x:0,autoAlpha:1,duration:.5,stagger:.09,ease:'power3.out',delay:.1})});
     const fl=el.querySelector('.fl');if(fl)gsap.fromTo([fl],{scaleX:0},{scaleX:1,duration:1.1,ease:'power2.out',delay:.1});
     if(v>20)gsap.to(o,{v,duration:1,ease:'power2.out',onUpdate:()=>{b.textContent=o.v.toFixed(dec)},onComplete:()=>{b.textContent=v}})}
   const tellBox=$('#dtell');
@@ -2958,7 +2960,7 @@ window.__buildWorld=async function(onStage){
       guideArrow.position.set(car.position.x,car.position.y+2.5+Math.sin(now/260)*.08,car.position.z);guideArrow.rotation.set(-.85,yawT,0,'YXZ');guideArrow.visible=offD>16&&!rideOn&&dist>22&&!cineOn&&camK.park<.15; // only when you have left the road
       const q=chassisB.quaternion,yawC=Math.atan2(2*(q.w*q.y+q.x*q.z),1-2*(q.y*q.y+q.z*q.z));let rel=yawT-yawC;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
       objArrow.style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-      if(frameN%6===0){objTxt.textContent=nx?nx.name:'Back to the start';objM.textContent=Math.round(dist)+' m'}
+      if(frameN%6===0){objTxt.textContent=nx?nx.name:'Back to the start';objM.textContent=(nx?'Next stop, ':'')+Math.round(dist)+' m'}
 }
     /* the wheels as drawn: tucked into the arches, travelling with the suspension between its stops */
     wl.forEach((k,i)=>{k.w.position.x=(i%2?-1:1)*CWX[i<2?0:1];k.w.position.y=CWY+Math.max(-.10,Math.min(.14,V.rest-.07-wi[i].suspensionLength))}); // never through the arches
