@@ -212,7 +212,7 @@ window.__buildWorld=async function(onStage){
   const SAVE=(()=>{try{return JSON.parse(localStorage.getItem('sl_drive2')||'{}')}catch(e){return{}}})();
   const LOW=!matchMedia('(hover:hover)').matches;let TOUCH=matchMedia('(pointer:coarse)').matches;
   /* ---------- renderer / scene ---------- */
-  const R=new THREE.WebGLRenderer({canvas:cv,antialias:!LOW,powerPreference:'high-performance'});
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   R.debug.checkShaderErrors=!!window.__glcheck; // asking for logs stalls on every single shader
   R.shadowMap.enabled=!LOW;R.shadowMap.type=THREE.PCFSoftShadowMap;
   /* One quality: Ultra, and it is not a menu. Everything the old tiers used to switch off
@@ -237,12 +237,13 @@ window.__buildWorld=async function(onStage){
      can't oscillate. */
   const Q_UP_MS=3000;let qGoodT=0,qBadT=0;
   /* a step up that couldn't hold is not tried again, so the picture never flips back and forth */
-  let qUpAt=-1e9,qBest=IGPU?1:0,qHold=0;
+  let qSoft=0,qUpAt=-1e9,qBest=IGPU?1:0,qHold=0;
   const qDownMs=()=>qTier===0?450:900;
   function tierCfg(t){
-    return t===2?{dpr:.8,shadow:!LOW,shEvery:4,map:1024,grass:LOW?0:.20,lite:1,refl:0}
-         : t===1?{dpr:LOW?.85:1.05,shadow:!LOW,shEvery:2,map:1024,grass:LOW?0:.55,lite:1,refl:0}
-         :        {dpr:ULTRA.dpr,shadow:!LOW,shEvery:1,map:2048,grass:LOW?0:1,lite:LOW?1:0,refl:LOW?0:1};
+    return t===3?{dpr:.62,shadow:!LOW,shEvery:8,map:1024,grass:0,lite:1,refl:0}
+         : t===2?{dpr:.8,shadow:!LOW,shEvery:4,map:1024,grass:LOW?0:.20,lite:1,refl:0}
+         : t===1?{dpr:LOW?1.2:1.05,shadow:!LOW,shEvery:2,map:1024,grass:LOW?0:.55,lite:1,refl:0}
+         :        {dpr:LOW?1.6:ULTRA.dpr,shadow:!LOW,shEvery:1,map:2048,grass:LOW?0:1,lite:LOW?1:0,refl:LOW?0:1};
   }
   function setTier(t){
     if(t===qTier)return;qTier=t;qHold=performance.now()+1500;qFps=60;const c=tierCfg(t);
@@ -255,7 +256,9 @@ window.__buildWorld=async function(onStage){
     if(!active||!driving||dt<=0||dt>.12||performance.now()<qHold)return;
     /* smoothed, so one slow frame can't knock the quality down */
     qFps+=(1/dt-qFps)*(1-Math.exp(-dt*3.5));
-    if(qFps<42){qGoodT=0;qBadT+=dt*1000;if(qBadT>qDownMs()&&qTier<2){if(performance.now()-qUpAt<15000)qBest=qTier+1;setTier(qTier+1);qBadT=0}}
+    /* contact shading is the first thing to go: it switches off between two frames, with nothing to rebuild */
+    if(POST&&qTier===1){if(qFps<54)qSoft+=dt;else if(qFps>58)qSoft=Math.max(0,qSoft-dt);if(POST.ao&&qSoft>1.2){POST.ao=0;qFps=60;qHold=performance.now()+800;return}}
+    if(qFps<42){qGoodT=0;qBadT+=dt*1000;if(qBadT>qDownMs()&&qTier<3){if(performance.now()-qUpAt<15000)qBest=qTier+1;setTier(qTier+1);qBadT=0}}
     else if(qFps>56){qBadT=0;qGoodT+=dt*1000;if(qGoodT>Q_UP_MS&&qTier>qBest){qUpAt=performance.now();setTier(qTier-1);qGoodT=0}}
     else{qGoodT=0;qBadT=0}
   }
@@ -353,21 +356,20 @@ window.__buildWorld=async function(onStage){
     if(LOW||!R.capabilities.isWebGL2)return null;
     const VS='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
     const U={t:{value:null},d:{value:null},a:{value:null},px:{value:new THREE.Vector2()},pr:{value:new THREE.Vector4()},nf:{value:new THREE.Vector2()},ao:{value:1},sp:{value:0},gr:{value:0},nt:{value:0}};
-    const Z='uniform sampler2D d;uniform vec4 pr;uniform vec2 nf;float vz(vec2 u){float z=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);return vec3((u*2.-1.)*pr.xy*z,-z);}';
+    const Z='uniform sampler2D d;uniform vec4 pr;uniform vec2 nf;float vz(vec2 u){float z=textureLod(d,u,0.).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);return vec3((u*2.-1.)*pr.xy*z,-z);}';
     const mk=fs=>new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:fs,depthTest:false,depthWrite:false,toneMapped:false,fog:false,extensions:{derivatives:true}});
     const aoM=mk(Z+`uniform vec2 px;varying vec2 v;
-      void main(){vec3 p=vp(v);float z=-p.z;if(z>90.){gl_FragColor=vec4(1.,1.,0.,1.);return;}
-        vec3 n=normalize(cross(dFdx(p),dFdy(p)));float R=mix(.55,1.5,smoothstep(4.,40.,z)),r=clamp(R/(z*pr.y*2.),.0015,.11);
+      void main(){vec3 p=vp(v),n=normalize(cross(dFdx(p),dFdy(p)));float z=-p.z;float R=mix(.55,1.5,smoothstep(4.,40.,z)),r=clamp(R/(z*pr.y*2.),.0015,.11);
         float g=6.2831853*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),o=0.;
         for(int i=0;i<9;i++){float f=(float(i)+.6)/9.,a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)*pr.y/pr.x,sin(a))*r*sqrt(f);vec3 h=vp(q)-p;float l=length(h);o+=max(dot(h/max(l,1e-4),n)-.16-.10*smoothstep(3.,30.,z),0.)*smoothstep(R*1.6,R*.25,l);}
         float k=clamp(1.-o/9.*2.6,0.,1.);gl_FragColor=vec4(mix(k,1.,smoothstep(55.,90.,z)),1.,min(z/90.,1.),1.);}`);
     const outM=mk(Z+`uniform sampler2D t,a;uniform vec2 px;uniform float ao,sp,gr,nt;varying vec2 v;
       vec3 soft(float l){vec2 o=px*exp2(l)*.5;return(textureLod(t,v+o,l).rgb+textureLod(t,v-o,l).rgb+textureLod(t,v+vec2(o.x,-o.y),l).rgb+textureLod(t,v+vec2(-o.x,o.y),l).rgb)*.25;}
       vec3 hot(vec3 c){return c*smoothstep(.74,1.02,dot(c,vec3(.3,.55,.15)));}
-      void main(){vec3 c=texture2D(t,v).rgb;vec2 e=v-vec2(.5,.52);float rr=length(e*vec2(1.,.8));
-        float m=sp*smoothstep(.30,.62,rr);if(m>.02){vec2 s=e*m*-.030;c=(c+texture2D(t,v+s).rgb+texture2D(t,v+s*2.).rgb+texture2D(t,v+s*3.).rgb+texture2D(t,v+s*4.).rgb)*.2;}
+      void main(){vec3 c=textureLod(t,v,0.).rgb;vec2 e=v-vec2(.5,.52);float rr=length(e*vec2(1.,.8));
+        float m=sp*smoothstep(.30,.62,rr);if(m>.02){vec2 s=e*m*-.030;c=(c+textureLod(t,v+s,0.).rgb+textureLod(t,v+s*2.,0.).rgb+textureLod(t,v+s*3.,0.).rgb+textureLod(t,v+s*4.,0.).rgb)*.2;}
         else c+=(c-textureLod(t,v,1.6).rgb)*.15;
-        if(ao>0.){float z=min(vz(v)/90.,1.),w=0.,o=0.;for(int i=0;i<4;i++){vec2 q=v+(vec2(float(i==1||i==3),float(i>1))*2.-1.)*px;vec3 s=texture2D(a,q).rgb;float k=1./(.0008+abs(s.z-z)*14./(z+.02));o+=s.x*k;w+=k;}c*=mix(1.,o/w,ao);}
+        if(ao>0.){float z=min(vz(v)/90.,1.),w=0.,o=0.;for(int i=0;i<4;i++){vec2 q=v+(vec2(float(i==1||i==3),float(i>1))*2.-1.)*px;vec3 s=textureLod(a,q,0.).rgb;float k=1./(.0008+abs(s.z-z)*14./(z+.02));o+=s.x*k;w+=k;}c*=mix(1.,o/w,ao);}
         vec3 b=hot(soft(3.))*.34+hot(soft(4.6))*.33+hot(soft(6.2))*.33;c+=b*(.20+.25*nt)*(1.-c*.7);
         float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);
         vec3 q=clamp(c,0.,1.);c=mix(c,q*q*(3.-2.*q),.16);
@@ -381,11 +383,12 @@ window.__buildWorld=async function(onStage){
       rt.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);rt.depthTexture.minFilter=rt.depthTexture.magFilter=THREE.NearestFilter;
       ra=new THREE.WebGLRenderTarget(Math.ceil(w/2),Math.ceil(h/2),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
       U.t.value=rt.texture;U.d.value=rt.depthTexture;U.a.value=ra.texture;U.px.value.set(1/w,1/h)}
-    return {on:true,free(){if(rt){rt.depthTexture.dispose();rt.dispose();ra.dispose();rt=null}},draw(sp){size();const th=Math.tan(C.fov*Math.PI/360);U.pr.value.set(th*C.aspect,th,0,0);U.nf.value.set(C.near,C.far);U.sp.value=CALM?0:sp;U.gr.value=(U.gr.value+7.13)%97;U.nt.value=1-WU.uDay.value;
+    return {on:true,ao:1,ok(){const gl=R.getContext();for(const m of [aoM,outM]){const q=R.properties.get(m).program||R.properties.get(m).currentProgram;if(q&&!gl.getProgramParameter(q.program,gl.LINK_STATUS))return false}
+        if(gl.getError())return false;const px=new Uint8Array(4*16);R.setRenderTarget(null);draw();let t=0;for(let i=0;i<4;i++){gl.readPixels((w*(.2+.2*i))|0,(h*.8)|0,2,2,gl.RGBA,gl.UNSIGNED_BYTE,px);t+=px[0]+px[1]+px[2]}return t>12},free(){if(rt){rt.depthTexture.dispose();rt.dispose();ra.dispose();rt=null}},draw(sp){size();const th=Math.tan(C.fov*Math.PI/360);U.pr.value.set(th*C.aspect,th,0,0);U.nf.value.set(C.near,C.far);U.sp.value=CALM?0:sp;U.gr.value=(U.gr.value+7.13)%97;U.nt.value=1-WU.uDay.value;
       R.setRenderTarget(rt);R.render(S,C);
       /* this three.js makes the small copies before it resolves the frame, so they would lag one behind: make them here */
       const gl=R.getContext(),tx=R.properties.get(rt.texture).__webglTexture;R.state.bindTexture(gl.TEXTURE_2D,tx);gl.generateMipmap(gl.TEXTURE_2D);R.state.bindTexture(gl.TEXTURE_2D,null);const sh=R.shadowMap.autoUpdate;
-      quad.material=aoM;R.setRenderTarget(ra);R.render(qs,qc);quad.material=outM;R.setRenderTarget(null);R.render(qs,qc);R.shadowMap.autoUpdate=sh}}})();
+      U.ao.value=this.ao;if(this.ao){quad.material=aoM;R.setRenderTarget(ra);R.render(qs,qc)}quad.material=outM;R.setRenderTarget(null);R.render(qs,qc);R.shadowMap.autoUpdate=sh}}})();
   const draw=()=>{if(POST&&POST.on&&qTier<2)POST.draw(typeof spNow==='number'?Math.pow(Math.max(0,Math.min(1,(spNow-9)/22)),1.5):0);else R.render(S,C)};
   let spNow=0;
   /* the first tier is measured, not guessed: two finished frames, timed */
@@ -2367,7 +2370,7 @@ window.__buildWorld=async function(onStage){
   ccAdd(carBin(await CCBUF),LOW);
   /* a moonlit car would be a black hole on this road: after dark it takes a little more of the sky */
   lookHooks.push({frame:()=>{const e=1+1.5*ccNight();PCAR.paint.envMapIntensity=e;CCMT.gloss.envMapIntensity=e;CCMT.glass.envMapIntensity=e}});
-  let ccAsked=LOW;lookHooks.push({tier:()=>{const far=qTier===2;if(far&&!ccAsked){ccAsked=true;CARGET(CCFAR,1).then(b=>{ccAdd(carBin(b),true);ccPick(qTier===2)}).catch(()=>{})}if(!LOW)ccPick(far&&!!ccSets[1])}});
+  let ccAsked=LOW;lookHooks.push({tier:()=>{const far=qTier>=2;if(far&&!ccAsked){ccAsked=true;CARGET(CCFAR,1).then(b=>{ccAdd(carBin(b),true);ccPick(qTier>=2)}).catch(()=>{})}if(!LOW)ccPick(far&&!!ccSets[1])}});
   /* the contact shadow goes when the car leaves the ground */
   const carSh=new THREE.Mesh(carShG||(carShG=new THREE.PlaneGeometry(3.2,6.4).rotateX(-Math.PI/2)),carShM.clone());carSh.renderOrder=.6;vis.car.add(carSh);
   /* real headlights once the light drops: one spot on the road ahead, no shadow */
@@ -3295,7 +3298,7 @@ window.__buildWorld=async function(onStage){
   /* three.js compiles a program the first time a material is drawn, which would cost one enormous
      first frame. It is paid for here, while the last plates are still going on the bar. */
   await onStage(7);await texReady;
-  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();draw();firstTier()}catch(e){}
+  try{C.position.set(car.position.x+7,5,car.position.z+9);C.lookAt(car.position.x,1,car.position.z);worldLook(true,0);await warmShaders();draw();if(POST&&!POST.ok())POST.on=false,POST.free(),draw();firstTier()}catch(e){}
   await onStage(8);
   window.__drive={enter:enterDrive,exit:exitDrive,active:()=>active,near:()=>near,next:()=>nextStation()};
   window.__dbg={R,S,at,draw,POST,top:TOPS,story:()=>({ride:rideOn,ch:act+1,item:TALE.now,k:TALE.k,t:+TALE.t.toFixed(2),clock:+TALE.clock.toFixed(2),v:+RD.v.toFixed(2),u:+progU.toFixed(4),want:+RD.want.toFixed(2)}),setRide:v=>setRide(v),showGo:()=>showGo(),openCh:i=>openViewer(JOURNEY[i]),quality:()=>({tier:qTier,fps:Math.round(qFps),dpr:R.getPixelRatio()}),setTier,chassisB,veh,key:()=>key,active:()=>active,endCine,interact,toggleMap,tp:(u)=>{vis.fresh=true;runUp=false;const {p,tg}=at(u);chassisB.position.set(p.x,p.y+SITY()+.04,p.z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(tg.x,tg.z));progU=u},tpXY:(x,z)=>{chassisB.position.set(x,HF.h(x,z)+1.4,z);chassisB.velocity.set(0,0,0);chassisB.angularVelocity.set(0,0,0);chassisB.force.set(0,0,0);chassisB.torque.set(0,0,0)},hAt,C,freeze:v=>{cineOn=!!v},car,critters,birds,ducks,rings,rockPts,HF,pulls,JOURNEY,traffic,startRace:()=>startRace(),lapState:()=>({raceMode,lapArmed,lapProg,lapNo,lapVoid,bestMs}),missions:MISSIONS,openBoard,sub:()=>sub,WEATHERS,nightT:toggleNight,finale,summit:()=>[PEAK.x,PEAK.z],SAMP,PCAR,R0:()=>loop,wx:o=>{const w=wxCopy(Object.assign({},wx,o));wx=wxCopy(w);wxA=wxCopy(w);wxB=wxCopy(w);wxT=1;nightOn=true;partA=0;applyWx(true)},paint:f=>HF.paint(0,[1,1,1]),hemi,sun,preRender:worldLook,tier:setTier,cine:v=>{cineOn=v},park:v=>{driving=!v},exit:exitDrive};
