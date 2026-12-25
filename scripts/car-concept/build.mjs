@@ -82,7 +82,7 @@ function occlude(list,ground){const src=list.filter(p=>p.g!=='glass'),n=src.redu
   list.forEach(p=>{const cnt=p.P.length/3;p.A=new Uint8Array(cnt);for(let i=0;i<cnt;i++){Nn.fromArray(p.N,i*3);T.set(Math.abs(Nn.y)<.9?0:1,Math.abs(Nn.y)<.9?1:0,0).cross(Nn).normalize();B.crossVectors(Nn,T);let s=0;
       for(const d of D){ray.origin.fromArray(p.P,i*3).addScaledVector(Nn,.004);ray.direction.set(0,0,0).addScaledVector(T,d[0]).addScaledVector(Nn,d[1]).addScaledVector(B,d[2]);
         const h=bvh.raycastFirst(ray,THREE.DoubleSide);if(!h)s+=1;else if(ground&&Math.floor(h.faceIndex)>=gt)s+=.42*Math.min(1,h.distance/1.2);else s+=Math.min(1,h.distance/2.2)*.5}
-      p.A[i]=Math.round(255*Math.min(1,s/RN))}})}
+      p.A[i]=p.id===ID.mirror&&p.g==='gloss'?235:Math.round(255*Math.min(1,s/RN))}})}
 
 const oct=(x,y,z)=>{const l=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=l;y/=l;if(z<0){const t=x;x=(1-Math.abs(y))*(t>=0?1:-1);y=(1-Math.abs(t))*(y>=0?1:-1)}return [x,y].map(q=>Math.max(-32767,Math.min(32767,Math.round(q*2047)*16)))};
 function pack(bodies,file){const head=[],bufs=[];let off=0;const put=b=>{bufs.push(b);off+=b.length};

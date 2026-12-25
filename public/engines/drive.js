@@ -2647,6 +2647,9 @@ window.__buildWorld=async function(onStage){
          const lr=STATIC>0?wLoad[i]/STATIC:1;
          const ls=wi[i].isInContact?Math.max(.4,Math.pow(Math.min(LOAD_CAP,lr),LOAD_EXP)):1;
          wi[i].frictionSlip=grip*(i>1?rearGrip:1)*(isFinite(ls)?ls:1)}
+       /* stability control: off the handbrake, the car may not turn much faster than its front wheels ask it to,
+          so lifting or braking hard in a bend tightens the line a little instead of swinging the tail round */
+       if(!key.h&&!inPond&&ufoLift===null&&wi[2].isInContact&&wi[3].isInContact&&lvScratch.z>4){const av=chassisB.angularVelocity,w=lvScratch.z/2.8*Math.tan(steerActual),m=.16+.10*Math.abs(w),ex=av.y-Math.max(w-m,Math.min(w+m,av.y));av.y-=ex*Math.min(1,h*11)}
        // nothing above is allowed to hand the solver a NaN — that is what used to launch the car
        const F=chassisB.force,T=chassisB.torque;
        if(!isFinite(F.x)||!isFinite(F.y)||!isFinite(F.z))F.set(0,0,0);
